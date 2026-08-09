@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routers.knowledge import router as knowledge_router
 from app.routers.webhook import router as webhook_router
 from app.routers.comment_moderation import router as comment_moderation_router
+from app.routers.agent_test import router as agent_router
 
 # Initialize FastAPI app
 app = FastAPI()
@@ -19,3 +20,4 @@ app.add_middleware(
 app.include_router(webhook_router)
 app.include_router(knowledge_router)
 app.include_router(comment_moderation_router)
+app.include_router(agent_router)
