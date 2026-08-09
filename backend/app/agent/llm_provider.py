@@ -1,24 +1,24 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
 from typing import Any
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 
-from app.core.config import GROQ_API_KEY, GROQ_MODEL
+from app.agent.tools import TOOLS
+from app.core.config import GROQ_MODEL
 
 
-class LLMProvider(ABC):
-    @abstractmethod
-    async def generate(self, prompt: str, **kwargs: Any) -> str:
-        ...
-
-
-class GROQLLMProvider(LLMProvider):
-    def __init__(self, api_key: str | None, model: str | None = None, **kwargs: Any) -> None:
+class AgentLLMProvider:
+    def __init__(
+        self,
+        api_key: str | None,
+        model: str | None = None,
+        **kwargs: Any,
+    ) -> None:
         self.api_key = api_key
         self.model = model or GROQ_MODEL
+
         if not self.api_key:
             raise ValueError("GROQ_API_KEY is required for the agent.")
 
@@ -27,35 +27,83 @@ class GROQLLMProvider(LLMProvider):
             model=self.model,
             temperature=kwargs.get("temperature", 0),
             max_tokens=kwargs.get("max_tokens", 256),
-            timeout=kwargs.get("timeout", 30),
-            max_retries=kwargs.get("max_retries", 2),
+            timeout=kwargs.get("timeout", 10),
+            max_retries=kwargs.get("max_retries", 0),
+        )
+
+        self.agent = create_agent(
+            model=self.llm,
+            tools=TOOLS,
+            system_prompt=(
+                "You are a helpful assistant with access to two tools. "
+                "Use get_weather for weather questions. "
+                "Use get_time_zone for timezone questions. "
+                "After a tool returns its result, answer the user directly. "
+                "Do not repeatedly call a tool for the same request. "
+                "Answer concisely."
+            ),
+        )
+
+    def _should_use_tools(self, prompt: str) -> bool:
+        lowered = prompt.lower()
+
+        return any(
+            keyword in lowered
+            for keyword in [
+                "weather",
+                "timezone",
+                "time zone",
+                "temperature",
+            ]
         )
 
     async def generate(self, prompt: str, **kwargs: Any) -> str:
-        if not self.api_key:
-            raise ValueError("GROQ_API_KEY is required for the agent.")
+        # if not self._should_use_tools(prompt):
+        #     return (
+        #         "I can help with simple weather or timezone questions. "
+        #         "Ask me about weather or time zones and I'll use the available tools."
+        #     )
 
-        messages = []
-        system_prompt = kwargs.get("system_prompt")
-        if system_prompt:
-            messages.append(SystemMessage(content=system_prompt))
-        messages.append(HumanMessage(content=prompt))
+        try:
+            result = await self.agent.ainvoke(
+                {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": prompt,
+                        }
+                    ]
+                },
+                config={
+                    "recursion_limit": 10,
+                },
+            )
 
-        response = await self.llm.ainvoke(messages)
-        content = getattr(response, "content", None)
+            messages = result.get("messages", [])
 
-        if isinstance(content, list):
-            text_parts = []
-            for item in content:
-                if isinstance(item, dict):
-                    text = item.get("text")
-                    if isinstance(text, str):
-                        text_parts.append(text)
-                elif isinstance(item, str):
-                    text_parts.append(item)
-            return " ".join(text_parts).strip() if text_parts else str(response)
+            for i, message in enumerate(messages):
+                print(f"\n--- MESSAGE {i} ---")
+                print("TYPE:", type(message).__name__)
+                print("CONTENT:", repr(message.content))
+                print(
+                    "TOOL CALLS:",
+                    getattr(message, "tool_calls", None),
+                )
 
-        if isinstance(content, str):
-            return content.strip()
+            # Return the last textual response.
+            for message in reversed(messages):
+                content = getattr(message, "content", None)
 
-        return str(response)
+                if isinstance(content, str) and content.strip():
+                    return content.strip()
+
+            return ""
+
+        except Exception as exc:
+            if "tool call validation failed" in str(exc).lower():
+                return (
+                    "I can only answer simple weather or timezone "
+                    "questions with the available tools."
+                )
+
+            raise

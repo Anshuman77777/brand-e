@@ -2,7 +2,7 @@ import traceback
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.agent.llm_provider import GROQLLMProvider
+from app.agent.llm_provider import AgentLLMProvider
 from app.core.config import GROQ_API_KEY, GROQ_MODEL
 
 router = APIRouter(prefix="/agent", tags=["agent"])
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/agent", tags=["agent"])
 
 @router.get("/")
 async def agent_test(prompt: str = Query("Hello from /agent", description="Prompt text to send to GROQ")):
-    provider = GROQLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
+    provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
     try:
         response = await provider.generate(prompt)
     except Exception as exc:
