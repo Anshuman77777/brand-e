@@ -38,8 +38,15 @@ class KnowledgeService:
             created_at=row.get("created_at"),
         )
 
-    def delete_document(self, document_id: str) -> Optional[KnowledgeDocumentResponse]:
-        response = self.client.table("knowledge_documents").delete().eq("id", document_id).execute()
+    def delete_document(self, document_id: str, user_id: str) -> Optional[KnowledgeDocumentResponse]:
+        response = (
+            self.client
+            .table("knowledge_documents")
+            .delete()
+            .eq("id", document_id)
+            .eq("user_id", user_id)
+            .execute()
+        )
         if not response.data:
             return None
 
@@ -53,8 +60,15 @@ class KnowledgeService:
             created_at=row.get("created_at"),
         )
 
-    def list_documents(self) -> List[KnowledgeDocumentResponse]:
-        response = self.client.table("knowledge_documents").select("*").execute()
+    def list_documents(self, user_id: str) -> List[KnowledgeDocumentResponse]:
+        response = (
+            self.client
+            .table("knowledge_documents")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("created_at", desc=True)
+            .execute()
+        )
         return [
             KnowledgeDocumentResponse(
                 id=str(row["id"]),

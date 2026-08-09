@@ -1,0 +1,1 @@
+Keep the implementation minimal and focused on the MVP. Make the fewest changes necessary to achieve the goal. Don’t over-engineer, add unnecessary abstractions, or go down unrelated paths. Prefer a simple working solution over a complex “perfect” one. Stop once the requested functionality works.
