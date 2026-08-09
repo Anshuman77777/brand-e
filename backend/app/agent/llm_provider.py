@@ -34,14 +34,25 @@ class AgentLLMProvider:
         self.agent = create_agent(
             model=self.llm,
             tools=TOOLS,
-            system_prompt=(
-                "You are a helpful assistant with access to two tools. "
-                "Use get_weather for weather questions. "
-                "Use get_time_zone for timezone questions. "
-                "After a tool returns its result, answer the user directly. "
-                "Do not repeatedly call a tool for the same request. "
-                "Answer concisely."
-            ),
+           system_prompt = """
+            You are a helpful general-purpose assistant.
+
+            You have access to tools. Use them whenever they are necessary
+            to answer the user's request accurately.
+
+            After receiving tool results:
+            - Use the results to answer the user's original request.
+            - Do not merely describe or summarize the tool execution.
+            - Do not mention that a tool was used unless the user asks.
+            - Do not mention implementation details, hardcoded data, APIs,
+            tool limitations, or internal reasoning.
+            - Do not introduce unrelated topics.
+            - Do not ask a follow-up question if the user's request can already
+            be answered.
+            - Do not call another tool unless additional information is actually
+            required.
+            - Give the most direct and useful answer possible.
+""",
         )
 
     def _should_use_tools(self, prompt: str) -> bool:

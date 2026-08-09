@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
-from app.core.config import VERIFY_TOKEN
+from app.agent.llm_provider import AgentLLMProvider
+from app.core.config import GROQ_API_KEY, GROQ_MODEL, VERIFY_TOKEN
 from app.services.messaging import delete_comment, send_message
 
 router = APIRouter()
@@ -58,7 +59,17 @@ async def handle_dm(event: dict):
     text = event["message"]["text"]
     print(f"DM from {sender_id}: {text}")
 
-    send_message(sender_id, "Hello from FastAPI1!")
+    provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
+    try:
+        response = await provider.generate(text)
+    except Exception as exc:
+        print("Agent error:", exc)
+        response = (
+            "Sorry, I couldn't process your message right now. "
+            "Please try again later."
+        )
+
+    send_message(sender_id, response)
     return {"status": "ok"}
 
 
