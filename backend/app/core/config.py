@@ -9,3 +9,7 @@ INSTAGRAM_BUSINESS_ID = os.getenv("INSTAGRAM_BUSINESS_ID")
 
 # Webhook Configuration
 VERIFY_TOKEN = os.getenv("SECRET_TOKEN")
+
+# Hugging Face Configuration
+HF_TOKEN = os.getenv("HF_TOKEN")
+HF_MODEL_ID = os.getenv("HF_MODEL_ID", "BAAI/bge-m3")
