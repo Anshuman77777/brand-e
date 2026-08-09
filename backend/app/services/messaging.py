@@ -26,3 +26,17 @@ def send_message(recipient_id: str, text: str):
 
     print(r.status_code)
     print(r.text)
+
+
+def delete_comment(comment_id: str):
+    """Delete an Instagram comment by ID."""
+    url = f"https://graph.instagram.com/{comment_id}"
+
+    headers = {
+        "Authorization": f"Bearer {ACCESS_TOKEN}",
+    }
+
+    r = requests.delete(url, headers=headers)
+    print("delete_comment status:", r.status_code)
+    print(r.text)
+    return {"status_code": r.status_code, "body": r.text}

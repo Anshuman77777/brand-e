@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from app.core.config import VERIFY_TOKEN
-from app.services.messaging import send_message
+from app.services.messaging import delete_comment, send_message
 
 router = APIRouter()
 
@@ -26,27 +26,47 @@ async def verify(
 
 @router.post("/webhook")
 async def webhook(request: Request):
-    """Webhook handler for incoming messages."""
-    print('Hit 2')
+    """Webhook handler for incoming events."""
     body = await request.json()
+    return await dispatch_webhook_event(body)
 
-    print(body)   # Keep this while developing
 
-    msg = body["entry"][0]["messaging"][0]
+async def dispatch_webhook_event(body: dict):
+    print("Webhook event received:", body)
 
-    # Ignore non-message events
-    if "message" not in msg:
+    entry = body.get("entry")
+    if isinstance(entry, list):
+        for entry_item in entry:
+            if "messaging" in entry_item and isinstance(entry_item["messaging"], list):
+                return await handle_dm(entry_item["messaging"][0])
+
+            if "changes" in entry_item and isinstance(entry_item["changes"], list):
+                change = entry_item["changes"][0]
+                value = change.get("value", {})
+                if change.get("field") == "comments" or value.get("item") == "comment" or "comment_id" in value:
+                    return await handle_comment(value)
+
+    return {"status": "ignored"}
+
+
+async def handle_dm(event: dict):
+    print("DM event:", event)
+    if "message" not in event or "text" not in event["message"]:
         return {"status": "ignored"}
 
-    # Ignore messages without text (images, stickers, etc.)
-    if "text" not in msg["message"]:
-        return {"status": "ignored"}
-
-    sender_id = msg["sender"]["id"]
-    text = msg["message"]["text"]
-
-    print(f"{sender_id}: {text}")
+    sender_id = event["sender"]["id"]
+    text = event["message"]["text"]
+    print(f"DM from {sender_id}: {text}")
 
     send_message(sender_id, "Hello from FastAPI1!")
+    return {"status": "ok"}
+
+
+async def handle_comment(event: dict):
+    print("Comment event:", event)
+    comment_id = event.get("comment_id") or event.get("id")
+    if comment_id:
+        print(f"Deleting comment {comment_id}")
+        delete_comment(comment_id)
 
     return {"status": "ok"}
