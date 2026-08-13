@@ -1,8 +1,11 @@
+import asyncio
+
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from app.agent.llm_provider import AgentLLMProvider
 from app.core.config import GROQ_API_KEY, GROQ_MODEL, VERIFY_TOKEN
 from app.services.messaging import delete_comment, send_message
+from app.utils.comment_moderation import has_moderation_rule_match
 
 router = APIRouter()
 
@@ -75,9 +78,25 @@ async def handle_dm(event: dict):
 
 async def handle_comment(event: dict):
     print("Comment event:", event)
-    comment_id = event.get("comment_id") or event.get("id")
-    if comment_id:
-        print(f"Deleting comment {comment_id}")
-        delete_comment(comment_id)
+    asyncio.create_task(process_comment_moderation_and_delete(event))
 
     return {"status": "ok"}
+
+
+async def process_comment_moderation_and_delete(event: dict):
+    comment_id = event.get("comment_id") or event.get("id")
+    comment_text = event.get("message") or event.get("text") or event.get("comment_text") or ""
+
+    if not comment_id:
+        print("Comment event missing comment_id; skipping delete check")
+        return
+
+    print(f"Checking moderation for comment {comment_id}: {comment_text!r}")
+    should_delete = await asyncio.to_thread(has_moderation_rule_match, comment_text)
+    print(f"Moderation result for {comment_id}: {should_delete}")
+
+    if should_delete:
+        print(f"Deleting comment {comment_id}")
+        await asyncio.to_thread(delete_comment, comment_id)
+    else:
+        print(f"Keeping comment {comment_id}")

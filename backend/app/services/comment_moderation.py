@@ -1,26 +1,18 @@
-import os
 from typing import List, Optional
 
-from dotenv import load_dotenv
-from supabase import Client, create_client
+from supabase import Client
 
 from app.schemas.comment_moderation import (
     CommentModerationRuleCreate,
     CommentModerationRuleResponse,
 )
-from app.services.embeddings import generate_embedding
-
-load_dotenv()
-
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+from app.services.embeddings import generate_embedding, get_supabase_client
+from app.utils.comment_moderation import DEFAULT_TARGET_USER_ID, has_moderation_rule_match
 
 
 class CommentModerationService:
     def __init__(self) -> None:
-        if not SUPABASE_URL or not SUPABASE_PUBLISHABLE_KEY:
-            raise RuntimeError("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be set")
-        self.client: Client = create_client(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        self.client: Client = get_supabase_client()
 
     def create_rule(self, payload: CommentModerationRuleCreate) -> CommentModerationRuleResponse:
         embedding = generate_embedding(payload.forbidden_comment)
@@ -104,6 +96,9 @@ class CommentModerationService:
             )
             for row in response.data or []
         ]
+
+    def has_moderation_rule_match(self, comment: str, user_id: str = DEFAULT_TARGET_USER_ID) -> bool:
+        return has_moderation_rule_match(comment, user_id)
 
 
 comment_moderation_service = CommentModerationService()
