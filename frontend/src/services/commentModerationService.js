@@ -60,3 +60,23 @@ export async function deleteAllCommentModerationRules(userId) {
 
   return { data: await response.json(), error: null }
 }
+
+export async function updateCommentModerationRule(ruleId, userId, similarity_threshold) {
+  const response = await fetch(
+    `${backendUrl}/comment-moderation/${encodeURIComponent(ruleId)}?user_id=${encodeURIComponent(userId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ similarity_threshold }),
+    }
+  )
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => null)
+    return { data: null, error: new Error(errorBody?.detail || 'Failed to update comment moderation rule') }
+  }
+
+  return { data: await response.json(), error: null }
+}

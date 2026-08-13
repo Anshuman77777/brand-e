@@ -97,6 +97,28 @@ class CommentModerationService:
             for row in response.data or []
         ]
 
+    def update_rule(self, rule_id: str, user_id: str, similarity_threshold: float) -> Optional[CommentModerationRuleResponse]:
+        response = (
+            self.client
+            .table("comment_moderation_rules")
+            .update({"similarity_threshold": similarity_threshold})
+            .eq("id", rule_id)
+            .eq("user_id", user_id)
+            .execute()
+        )
+        if not response.data:
+            return None
+
+        row = response.data[0]
+        return CommentModerationRuleResponse(
+            id=str(row["id"]),
+            user_id=row.get("user_id") or "",
+            forbidden_comment=row["forbidden_comment"],
+            similarity_threshold=float(row["similarity_threshold"]),
+            created_at=row.get("created_at"),
+            updated_at=row.get("updated_at"),
+        )
+
     def has_moderation_rule_match(self, comment: str, user_id: str = DEFAULT_TARGET_USER_ID) -> bool:
         return has_moderation_rule_match(comment, user_id)
 
