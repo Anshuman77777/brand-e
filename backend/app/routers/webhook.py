@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from app.agent.llm_provider import AgentLLMProvider
 from app.core.config import GROQ_API_KEY, GROQ_MODEL, VERIFY_TOKEN
-from app.services.messaging import delete_comment, send_message
+from app.services.messaging import delete_comment, send_message, send_typing_action
 from app.utils.comment_moderation import has_moderation_rule_match
 
 router = APIRouter()
@@ -63,6 +63,7 @@ async def handle_dm(event: dict):
     print(f"DM from {sender_id}: {text}")
 
     provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
+    await asyncio.to_thread(send_typing_action, sender_id)
     try:
         response = await provider.generate(text)
     except Exception as exc:
@@ -71,8 +72,10 @@ async def handle_dm(event: dict):
             "Sorry, I couldn't process your message right now. "
             "Please try again later."
         )
+    finally:
+        await asyncio.to_thread(send_typing_action, sender_id, sender_action="typing_off")
 
-    send_message(sender_id, response)
+    await asyncio.to_thread(send_message, sender_id, response)
     return {"status": "ok"}
 
 
