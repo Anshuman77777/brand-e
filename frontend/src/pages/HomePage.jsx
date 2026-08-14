@@ -1,10 +1,62 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { createDocument, deleteDocument, getUserDocuments } from '../services/knowledgeService'
+import {
+  createDocument,
+  deleteDocument,
+  getUserDocuments,
+} from '../services/knowledgeService'
+
+function FileIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <path d="M14 2v6h6" />
+      <path d="M8 13h8M8 17h6" />
+    </svg>
+  )
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M4 7h16" />
+      <path d="M10 11v6M14 11v6" />
+      <path d="M6 7l1 14h10l1-14" />
+      <path d="M9 7V4h6v3" />
+    </svg>
+  )
+}
 
 export default function HomePage() {
   const { session } = useAuth()
   const userId = session?.user?.id
+
   const [documents, setDocuments] = useState([])
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
@@ -13,14 +65,18 @@ export default function HomePage() {
 
   const loadDocuments = async () => {
     if (!userId) return
+
     setLoading(true)
     setError('')
+
     const { data, error: fetchError } = await getUserDocuments(userId)
+
     if (fetchError) {
       setError(fetchError.message)
     } else {
       setDocuments(data || [])
     }
+
     setLoading(false)
   }
 
@@ -30,7 +86,9 @@ export default function HomePage() {
 
   const handleCreate = async (event) => {
     event.preventDefault()
+
     if (!userId) return
+
     setLoading(true)
     setError('')
 
@@ -55,83 +113,231 @@ export default function HomePage() {
 
   const handleDelete = async (documentId) => {
     if (!userId) return
+
     setLoading(true)
     setError('')
 
-    const { error: deleteError } = await deleteDocument(documentId, userId)
+    const { error: deleteError } = await deleteDocument(
+      documentId,
+      userId
+    )
+
     if (deleteError) {
       setError(deleteError.message)
       setLoading(false)
       return
     }
 
-    setDocuments((current) => current.filter((doc) => doc.id !== documentId))
+    setDocuments((current) =>
+      current.filter((doc) => doc.id !== documentId)
+    )
+
     setLoading(false)
   }
 
   const sortedDocuments = useMemo(
-    () => [...documents].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)),
+    () =>
+      [...documents].sort(
+        (a, b) =>
+          new Date(b.created_at) - new Date(a.created_at)
+      ),
     [documents]
   )
 
-  return (
-    <div className="space-y-4">
-      <div className="card bg-base-100 shadow-md">
-        <div className="card-body">
-          <h2 className="card-title">Home</h2>
-          <p>Welcome back, {session?.user?.email || 'friend'}.</p>
-          <p className="text-sm opacity-70">This is your protected dashboard area.</p>
-        </div>
-      </div>
+  const userName =
+    session?.user?.email?.split('@')[0] || 'there'
 
-      <div className="card bg-base-100 shadow-md">
-        <div className="card-body">
-          <h3 className="card-title">Create Document</h3>
-          <form onSubmit={handleCreate} className="space-y-3">
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+
+      {/* ================= WELCOME ================= */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+            <p className="mb-2 text-sm font-medium text-violet-600">
+              Your workspace
+            </p>
+
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Welcome back, {userName} 👋
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Manage your brand knowledge and keep all your important
+              documents in one place.
+            </p>
+          </div>
+
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <FileIcon />
+          </div>
+        </div>
+      </section>
+
+      {/* ================= CREATE DOCUMENT ================= */}
+      <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+
+        <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <PlusIcon />
+            </div>
+
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                Create Document
+              </h3>
+
+              <p className="text-sm text-slate-500">
+                Add knowledge or content to your workspace.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleCreate}
+          className="space-y-5 p-6 sm:p-7"
+        >
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Document title
+            </label>
+
             <input
-              className="input input-bordered w-full"
-              placeholder="Title"
+              type="text"
+              placeholder="e.g. Brand Guidelines"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Content
+            </label>
+
             <textarea
-              className="textarea textarea-bordered w-full"
-              placeholder="Content"
-              rows={4}
+              placeholder="Write your document content here..."
+              rows={5}
               value={content}
               onChange={(event) => setContent(event.target.value)}
+              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
-            <button type="submit" className="btn btn-primary" disabled={loading || !title || !content}>
+          </div>
+
+          {error && (
+            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={loading || !title || !content}
+              className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {loading ? 'Saving...' : 'Save Document'}
             </button>
-          </form>
-          {error && <p className="text-error mt-2">{error}</p>}
-        </div>
-      </div>
+          </div>
+        </form>
+      </section>
 
-      <div className="card bg-base-100 shadow-md">
-        <div className="card-body">
-          <h3 className="card-title">Your Documents</h3>
-          {loading && <p>Loading...</p>}
-          {!loading && sortedDocuments.length === 0 && <p>No documents yet.</p>}
+      {/* ================= DOCUMENTS ================= */}
+      <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
+          <div>
+            <h3 className="font-semibold text-slate-900">
+              Your Documents
+            </h3>
+
+            <p className="mt-1 text-sm text-slate-500">
+              {documents.length === 0
+                ? 'No documents created yet.'
+                : `${documents.length} document${
+                    documents.length === 1 ? '' : 's'
+                  } in your workspace`}
+            </p>
+          </div>
+
+          <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold text-slate-600">
+            {documents.length}
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-7">
+
+          {loading && documents.length === 0 && (
+            <div className="flex items-center justify-center py-12">
+              <span className="loading loading-spinner loading-md text-violet-600" />
+            </div>
+          )}
+
+          {!loading && sortedDocuments.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
+                <FileIcon />
+              </div>
+
+              <h4 className="font-semibold text-slate-800">
+                No documents yet
+              </h4>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Create your first document using the form above.
+              </p>
+            </div>
+          )}
+
           <div className="space-y-3">
             {sortedDocuments.map((doc) => (
-              <div key={doc.id} className="border rounded-lg p-4">
-                <div className="flex justify-between items-start gap-4">
-                  <div>
-                    <h4 className="font-semibold">{doc.title}</h4>
-                    <p className="text-sm opacity-70">{new Date(doc.created_at).toLocaleString()}</p>
+              <div
+                key={doc.id}
+                className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-violet-200 hover:bg-white hover:shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-4">
+
+                  <div className="flex min-w-0 gap-4">
+
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                      <FileIcon />
+                    </div>
+
+                    <div className="min-w-0">
+                      <h4 className="truncate font-semibold text-slate-900">
+                        {doc.title}
+                      </h4>
+
+                      <p className="mt-1 text-xs text-slate-400">
+                        {new Date(doc.created_at).toLocaleString()}
+                      </p>
+                    </div>
                   </div>
-                  <button type="button" className="btn btn-sm btn-error" onClick={() => handleDelete(doc.id)}>
-                    Delete
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(doc.id)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
+                    aria-label={`Delete ${doc.title}`}
+                  >
+                    <TrashIcon />
                   </button>
                 </div>
-                <p className="mt-3 whitespace-pre-line">{doc.content}</p>
+
+                <div className="mt-4 border-t border-slate-200/70 pt-4">
+                  <p className="whitespace-pre-line text-sm leading-6 text-slate-600">
+                    {doc.content}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

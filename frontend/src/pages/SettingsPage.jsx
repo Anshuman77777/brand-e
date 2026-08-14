@@ -5,14 +5,75 @@ import { getUserPrompts, upsertUserPrompts } from '../lib/prompts'
 const SYSTEM_MAX_LENGTH = 500
 const NOTIFY_MAX_LENGTH = 250
 
+function SettingsIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" />
+      <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5v.1h-2.5v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H6.5v-2.5h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.5V4h2.5v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.5 1h.1v2.5h-.1a1.7 1.7 0 00-1.5 1z" />
+    </svg>
+  )
+}
+
+function SparklesIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3z" />
+      <path d="M19 16l.6 2.4L22 19l-2.4.6L19 22l-.6-2.4L16 19l2.4-.6L19 16z" />
+    </svg>
+  )
+}
+
+function BellIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M5 12l4 4L19 6" />
+    </svg>
+  )
+}
+
 export default function SettingsPage() {
   const { session } = useAuth()
   const userId = session?.user?.id
 
   const [systemPrompt, setSystemPrompt] = useState('')
   const [notifyPrompt, setNotifyPrompt] = useState('')
+
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -28,7 +89,8 @@ export default function SettingsPage() {
       setLoading(true)
       setError('')
 
-      const { data, error: loadError } = await getUserPrompts(userId)
+      const { data, error: loadError } =
+        await getUserPrompts(userId)
 
       if (!isMounted) return
 
@@ -53,7 +115,9 @@ export default function SettingsPage() {
     event.preventDefault()
 
     if (!userId) {
-      setError('Please sign in before saving prompt settings.')
+      setError(
+        'Please sign in before saving prompt settings.'
+      )
       return
     }
 
@@ -61,103 +125,303 @@ export default function SettingsPage() {
     setError('')
     setSuccess('')
 
-    const { error: saveError } = await upsertUserPrompts(userId, {
-      system_prompt: systemPrompt.trim(),
-      notify_prompt: notifyPrompt.trim(),
-    })
+    const { error: saveError } =
+      await upsertUserPrompts(userId, {
+        system_prompt: systemPrompt.trim(),
+        notify_prompt: notifyPrompt.trim(),
+      })
 
     if (saveError) {
       setError(saveError.message)
     } else {
-      setSuccess('Prompts updated successfully.')
+      setSuccess('Prompt settings saved successfully.')
+
+      setTimeout(() => {
+        setSuccess('')
+      }, 3000)
     }
 
     setSaving(false)
   }
 
   return (
-    <div className="space-y-6">
-      <div className="card border border-base-300 bg-gradient-to-br from-base-100 to-base-200 shadow-xl">
-        <div className="card-body">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="mx-auto max-w-7xl space-y-6 pb-12">
+
+      {/* ================= PAGE HEADER ================= */}
+      <div>
+        <p className="text-sm font-medium text-violet-600">
+          Workspace preferences
+        </p>
+
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Settings
+        </h1>
+
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          Customize how your AI assistant behaves and how
+          notifications are written for your brand.
+        </p>
+      </div>
+
+      {/* ================= STATUS ================= */}
+      {success && (
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white">
+            <CheckIcon />
+          </span>
+
+          {success}
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
+        </div>
+      )}
+
+      {/* ================= ACCOUNT STATUS ================= */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <div className="flex items-center gap-4">
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <SettingsIcon />
+            </div>
+
             <div>
-              <div className="badge badge-primary badge-outline mb-3">Prompt studio</div>
-              <h2 className="card-title text-2xl">Shape your assistant messaging</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-base-content/70">
-                Fine-tune the system behavior and notification tone with polished prompts that are saved directly to Supabase.
+              <h2 className="text-base font-bold text-slate-900">
+                AI Preferences
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Manage your assistant's communication style.
               </p>
             </div>
-            <div className="rounded-full border border-base-300 bg-base-100/80 px-3 py-2 text-sm font-medium text-base-content/80">
-              {userId ? 'Connected to your profile' : 'Sign in to save changes'}
-            </div>
+
           </div>
+
+          <div
+            className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
+              userId
+                ? 'bg-emerald-50 text-emerald-600'
+                : 'bg-amber-50 text-amber-600'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                userId
+                  ? 'bg-emerald-500'
+                  : 'bg-amber-500'
+              }`}
+            />
+
+            {userId
+              ? 'Profile connected'
+              : 'Sign in required'}
+          </div>
+
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="card border border-base-300 bg-base-100 shadow-xl">
-        <div className="card-body space-y-6">
-          {error ? (
-            <div className="alert alert-error shadow-sm">
-              <span>{error}</span>
-            </div>
-          ) : null}
+      {/* ================= PROMPT FORM ================= */}
+      <form
+        onSubmit={handleSave}
+        className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+      >
 
-          {success ? (
-            <div className="alert alert-success shadow-sm">
-              <span>{success}</span>
-            </div>
-          ) : null}
+        {/* Form Header */}
+        <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
 
-          <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-            <div className="form-control rounded-2xl border border-base-300 bg-base-200/50 p-4">
-              <label className="label px-0 pt-0">
-                <span className="label-text text-base font-semibold">System prompt</span>
-                <span className={`label-text-alt ${systemPrompt.length > SYSTEM_MAX_LENGTH ? 'text-error' : 'text-base-content/70'}`}>
-                  {systemPrompt.length}/{SYSTEM_MAX_LENGTH}
-                </span>
-              </label>
-              <textarea
-                className="textarea textarea-bordered min-h-40 w-full resize-y"
-                value={systemPrompt}
-                onChange={(event) => setSystemPrompt(event.target.value.slice(0, SYSTEM_MAX_LENGTH))}
-                placeholder="Write a concise paragraph that defines the assistant's behavior..."
-                disabled={loading}
-              />
-              <label className="label px-0 pb-0">
-                <span className="label-text-alt">Best used as one short paragraph.</span>
-              </label>
+          <div className="flex items-start gap-3">
+
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <SparklesIcon />
             </div>
 
-            <div className="form-control rounded-2xl border border-base-300 bg-base-200/50 p-4">
-              <label className="label px-0 pt-0">
-                <span className="label-text text-base font-semibold">Notification prompt</span>
-                <span className={`label-text-alt ${notifyPrompt.length > NOTIFY_MAX_LENGTH ? 'text-error' : 'text-base-content/70'}`}>
-                  {notifyPrompt.length}/{NOTIFY_MAX_LENGTH}
-                </span>
-              </label>
-              <textarea
-                className="textarea textarea-bordered min-h-40 w-full resize-y"
-                value={notifyPrompt}
-                onChange={(event) => setNotifyPrompt(event.target.value.slice(0, NOTIFY_MAX_LENGTH))}
-                placeholder="Keep this shorter and more action-oriented..."
-                disabled={loading}
-              />
-              <label className="label px-0 pb-0">
-                <span className="label-text-alt">Shorter and more direct than the system prompt.</span>
-              </label>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Assistant Prompts
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Define the behavior and notification style
+                used by your AI features.
+              </p>
             </div>
+
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-base-300 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-base-content/70">
-              {loading ? 'Loading your saved prompts…' : 'Changes are saved instantly when you press the button below.'}
+        </div>
+
+        <div className="space-y-6 p-5 sm:p-6">
+
+          {/* ================= SYSTEM PROMPT ================= */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+
+            <div className="mb-3 flex items-start justify-between gap-4">
+
+              <div>
+                <label className="text-sm font-bold text-slate-800">
+                  System Prompt
+                </label>
+
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Defines how your AI assistant should behave,
+                  respond, and represent your brand.
+                </p>
+              </div>
+
+              <span
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  systemPrompt.length >=
+                  SYSTEM_MAX_LENGTH
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-white text-slate-500'
+                }`}
+              >
+                {systemPrompt.length}/
+                {SYSTEM_MAX_LENGTH}
+              </span>
+
             </div>
-            <button className={`btn btn-primary ${saving ? 'loading' : ''}`} type="submit" disabled={saving || loading || !userId}>
-              {saving ? 'Saving...' : 'Save prompts'}
+
+            <textarea
+              value={systemPrompt}
+              onChange={(event) =>
+                setSystemPrompt(
+                  event.target.value.slice(
+                    0,
+                    SYSTEM_MAX_LENGTH
+                  )
+                )
+              }
+              disabled={loading}
+              rows={7}
+              placeholder="Example: You are a helpful brand assistant. Always respond professionally, clearly, and in a friendly tone..."
+              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+            />
+
+            <div className="mt-3 flex items-center justify-between">
+
+              <span className="text-xs text-slate-400">
+                Keep it clear and specific.
+              </span>
+
+              <span className="text-xs font-medium text-slate-400">
+                Maximum {SYSTEM_MAX_LENGTH} characters
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* ================= NOTIFICATION PROMPT ================= */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+
+            <div className="mb-3 flex items-start justify-between gap-4">
+
+              <div className="flex gap-3">
+
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                  <BellIcon />
+                </div>
+
+                <div>
+                  <label className="text-sm font-bold text-slate-800">
+                    Notification Prompt
+                  </label>
+
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Controls the tone and style of automated
+                    notifications.
+                  </p>
+                </div>
+
+              </div>
+
+              <span
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  notifyPrompt.length >=
+                  NOTIFY_MAX_LENGTH
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-white text-slate-500'
+                }`}
+              >
+                {notifyPrompt.length}/
+                {NOTIFY_MAX_LENGTH}
+              </span>
+
+            </div>
+
+            <textarea
+              value={notifyPrompt}
+              onChange={(event) =>
+                setNotifyPrompt(
+                  event.target.value.slice(
+                    0,
+                    NOTIFY_MAX_LENGTH
+                  )
+                )
+              }
+              disabled={loading}
+              rows={5}
+              placeholder="Example: Keep notifications short, friendly, and action-oriented..."
+              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+            />
+
+            <div className="mt-3 flex items-center justify-between">
+
+              <span className="text-xs text-slate-400">
+                Short and direct works best.
+              </span>
+
+              <span className="text-xs font-medium text-slate-400">
+                Maximum {NOTIFY_MAX_LENGTH} characters
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* ================= SAVE ================= */}
+          <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+
+            <div className="text-sm text-slate-500">
+              {loading
+                ? 'Loading your saved preferences...'
+                : 'Your changes are saved to your account.'}
+            </div>
+
+            <button
+              type="submit"
+              disabled={
+                saving ||
+                loading ||
+                !userId
+              }
+              className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {saving ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <CheckIcon />
+                  Save Changes
+                </>
+              )}
             </button>
+
           </div>
+
         </div>
       </form>
+
     </div>
   )
 }

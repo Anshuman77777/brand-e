@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react'
 
-export default function AddCategoryModal({ isOpen, onClose, onAddCategory }) {
+export default function AddCategoryModal({
+  isOpen,
+  onClose,
+  onAddCategory,
+}) {
   const [categoryName, setCategoryName] = useState('')
 
-  // Completely lock background scrolling on html and body while modal is open
   useEffect(() => {
-    if (isOpen) {
-      const originalBodyOverflow = document.body.style.overflow
-      const originalHtmlOverflow = document.documentElement.style.overflow
+    if (!isOpen) return
 
-      document.body.style.overflow = 'hidden'
-      document.documentElement.style.overflow = 'hidden'
+    const originalBodyOverflow = document.body.style.overflow
+    const originalHtmlOverflow = document.documentElement.style.overflow
 
-      return () => {
-        document.body.style.overflow = originalBodyOverflow
-        document.documentElement.style.overflow = originalHtmlOverflow
-      }
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow
+      document.documentElement.style.overflow = originalHtmlOverflow
     }
   }, [isOpen])
 
@@ -23,52 +26,125 @@ export default function AddCategoryModal({ isOpen, onClose, onAddCategory }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!categoryName.trim()) return
 
-    onAddCategory(categoryName.trim())
+    const trimmedName = categoryName.trim()
+
+    if (!trimmedName) return
+
+    onAddCategory(trimmedName)
+    setCategoryName('')
+    onClose()
+  }
+
+  const handleClose = () => {
     setCategoryName('')
     onClose()
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) {
+          handleClose()
+        }
       }}
     >
-      <div className="bg-base-100 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl border border-base-300 flex flex-col">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+
         {/* Header */}
-        <div className="p-5 border-b border-base-200 flex items-center justify-between bg-base-200/40">
-          <h2 className="text-lg font-extrabold text-base-content">Add New Category</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="btn btn-sm btn-circle btn-ghost">
-            ✕
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Add New Category
+              </h2>
+
+              <p className="mt-0.5 text-xs text-slate-500">
+                Create a category for your brand content.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M6 6l12 12" />
+              <path d="M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+
           <div>
-            <label className="label text-xs font-bold uppercase text-base-content/70">
-              Category Name *
+            <label
+              htmlFor="category-name"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Category Name
+              <span className="ml-1 text-violet-600">*</span>
             </label>
+
             <input
+              id="category-name"
               type="text"
               required
+              autoFocus
               placeholder="e.g. Footwear, Skincare, Handbags..."
-              className="input input-bordered w-full text-sm"
               value={categoryName}
               onChange={(e) => setCategoryName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
+
+            <p className="mt-2 text-xs text-slate-400">
+              Choose a clear name that describes the category.
+            </p>
           </div>
 
-          <div className="pt-2 flex justify-end border-t border-base-200">
+          {/* Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:w-auto"
+            >
+              Cancel
+            </button>
+
             <button
               type="submit"
               disabled={!categoryName.trim()}
-              className="btn btn-neutral w-full sm:w-auto px-6 text-xs font-semibold"
+              className="w-full rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
             >
               Save Category
             </button>
+
           </div>
         </form>
       </div>

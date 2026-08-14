@@ -1,8 +1,15 @@
 import { useEffect } from 'react'
 
-export default function ProductDetailModal({ product, onClose, onEdit, onDelete }) {
-  // Completely lock background scrolling on html and body
+export default function ProductDetailModal({
+  product,
+  onClose,
+  onEdit,
+  onDelete,
+}) {
+  // Lock background scrolling while modal is open
   useEffect(() => {
+    if (!product) return
+
     const originalBodyOverflow = document.body.style.overflow
     const originalHtmlOverflow = document.documentElement.style.overflow
 
@@ -13,83 +20,186 @@ export default function ProductDetailModal({ product, onClose, onEdit, onDelete 
       document.body.style.overflow = originalBodyOverflow
       document.documentElement.style.overflow = originalHtmlOverflow
     }
-  }, [])
+  }, [product])
 
   if (!product) return null
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) {
+          onClose()
+        }
       }}
     >
-      <div className="bg-base-100 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-base-300 flex flex-col">
-        {/* Header matching wireframe: Prod 1 */}
-        <div className="p-5 border-b border-base-200 flex items-center justify-between bg-base-200/50">
-          <h2 className="text-xl font-extrabold text-base-content leading-tight">
-            {product.name}
-          </h2>
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M6 2h12" />
+                <path d="M6 22h12" />
+                <path d="M8 2v5l4 4 4-4V2" />
+                <path d="M8 22v-5l4-4 4 4v5" />
+              </svg>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+                Product Details
+              </p>
+
+              <h2 className="mt-0.5 truncate text-lg font-bold text-slate-900">
+                {product.name}
+              </h2>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="btn btn-sm btn-circle btn-ghost text-base-content/70 hover:text-base-content"
+            className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
-            ✕
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M6 6l12 12" />
+              <path d="M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
-        {/* Content Body matching wireframe (Name, Price, Desc, Image) */}
-        <div className="p-6 space-y-4">
-          {product.imageUrl && (
-            <div className="h-52 bg-base-200 rounded-xl overflow-hidden border border-base-200">
-              <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
-            </div>
-          )}
+        {/* Content */}
+        <div className="overflow-y-auto p-6">
 
-          <div className="space-y-3">
-            <div>
-              <span className="text-xs font-bold uppercase text-base-content/60 block">Name</span>
-              <p className="text-base font-semibold text-base-content mt-0.5">{product.name}</p>
+          {/* Product Image */}
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+            {product.imageUrl ? (
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                className="h-60 w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-60 items-center justify-center text-sm font-medium text-slate-400">
+                No Image Available
+              </div>
+            )}
+          </div>
+
+          {/* Product Information */}
+          <div className="mt-6 space-y-5">
+
+            {/* Name + Price */}
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Product Name
+                </p>
+
+                <h3 className="mt-1 text-lg font-bold text-slate-900">
+                  {product.name}
+                </h3>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Price
+                </p>
+
+                <p className="mt-1 text-xl font-bold text-violet-600">
+                  ₹{product.price}
+                </p>
+              </div>
             </div>
 
+            {/* Category */}
             <div>
-              <span className="text-xs font-bold uppercase text-base-content/60 block">Price</span>
-              <p className="text-xl font-bold text-base-content mt-0.5">₹{product.price}</p>
-            </div>
-
-            <div>
-              <span className="text-xs font-bold uppercase text-base-content/60 block">Category</span>
-              <p className="text-sm font-medium text-base-content/80 mt-0.5">{product.category}</p>
-            </div>
-
-            <div>
-              <span className="text-xs font-bold uppercase text-base-content/60 block">Desc</span>
-              <p className="text-sm text-base-content/90 leading-relaxed bg-base-200/40 p-3 rounded-xl border border-base-200 mt-1">
-                {product.description || 'No description available.'}
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Category
               </p>
+
+              <div className="mt-2 inline-flex items-center rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-600">
+                {product.category}
+              </div>
             </div>
+
+            {/* Description */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Description
+              </p>
+
+              <div className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm leading-6 text-slate-600">
+                  {product.description || 'No description available.'}
+                </p>
+              </div>
+            </div>
+
           </div>
         </div>
 
-        {/* Footer matching wireframe: Delete and Edit buttons */}
-        <div className="p-4 border-t border-base-200 bg-base-100 flex items-center justify-between">
+        {/* Footer */}
+        <div className="flex items-center justify-between border-t border-slate-100 bg-white px-6 py-4">
+
           <button
             type="button"
             onClick={() => onDelete(product.id)}
-            className="btn btn-sm btn-ghost text-error hover:bg-error/10 text-xs"
+            className="rounded-xl px-4 py-2.5 text-sm font-medium text-red-500 transition hover:bg-red-50 hover:text-red-600"
           >
-            Delete
+            <span className="flex items-center gap-2">
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v5" />
+                <path d="M14 11v5" />
+              </svg>
+
+              Delete
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => onEdit(product)}
-            className="btn btn-sm btn-neutral px-6 text-xs font-semibold"
+            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
           >
-            Edit
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+
+            Edit Product
           </button>
+
         </div>
       </div>
     </div>
