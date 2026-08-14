@@ -5,6 +5,7 @@ import {
   deleteAllCommentModerationRules,
   deleteCommentModerationRule,
   getCommentModerationRules,
+  updateCommentModerationRule,
 } from '../services/commentModerationService'
 
 function ShieldIcon({ className = 'h-5 w-5' }) {
@@ -73,6 +74,7 @@ export default function CommentModerationPage() {
   const userId = session?.user?.id
 
   const [rules, setRules] = useState([])
+  const [ruleThresholds, setRuleThresholds] = useState({})
   const [forbiddenComment, setForbiddenComment] = useState('')
   const [similarityThreshold, setSimilarityThreshold] = useState(0.8)
 
@@ -92,7 +94,13 @@ export default function CommentModerationPage() {
     if (fetchError) {
       setError(fetchError.message)
     } else {
-      setRules(data || [])
+      const nextRules = data || []
+      setRules(nextRules)
+      setRuleThresholds(
+        Object.fromEntries(
+          nextRules.map((rule) => [rule.id, Number(rule.similarity_threshold)])
+        )
+      )
     }
 
     setLoading(false)
@@ -133,6 +141,10 @@ export default function CommentModerationPage() {
     }
 
     setRules((current) => [data, ...current])
+    setRuleThresholds((current) => ({
+      ...current,
+      [data.id]: Number(data.similarity_threshold),
+    }))
 
     setForbiddenComment('')
     setSimilarityThreshold(0.8)
@@ -160,8 +172,66 @@ export default function CommentModerationPage() {
     setRules((current) =>
       current.filter((rule) => rule.id !== ruleId)
     )
+    setRuleThresholds((current) => {
+      const nextThresholds = { ...current }
+      delete nextThresholds[ruleId]
+      return nextThresholds
+    })
 
     showSuccess('Moderation rule deleted.')
+    setLoading(false)
+  }
+
+  const updateRuleThreshold = async (ruleId, nextThreshold) => {
+    const numericValue = Number(nextThreshold)
+    const currentRule = rules.find((rule) => rule.id === ruleId)
+    const previousValue = currentRule
+      ? Number(currentRule.similarity_threshold)
+      : numericValue
+
+    setRuleThresholds((current) => ({
+      ...current,
+      [ruleId]: numericValue,
+    }))
+
+    setRules((current) =>
+      current.map((rule) =>
+        rule.id === ruleId
+          ? { ...rule, similarity_threshold: numericValue }
+          : rule
+      )
+    )
+
+    if (!userId) return
+
+    setLoading(true)
+    setError('')
+
+    const { error: updateError } = await updateCommentModerationRule(
+      ruleId,
+      userId,
+      numericValue
+    )
+
+    if (updateError) {
+      setRuleThresholds((current) => ({
+        ...current,
+        [ruleId]: previousValue,
+      }))
+
+      setRules((current) =>
+        current.map((rule) =>
+          rule.id === ruleId
+            ? { ...rule, similarity_threshold: previousValue }
+            : rule
+        )
+      )
+
+      setError(updateError.message)
+    } else {
+      showSuccess('Threshold updated successfully.')
+    }
+
     setLoading(false)
   }
 
@@ -188,6 +258,7 @@ export default function CommentModerationPage() {
     }
 
     setRules([])
+    setRuleThresholds({})
 
     showSuccess('All moderation rules deleted.')
     setLoading(false)
@@ -521,25 +592,41 @@ export default function CommentModerationPage() {
                         {rule.forbidden_comment}
                       </p>
 
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <div className="mt-3 space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                            Threshold{' '}
+                            {Math.round(
+                              Number(
+                                ruleThresholds[rule.id] ?? rule.similarity_threshold
+                              ) * 100
+                            )}
+                            %
+                          </span>
 
-                        <span className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
-                          Threshold{' '}
-                          {Math.round(
-                            Number(
-                              rule.similarity_threshold
-                            ) * 100
-                          )}
-                          %
-                        </span>
+                          <span className="text-xs text-slate-400">
+                            Created{' '}
+                            {new Date(
+                              rule.created_at
+                            ).toLocaleString()}
+                          </span>
+                        </div>
 
-                        <span className="text-xs text-slate-400">
-                          Created{' '}
-                          {new Date(
-                            rule.created_at
-                          ).toLocaleString()}
-                        </span>
-
+                        <div className="max-w-xs">
+                          <input
+                            type="range"
+                            min="0"
+                            max="1"
+                            step="0.01"
+                            value={Number(
+                              ruleThresholds[rule.id] ?? rule.similarity_threshold
+                            )}
+                            onChange={(event) =>
+                              updateRuleThreshold(rule.id, event.target.value)
+                            }
+                            className="w-full accent-violet-600"
+                          />
+                        </div>
                       </div>
 
                     </div>
