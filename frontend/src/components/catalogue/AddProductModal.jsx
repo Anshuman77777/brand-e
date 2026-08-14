@@ -1,40 +1,41 @@
 import { useEffect, useState } from 'react'
 import { suggestCategoryAndPrice } from '../../services/productService'
 
-export default function AddProductModal({ isOpen, onClose, onAddProduct, categories = ['Makeup', 'Clothes', 'Jewellery', 'Electronics'] }) {
+export default function AddProductModal({
+  isOpen,
+  onClose,
+  onAddProduct,
+  categories = ['Makeup', 'Clothes', 'Jewellery', 'Electronics'],
+}) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState(categories[0] || 'Makeup')
   const [price, setPrice] = useState('')
 
-  // Image Upload state
   const [selectedFile, setSelectedFile] = useState(null)
   const [imagePreviewUrl, setImagePreviewUrl] = useState('')
 
-  // Flow State Machine:
   const [pricingMode, setPricingMode] = useState(null)
   const [aiResult, setAiResult] = useState(null)
   const [isAiLoading, setIsAiLoading] = useState(false)
 
-  // Completely lock background scrolling on html and body while modal is open
   useEffect(() => {
-    if (isOpen) {
-      const originalBodyOverflow = document.body.style.overflow
-      const originalHtmlOverflow = document.documentElement.style.overflow
+    if (!isOpen) return
 
-      document.body.style.overflow = 'hidden'
-      document.documentElement.style.overflow = 'hidden'
+    const originalBodyOverflow = document.body.style.overflow
+    const originalHtmlOverflow = document.documentElement.style.overflow
 
-      return () => {
-        document.body.style.overflow = originalBodyOverflow
-        document.documentElement.style.overflow = originalHtmlOverflow
-      }
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow
+      document.documentElement.style.overflow = originalHtmlOverflow
     }
   }, [isOpen])
 
   if (!isOpen) return null
 
-  // Reset modal state
   const handleClose = () => {
     setName('')
     setDescription('')
@@ -48,274 +49,479 @@ export default function AddProductModal({ isOpen, onClose, onAddProduct, categor
     onClose()
   }
 
-  // File Upload Handlers
   const handleFileChange = (e) => {
-    const file = e.target.files && e.target.files[0]
-    if (file) {
-      setSelectedFile(file)
-      setImagePreviewUrl(URL.createObjectURL(file))
-    }
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    setSelectedFile(file)
+    setImagePreviewUrl(URL.createObjectURL(file))
   }
 
   const handleDrop = (e) => {
     e.preventDefault()
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const file = e.dataTransfer.files[0]
-      setSelectedFile(file)
-      setImagePreviewUrl(URL.createObjectURL(file))
-    }
+
+    const file = e.dataTransfer.files?.[0]
+
+    if (!file) return
+
+    setSelectedFile(file)
+    setImagePreviewUrl(URL.createObjectURL(file))
   }
 
-  // Action 1: Click "AI Suggestion"
   const handleTriggerAi = () => {
     if (!name.trim()) return
+
     setIsAiLoading(true)
     setPricingMode('AI_PENDING')
 
     setTimeout(() => {
       const result = suggestCategoryAndPrice(name, description)
+
       setAiResult(result)
       setIsAiLoading(false)
       setPricingMode('AI_SUGGESTED')
     }, 450)
   }
 
-  // Action 2: Click "Add Manually"
   const handleTriggerManual = () => {
     setPricingMode('MANUAL')
   }
 
-  // Action 3: Click "Accept Suggestion"
   const handleAcceptAi = () => {
-    if (aiResult) {
-      setCategory(aiResult.category)
-      setPrice(aiResult.suggestedPrice.toString())
-      setPricingMode('ACCEPTED')
-    }
+    if (!aiResult) return
+
+    setCategory(aiResult.category)
+    setPrice(aiResult.suggestedPrice.toString())
+    setPricingMode('ACCEPTED')
   }
 
-  // Action 4: Click "Reject Suggestion"
   const handleRejectAi = () => {
     setAiResult(null)
     setPricingMode('MANUAL')
   }
 
-  // Final Form Submission
   const handleSubmit = (e) => {
     e.preventDefault()
+
     if (!name.trim()) return
     if (!price || parseFloat(price) <= 0) return
 
     const newProduct = {
       id: `prod-${Date.now()}`,
-      name,
+      name: name.trim(),
       category: category || categories[0] || 'Makeup',
       price: parseFloat(price) || 0,
-      description,
-      imageUrl: imagePreviewUrl || 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=80',
+      description: description.trim(),
+      imageUrl:
+        imagePreviewUrl ||
+        'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=80',
     }
 
     onAddProduct(newProduct)
     handleClose()
   }
 
-  const canSubmit = name.trim() && price && (pricingMode === 'MANUAL' || pricingMode === 'ACCEPTED')
+  const canSubmit =
+    name.trim() &&
+    price &&
+    parseFloat(price) > 0 &&
+    (pricingMode === 'MANUAL' || pricingMode === 'ACCEPTED')
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose()
+        if (e.target === e.currentTarget) {
+          handleClose()
+        }
       }}
     >
-      <div className="bg-base-100 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl border border-base-300 flex flex-col max-h-[92vh]">
-        {/* Modal Header */}
-        <div className="p-5 border-b border-base-200 flex items-center justify-between bg-base-200/40">
-          <div>
-            <h2 className="text-xl font-extrabold text-base-content">Add Product</h2>
-            <p className="text-xs text-base-content/60">Fill details, then select pricing & category mode</p>
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                Add Product
+              </h2>
+
+              <p className="mt-0.5 text-xs text-slate-500">
+                Add product details and choose how to set pricing.
+              </p>
+            </div>
           </div>
-          <button type="button" onClick={handleClose} aria-label="Close" className="btn btn-sm btn-circle btn-ghost">
-            ✕
+
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M6 6l12 12" />
+              <path d="M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
-          {/* 1. Product Name */}
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-6 overflow-y-auto p-6"
+        >
+
+          {/* Product Name */}
           <div>
-            <label className="label text-xs font-bold uppercase text-base-content/70">Product Name *</label>
+            <label
+              htmlFor="product-name"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Product Name
+              <span className="ml-1 text-violet-600">*</span>
+            </label>
+
             <input
+              id="product-name"
               type="text"
               required
               placeholder="e.g. Velvet Matte Lipstick"
-              className="input input-bordered w-full text-sm"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
           </div>
 
-          {/* 2. Image File Upload Dropzone */}
+          {/* Product Image */}
           <div>
-            <label className="label text-xs font-bold uppercase text-base-content/70">
-              Product Image *
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Product Image
+              <span className="ml-1 text-violet-600">*</span>
             </label>
+
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
-              className="border-2 border-dashed border-base-300 hover:border-base-400 rounded-xl p-4 text-center bg-base-200/30 transition-colors"
+              className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 text-center transition hover:border-violet-300 hover:bg-violet-50/30"
             >
               {imagePreviewUrl ? (
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-3">
                   <img
                     src={imagePreviewUrl}
-                    alt="Preview"
-                    className="h-28 object-cover rounded-lg border border-base-300"
+                    alt="Product preview"
+                    className="h-32 w-32 rounded-2xl border border-slate-200 object-cover shadow-sm"
                   />
-                  <p className="text-xs text-base-content/80 font-medium">
-                    {selectedFile ? selectedFile.name : 'Image attached'}
-                  </p>
-                  <label className="btn btn-xs btn-outline rounded-lg text-[11px] cursor-pointer">
+
+                  <div>
+                    <p className="text-sm font-medium text-slate-700">
+                      {selectedFile?.name || 'Image attached'}
+                    </p>
+
+                    <p className="mt-1 text-xs text-slate-400">
+                      Product image selected successfully.
+                    </p>
+                  </div>
+
+                  <label className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
                     Change Image
-                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
                   </label>
                 </div>
               ) : (
-                <label className="cursor-pointer flex flex-col items-center justify-center gap-1 py-2">
-                  <div className="text-xl text-base-content/40">📷</div>
-                  <p className="text-xs font-semibold text-base-content/70">
-                    Click to upload or drag & drop image
+                <label className="flex cursor-pointer flex-col items-center justify-center py-5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+                    <svg
+                      className="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="18"
+                        rx="2"
+                      />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="M21 15l-5-5L5 21" />
+                    </svg>
+                  </div>
+
+                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                    Click to upload or drag & drop
                   </p>
-                  <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+
+                  <p className="mt-1 text-xs text-slate-400">
+                    PNG, JPG or JPEG
+                  </p>
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
                 </label>
               )}
             </div>
           </div>
 
-          {/* 3. Description */}
+          {/* Description */}
           <div>
-            <label className="label text-xs font-bold uppercase text-base-content/70">Description</label>
+            <label
+              htmlFor="product-description"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Description
+            </label>
+
             <textarea
-              rows={2}
+              id="product-description"
+              rows={3}
               placeholder="Enter product description..."
-              className="textarea textarea-bordered w-full text-sm"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
           </div>
 
-          {/* 4. MODE SELECTION STEP */}
-          <div className="pt-2 border-t border-base-200">
-            <label className="label text-xs font-bold uppercase text-base-content/70 mb-1">
-              Select Pricing & Category Method
-            </label>
+          {/* Pricing & Category */}
+          <div className="border-t border-slate-100 pt-5">
 
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Pricing & Category
+              </h3>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Choose AI-powered suggestions or enter the details manually.
+              </p>
+            </div>
+
+            {/* Mode Selection */}
             {pricingMode === null && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+
                 <button
                   type="button"
                   onClick={handleTriggerAi}
                   disabled={!name.trim() || isAiLoading}
-                  className="btn btn-neutral btn-outline rounded-xl text-xs font-semibold py-2.5 h-auto flex flex-col items-center gap-1 border-base-300"
+                  className="group rounded-2xl border border-violet-200 bg-violet-50/50 p-4 text-left transition hover:border-violet-400 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <span className="text-base">✨</span>
-                  <span>AI Suggestion</span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+                      ✨
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        AI Suggestion
+                      </p>
+
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Get category & price suggestions
+                      </p>
+                    </div>
+                  </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleTriggerManual}
-                  className="btn btn-neutral btn-outline rounded-xl text-xs font-semibold py-2.5 h-auto flex flex-col items-center gap-1 border-base-300"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-300 hover:bg-slate-50"
                 >
-                  <span className="text-base">✏️</span>
-                  <span>Add Manually</span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                      ✏️
+                    </div>
+
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">
+                        Add Manually
+                      </p>
+
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Set category and price yourself
+                      </p>
+                    </div>
+                  </div>
                 </button>
+
               </div>
             )}
 
-            {/* State A: Loading AI */}
+            {/* AI Loading */}
             {pricingMode === 'AI_PENDING' && (
-              <div className="p-4 bg-base-200/50 rounded-xl border border-base-300 text-center text-xs space-y-2">
-                <span className="loading loading-spinner loading-sm"></span>
-                <p className="font-semibold opacity-70">Calculating Category & Price Suggestion...</p>
+              <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-5 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
+                </div>
+
+                <p className="mt-3 text-sm font-semibold text-slate-800">
+                  Calculating suggestion...
+                </p>
+
+                <p className="mt-1 text-xs text-slate-500">
+                  AI is analyzing your product details.
+                </p>
               </div>
             )}
 
-            {/* State B: AI Suggestion Result */}
+            {/* AI Suggestion */}
             {pricingMode === 'AI_SUGGESTED' && aiResult && (
-              <div className="p-4 bg-base-200/60 rounded-xl border border-base-300 space-y-3">
-                <div className="text-xs font-bold text-base-content uppercase tracking-wider">
-                  AI Recommendation
-                </div>
-                <div className="grid grid-cols-2 gap-3 text-xs bg-base-100 p-3 rounded-lg border border-base-200">
-                  <div>
-                    <span className="opacity-60 block">Suggested Category:</span>
-                    <span className="font-bold text-sm text-base-content">{aiResult.category}</span>
+              <div className="rounded-2xl border border-violet-200 bg-violet-50/40 p-5">
+
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
+                    ✦
                   </div>
+
                   <div>
-                    <span className="opacity-60 block">Suggested Price:</span>
-                    <span className="font-bold text-sm text-base-content">₹{aiResult.suggestedPrice}</span>
+                    <p className="text-sm font-semibold text-slate-900">
+                      AI Recommendation
+                    </p>
+
+                    <p className="text-xs text-slate-500">
+                      Suggested values based on your product.
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs text-slate-400">
+                      Suggested Category
+                    </p>
+
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      {aiResult.category}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <p className="text-xs text-slate-400">
+                      Suggested Price
+                    </p>
+
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      ₹{aiResult.suggestedPrice}
+                    </p>
+                  </div>
+
+                </div>
+
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
                     onClick={handleAcceptAi}
-                    className="btn btn-sm btn-neutral flex-1 text-xs font-semibold"
+                    className="flex-1 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
                   >
                     ✓ Accept Suggestion
                   </button>
+
                   <button
                     type="button"
                     onClick={handleRejectAi}
-                    className="btn btn-sm btn-outline flex-1 text-xs font-semibold"
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
                   >
-                    ✕ Reject Suggestion
+                    ✕ Reject
                   </button>
                 </div>
               </div>
             )}
 
-            {/* State C: Accepted AI Suggestion Summary */}
+            {/* Accepted */}
             {pricingMode === 'ACCEPTED' && (
-              <div className="p-3 bg-base-200/60 rounded-xl border border-base-300 flex items-center justify-between text-xs">
+              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-base-content/60 block">Accepted Category & Price:</span>
-                  <span className="font-bold text-base-content">
+                  <p className="text-xs font-medium text-emerald-600">
+                    AI Suggestion Accepted
+                  </p>
+
+                  <p className="mt-1 text-sm font-semibold text-slate-900">
                     {category} — ₹{price}
-                  </span>
+                  </p>
                 </div>
+
                 <button
                   type="button"
                   onClick={() => setPricingMode(null)}
-                  className="btn btn-xs btn-ghost text-xs underline"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
                 >
                   Change
                 </button>
               </div>
             )}
 
-            {/* State D: Manual Entry */}
+            {/* Manual */}
             {pricingMode === 'MANUAL' && (
-              <div className="space-y-3 animate-fadeIn pt-1">
+              <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-base-content/80">Manual Entry</span>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      Manual Entry
+                    </p>
+
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Enter your own category and price.
+                    </p>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => setPricingMode(null)}
-                    className="text-[11px] text-base-content/50 hover:underline"
+                    className="text-xs font-medium text-violet-600 hover:underline"
                   >
-                    Back to choices
+                    Back
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid gap-4 sm:grid-cols-2">
+
                   <div>
-                    <label className="label text-xs font-bold uppercase text-base-content/70">Category *</label>
+                    <label
+                      htmlFor="product-category"
+                      className="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                      Category
+                      <span className="ml-1 text-violet-600">*</span>
+                    </label>
+
                     <select
-                      className="select select-bordered w-full text-xs"
+                      id="product-category"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
                     >
                       {categories.map((cat) => (
                         <option key={cat} value={cat}>
@@ -326,30 +532,50 @@ export default function AddProductModal({ isOpen, onClose, onAddProduct, categor
                   </div>
 
                   <div>
-                    <label className="label text-xs font-bold uppercase text-base-content/70">Price (₹) *</label>
+                    <label
+                      htmlFor="product-price"
+                      className="mb-2 block text-sm font-medium text-slate-700"
+                    >
+                      Price (₹)
+                      <span className="ml-1 text-violet-600">*</span>
+                    </label>
+
                     <input
+                      id="product-price"
                       type="number"
+                      min="1"
                       required
                       placeholder="₹0"
-                      className="input input-bordered w-full text-sm font-semibold"
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
                     />
                   </div>
+
                 </div>
               </div>
             )}
           </div>
 
-          {/* Modal Footer Actions */}
-          <div className="pt-3 flex justify-end border-t border-base-200">
+          {/* Footer */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:w-auto"
+            >
+              Cancel
+            </button>
+
             <button
               type="submit"
               disabled={!canSubmit}
-              className="btn btn-neutral w-full sm:w-auto px-8 text-xs font-semibold"
+              className="w-full rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
             >
               Add Product
             </button>
+
           </div>
         </form>
       </div>

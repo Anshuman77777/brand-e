@@ -6,23 +6,37 @@ export default function DashboardLayout() {
   const { session, logout } = useAuth()
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div className="min-h-screen bg-[#f7f8fc] text-slate-900">
       <div className="drawer lg:drawer-open">
-        <input id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
-        <div className="drawer-content flex flex-col">
-          <div className="navbar bg-base-100 shadow-sm px-4">
-            <label htmlFor="sidebar-drawer" className="btn btn-ghost drawer-button lg:hidden">☰</label>
-            <div className="flex-1">
-              <span className="text-lg font-semibold">Brand-E Dashboard</span>
+        <input
+          id="sidebar-drawer"
+          type="checkbox"
+          className="drawer-toggle"
+        />
+
+        {/* ================= MAIN CONTENT ================= */}
+        <div className="drawer-content min-h-screen">
+
+          <main className="min-h-screen px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <div className="mx-auto max-w-[1600px]">
+              <Outlet />
             </div>
-          </div>
-          <main className="p-6">
-            <Outlet />
           </main>
+
         </div>
-        <div className="drawer-side">
-          <label htmlFor="sidebar-drawer" className="drawer-overlay"></label>
-          <Sidebar user={session?.user} onLogout={logout} />
+
+        {/* ================= SIDEBAR ================= */}
+        <div className="drawer-side z-50">
+          <label
+            htmlFor="sidebar-drawer"
+            aria-label="close sidebar"
+            className="drawer-overlay"
+          />
+
+          <Sidebar
+            user={session?.user}
+            onLogout={logout}
+          />
         </div>
       </div>
     </div>
