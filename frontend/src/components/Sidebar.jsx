@@ -109,6 +109,7 @@ export default function Sidebar({ user, onLogout }) {
                   className={({ isActive }) =>
                     `nav-link ${isActive ? 'nav-link-active' : ''}`
                   }
+                  title={item.name}
                 >
                   <Icon type={item.icon} />
                   <span>{item.name}</span>
@@ -129,6 +130,7 @@ export default function Sidebar({ user, onLogout }) {
             className={({ isActive }) =>
               `nav-link ${isActive ? 'nav-link-active' : ''}`
             }
+            title="Settings"
           >
             <Icon type="settings" />
             <span>Settings</span>
