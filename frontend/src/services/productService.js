@@ -56,16 +56,16 @@ function validateImageFile(file) {
   return file
 }
 
-async function uploadProductImage(userId, productId, file, shouldUpsert = false) {
+async function uploadProductImage(userId, productId, file) {
   const validFile = validateImageFile(file)
   if (!validFile) return null
 
-  const path = `${userId}/${productId}.${getImageExtension(validFile)}`
+  const path = `${userId}/${productId}-${Date.now()}.${getImageExtension(validFile)}`
   const { error: uploadError } = await supabase.storage
     .from('product-images')
     .upload(path, validFile, {
       contentType: validFile.type,
-      upsert: shouldUpsert,
+      upsert: false,
     })
 
   if (uploadError) {
@@ -153,23 +153,23 @@ export async function updateProduct(productId, userId, product) {
   }
 
   try {
-    let data = await backendRequest(`/products/${encodeURIComponent(productId)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        category_id: product.categoryId,
-        name: product.name,
-        description: product.description || '',
-        price: product.price,
-      }),
-    })
+    let imageUrl = product.imageFile
+      ? await uploadProductImage(userId, productId, product.imageFile)
+      : null
 
-    if (product.imageFile) {
-      const imageUrl = await uploadProductImage(userId, productId, product.imageFile)
-      data = await backendRequest(`/products/${encodeURIComponent(productId)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ image_url: imageUrl }),
-      })
+    const updates = {
+      category_id: product.categoryId,
+      name: product.name,
+      description: product.description || '',
+      price: product.price,
     }
+
+    if (imageUrl) updates.image_url = imageUrl
+
+    const data = await backendRequest(`/products/${encodeURIComponent(productId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    })
 
     return { data: mapProduct(data), error: null }
   } catch (error) {
