@@ -12,6 +12,9 @@ export default function EditProductModal({
   const [category, setCategory] = useState(categories[0] || 'Makeup')
   const [description, setDescription] = useState('')
   const [imageUrl, setImageUrl] = useState('')
+  const [imageFile, setImageFile] = useState(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   // Lock background scrolling while modal is open
   useEffect(() => {
@@ -38,6 +41,7 @@ export default function EditProductModal({
     setCategory(product.category || categories[0] || 'Makeup')
     setDescription(product.description || '')
     setImageUrl(product.imageUrl || '')
+    setImageFile(null)
   }, [product, categories])
 
   if (!isOpen) return null
@@ -48,27 +52,42 @@ export default function EditProductModal({
     if (!file) return
 
     const localUrl = URL.createObjectURL(file)
+    setImageFile(file)
     setImageUrl(localUrl)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (!name.trim()) return
     if (!price || parseFloat(price) <= 0) return
 
-    onSave({
-      name: name.trim(),
-      price: parseFloat(price) || 0,
-      category,
-      description: description.trim(),
-      imageUrl,
-    })
+    setIsSaving(true)
+    setSaveError('')
+
+    try {
+      const saved = await onSave({
+        name: name.trim(),
+        price: parseFloat(price) || 0,
+        category,
+        description: description.trim(),
+        imageUrl,
+        imageFile,
+      })
+
+      if (saved === false) {
+        setSaveError('Product could not be saved. Check the catalogue error above.')
+      }
+    } catch (error) {
+      setSaveError(error.message)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose()
@@ -259,7 +278,7 @@ export default function EditProductModal({
 
                 <input
                   type="file"
-                  accept="image/*"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                   className="hidden"
                   onChange={handleImageFileChange}
                 />
@@ -269,11 +288,18 @@ export default function EditProductModal({
           </div>
 
           {/* Footer */}
+          {saveError && (
+            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {saveError}
+            </div>
+          )}
+
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
 
             <button
               type="button"
               onClick={onClose}
+              disabled={isSaving}
               className="w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 sm:w-auto"
             >
               Cancel
@@ -281,10 +307,10 @@ export default function EditProductModal({
 
             <button
               type="submit"
-              disabled={!name.trim() || !price || parseFloat(price) <= 0}
+              disabled={isSaving || !name.trim() || !price || parseFloat(price) <= 0}
               className="w-full rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
             >
-              Save Changes
+              {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
 
           </div>

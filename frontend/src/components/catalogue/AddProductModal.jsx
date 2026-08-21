@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { suggestCategoryAndPrice } from '../../services/productService'
 
 export default function AddProductModal({
   isOpen,
   onClose,
   onAddProduct,
-  categories = ['Makeup', 'Clothes', 'Jewellery', 'Electronics'],
+  categories = [],
+  existingProducts = [],
+  onMissingCategory,
 }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -18,6 +20,8 @@ export default function AddProductModal({
   const [pricingMode, setPricingMode] = useState(null)
   const [aiResult, setAiResult] = useState(null)
   const [isAiLoading, setIsAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+  const formRef = useRef(null)
 
   useEffect(() => {
     if (!isOpen) return
@@ -46,6 +50,7 @@ export default function AddProductModal({
     setPricingMode(null)
     setAiResult(null)
     setIsAiLoading(false)
+    setAiError('')
     onClose()
   }
 
@@ -69,19 +74,28 @@ export default function AddProductModal({
     setImagePreviewUrl(URL.createObjectURL(file))
   }
 
-  const handleTriggerAi = () => {
+  const handleTriggerAi = async () => {
     if (!name.trim()) return
 
     setIsAiLoading(true)
+    setAiError('')
     setPricingMode('AI_PENDING')
 
-    setTimeout(() => {
-      const result = suggestCategoryAndPrice(name, description)
-
+    try {
+      const result = await suggestCategoryAndPrice(
+        name,
+        description,
+        categories,
+        existingProducts,
+      )
       setAiResult(result)
-      setIsAiLoading(false)
       setPricingMode('AI_SUGGESTED')
-    }, 450)
+    } catch (error) {
+      setAiError(error.message)
+      setPricingMode(null)
+    } finally {
+      setIsAiLoading(false)
+    }
   }
 
   const handleTriggerManual = () => {
@@ -91,9 +105,17 @@ export default function AddProductModal({
   const handleAcceptAi = () => {
     if (!aiResult) return
 
+    if (!aiResult.categoryExists) return
+
     setCategory(aiResult.category)
     setPrice(aiResult.suggestedPrice.toString())
     setPricingMode('ACCEPTED')
+  }
+
+  const handleAddSuggestedCategory = () => {
+    if (!aiResult?.suggestedCategory || !onMissingCategory) return
+
+    onMissingCategory(aiResult.suggestedCategory)
   }
 
   const handleRejectAi = () => {
@@ -101,7 +123,14 @@ export default function AddProductModal({
     setPricingMode('MANUAL')
   }
 
-  const handleSubmit = (e) => {
+  const handleEditProductDetails = () => {
+    setAiResult(null)
+    setAiError('')
+    setPricingMode(null)
+    formRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (!name.trim()) return
@@ -113,24 +142,26 @@ export default function AddProductModal({
       category: category || categories[0] || 'Makeup',
       price: parseFloat(price) || 0,
       description: description.trim(),
-      imageUrl:
-        imagePreviewUrl ||
-        'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=80',
+      imageUrl: imagePreviewUrl,
+      imageFile: selectedFile,
     }
 
-    onAddProduct(newProduct)
-    handleClose()
+    const wasAdded = await onAddProduct(newProduct)
+    if (wasAdded !== false) {
+      handleClose()
+    }
   }
 
   const canSubmit =
     name.trim() &&
+    selectedFile &&
     price &&
     parseFloat(price) > 0 &&
     (pricingMode === 'MANUAL' || pricingMode === 'ACCEPTED')
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           handleClose()
@@ -187,6 +218,7 @@ export default function AddProductModal({
 
         {/* Form */}
         <form
+          ref={formRef}
           onSubmit={handleSubmit}
           className="space-y-6 overflow-y-auto p-6"
         >
@@ -247,7 +279,7 @@ export default function AddProductModal({
 
                     <input
                       type="file"
-                      accept="image/*"
+                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                       className="hidden"
                       onChange={handleFileChange}
                     />
@@ -285,7 +317,7 @@ export default function AddProductModal({
 
                   <input
                     type="file"
-                    accept="image/*"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                     className="hidden"
                     onChange={handleFileChange}
                   />
@@ -406,16 +438,21 @@ export default function AddProductModal({
 
                   <div>
                     <p className="text-sm font-semibold text-slate-900">
-                      AI Recommendation
+                      {aiResult.isProductValid
+                        ? 'AI Recommendation'
+                        : 'Product details need clarification'}
                     </p>
 
                     <p className="text-xs text-slate-500">
-                      Suggested values based on your product.
+                      {aiResult.isProductValid
+                        ? 'Suggested values based on your product.'
+                        : aiResult.message}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {aiResult.isProductValid && (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
 
                   <div className="rounded-xl border border-slate-200 bg-white p-4">
                     <p className="text-xs text-slate-400">
@@ -423,7 +460,9 @@ export default function AddProductModal({
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-slate-900">
-                      {aiResult.category}
+                      {aiResult.categoryExists
+                        ? aiResult.category
+                        : aiResult.suggestedCategory || 'No matching category'}
                     </p>
                   </div>
 
@@ -437,15 +476,40 @@ export default function AddProductModal({
                     </p>
                   </div>
 
-                </div>
+                  </div>
+                )}
+
+                <p className="mt-3 text-xs leading-5 text-slate-500">
+                  {aiResult.isProductValid
+                    ? aiResult.rationale
+                    : 'Please enter a real product name and describe its material, use, size, or other useful details.'}
+                </p>
 
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                   <button
                     type="button"
-                    onClick={handleAcceptAi}
-                    className="flex-1 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
+                    onClick={() => {
+                      if (!aiResult.isProductValid) {
+                        handleEditProductDetails()
+                      } else if (aiResult.categoryExists) {
+                        handleAcceptAi()
+                      } else {
+                        handleAddSuggestedCategory()
+                      }
+                    }}
+                    className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition ${
+                      !aiResult.isProductValid
+                        ? 'bg-slate-600 hover:bg-slate-700'
+                        : aiResult.categoryExists
+                        ? 'bg-violet-600 hover:bg-violet-700'
+                        : 'bg-amber-600 hover:bg-amber-700'
+                    }`}
                   >
-                    ✓ Accept Suggestion
+                    {!aiResult.isProductValid
+                      ? 'Edit product details'
+                      : aiResult.categoryExists
+                      ? '✓ Accept Suggestion'
+                      : `Add ${aiResult.suggestedCategory} category`}
                   </button>
 
                   <button
@@ -456,6 +520,12 @@ export default function AddProductModal({
                     ✕ Reject
                   </button>
                 </div>
+              </div>
+            )}
+
+            {aiError && (
+              <div className="mt-3 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-xs text-red-600">
+                {aiError}
               </div>
             )}
 

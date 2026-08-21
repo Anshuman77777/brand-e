@@ -4,8 +4,9 @@ export default function AddCategoryModal({
   isOpen,
   onClose,
   onAddCategory,
+  initialName = '',
 }) {
-  const [categoryName, setCategoryName] = useState('')
+  const [categoryName, setCategoryName] = useState(initialName)
 
   useEffect(() => {
     if (!isOpen) return
@@ -43,7 +44,7 @@ export default function AddCategoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           handleClose()

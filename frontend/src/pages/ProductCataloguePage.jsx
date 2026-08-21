@@ -1,5 +1,14 @@
-import { useMemo, useState } from 'react'
-import { INITIAL_PRODUCTS } from '../services/productService'
+import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../hooks/useAuth'
+import {
+  createProduct,
+  createProductCategory,
+  deleteProduct,
+  deleteProductCategory,
+  getProductCatalogue,
+  generateProductEmbedding,
+  updateProduct,
+} from '../services/productService'
 import CategoryCard from '../components/catalogue/CategoryCard'
 import CategoryViewModal from '../components/catalogue/CategoryViewModal'
 import ProductDetailModal from '../components/catalogue/ProductDetailModal'
@@ -8,24 +17,56 @@ import EditProductModal from '../components/catalogue/EditProductModal'
 import AddCategoryModal from '../components/catalogue/AddCategoryModal'
 
 export default function ProductCataloguePage() {
-  const [products, setProducts] = useState(INITIAL_PRODUCTS)
-
-  const [categories, setCategories] = useState([
-    'Makeup',
-    'Clothes',
-    'Jewellery',
-    
-  ])
+  const { session } = useAuth()
+  const userId = session?.user?.id
+  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
+  const [categoryRecords, setCategoryRecords] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [searchQuery, setSearchQuery] = useState('')
 
   const [activeCategoryModal, setActiveCategoryModal] = useState(null)
   const [activeDetailProduct, setActiveDetailProduct] = useState(null)
+  const [returnToCategory, setReturnToCategory] = useState(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false)
+  const [suggestedCategoryName, setSuggestedCategoryName] = useState('')
   const [activeEditProduct, setActiveEditProduct] = useState(null)
 
   const [toastMsg, setToastMsg] = useState('')
+
+  useEffect(() => {
+    if (!userId) return
+
+    let active = true
+
+    const loadCatalogue = async () => {
+      setIsLoading(true)
+      setError('')
+
+      const { data, error: loadError } = await getProductCatalogue()
+
+      if (!active) return
+
+      if (loadError) {
+        setError(loadError.message)
+      } else {
+        setCategoryRecords(data.categories || [])
+        setCategories((data.categories || []).map((category) => category.name))
+        setProducts(data.products || [])
+      }
+
+      setIsLoading(false)
+    }
+
+    loadCatalogue()
+
+    return () => {
+      active = false
+    }
+  }, [userId])
 
   const showToast = (msg) => {
     setToastMsg(msg)
@@ -33,7 +74,7 @@ export default function ProductCataloguePage() {
   }
 
   // Add Category
-  const handleAddCategory = (newCategoryName) => {
+  const handleAddCategory = async (newCategoryName) => {
     if (
       categories.some(
         (c) => c.toLowerCase() === newCategoryName.toLowerCase()
@@ -43,56 +84,133 @@ export default function ProductCataloguePage() {
       return
     }
 
-    setCategories((prev) => [...prev, newCategoryName])
-    showToast(`Added new category "${newCategoryName}"!`)
+    if (!userId) return
+
+    const { data, error: createError } = await createProductCategory(newCategoryName)
+
+    if (createError) {
+      setError(createError.message)
+      return
+    }
+
+    setCategories((prev) => [...prev, data.name])
+    setCategoryRecords((prev) => [...prev, data])
+    showToast(`Added new category "${data.name}"!`)
+    return data
+  }
+
+  const handleMissingCategory = (categoryName) => {
+    setSuggestedCategoryName(categoryName)
+    setIsAddModalOpen(false)
+    setIsAddCategoryModalOpen(true)
+  }
+
+  const handleDeleteCategory = async (categoryName) => {
+    const category = categoryRecords.find((item) => item.name === categoryName)
+    if (!category) return
+
+    const { error: deleteError } = await deleteProductCategory(category.id)
+    if (deleteError) {
+      showToast('Category could not be deleted. Please try again in a few minutes.')
+      return
+    }
+
+    setCategories((prev) => prev.filter((name) => name !== categoryName))
+    setCategoryRecords((prev) => prev.filter((item) => item.id !== category.id))
+    setActiveCategoryModal(null)
+    showToast(`Deleted "${categoryName}" category.`)
   }
 
   // Add Product
-  const handleAddProduct = (newProduct) => {
-    setProducts((prev) => [newProduct, ...prev])
+  const handleAddProduct = async (newProduct) => {
+    if (!userId) return false
+    setError('')
 
-    if (!categories.includes(newProduct.category)) {
-      setCategories((prev) => [...prev, newProduct.category])
+    const categoryId = await findCategoryId(newProduct.category)
+    if (!categoryId) {
+      showToast('Product was not added. Select a valid category.')
+      return false
     }
 
-    showToast(
-      `Added "${newProduct.name}" to ${newProduct.category}!`
-    )
+    const { data, error: createError } = await createProduct(userId, {
+      ...newProduct,
+      categoryId,
+    })
+
+    if (createError) {
+      setError('')
+      showToast('Product was not added. Please try again in a few minutes.')
+      console.error('Product creation failed', createError)
+      return false
+    }
+
+    setProducts((prev) => [data, ...prev])
+    generateProductEmbedding(data.id).catch((embeddingError) => {
+      console.error('Product embedding generation failed', embeddingError)
+    })
+    showToast(`Added "${data.name}" to ${data.category}!`)
+    return true
   }
 
   // Update Product
-  const handleUpdateProduct = (updatedFields) => {
-    if (!activeEditProduct) return
+  const findCategoryId = async (categoryName) => {
+    const category = categoryRecords.find((item) => item.name === categoryName)
+    return category?.id || null
+  }
 
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === activeEditProduct.id
-          ? { ...p, ...updatedFields }
-          : p
-      )
+  const handleUpdateProduct = async (updatedFields) => {
+    if (!activeEditProduct) return false
+
+    const categoryId = await findCategoryId(updatedFields.category)
+    if (!categoryId) {
+      setError(`Category "${updatedFields.category}" was not found.`)
+      return false
+    }
+
+    const { data, error: updateError } = await updateProduct(
+      activeEditProduct.id,
+      userId,
+      { ...updatedFields, categoryId }
     )
+
+    if (updateError) {
+      setError('')
+      showToast('Product was not updated. Please try again in a few minutes.')
+      return false
+    }
+
+    setProducts((prev) => prev.map((product) => (
+      product.id === data.id ? data : product
+    )))
+
+    generateProductEmbedding(data.id).catch((embeddingError) => {
+      console.error('Product embedding generation failed', embeddingError)
+    })
 
     if (
       activeDetailProduct &&
       activeDetailProduct.id === activeEditProduct.id
     ) {
-      setActiveDetailProduct({
-        ...activeDetailProduct,
-        ...updatedFields,
-      })
+      setActiveDetailProduct(data)
     }
 
     setActiveEditProduct(null)
     showToast('Product updated successfully!')
+    return true
   }
 
   // Delete Product
-  const handleDeleteProduct = (productId) => {
+  const handleDeleteProduct = async (productId) => {
     const target = products.find((p) => p.id === productId)
 
-    setProducts((prev) =>
-      prev.filter((p) => p.id !== productId)
-    )
+    const { error: deleteError } = await deleteProduct(productId)
+
+    if (deleteError) {
+      setError(deleteError.message)
+      return
+    }
+
+    setProducts((prev) => prev.filter((p) => p.id !== productId))
 
     setActiveDetailProduct(null)
 
@@ -160,6 +278,18 @@ export default function ProductCataloguePage() {
           catalogue from one place.
         </p>
       </div>
+
+      {error && (
+        <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm text-slate-500 shadow-sm">
+          Loading catalogue...
+        </div>
+      )}
 
       {/* ================= CONTROLS ================= */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -336,27 +466,43 @@ export default function ProductCataloguePage() {
             (p) => p.category === activeCategoryModal
           )}
           onClose={() => setActiveCategoryModal(null)}
-          onProductClick={(prod) =>
+          onDeleteCategory={handleDeleteCategory}
+          onProductClick={(prod) => {
+            setActiveCategoryModal(null)
             setActiveDetailProduct(prod)
-          }
+            setReturnToCategory(activeCategoryModal)
+          }}
         />
       )}
 
       {activeDetailProduct && (
         <ProductDetailModal
           product={activeDetailProduct}
-          onClose={() => setActiveDetailProduct(null)}
-          onEdit={(prod) => setActiveEditProduct(prod)}
+          onClose={() => {
+            setActiveDetailProduct(null)
+            setReturnToCategory(null)
+          }}
+          onBack={() => {
+            setActiveDetailProduct(null)
+            setActiveCategoryModal(returnToCategory)
+          }}
+          onEdit={(prod) => {
+            setActiveDetailProduct(null)
+            setActiveEditProduct(prod)
+          }}
           onDelete={handleDeleteProduct}
         />
       )}
 
       <AddCategoryModal
+        key={suggestedCategoryName || 'new-category'}
         isOpen={isAddCategoryModalOpen}
-        onClose={() =>
+        onClose={() => {
           setIsAddCategoryModalOpen(false)
-        }
+          setSuggestedCategoryName('')
+        }}
         onAddCategory={handleAddCategory}
+        initialName={suggestedCategoryName}
       />
 
       <AddProductModal
@@ -364,6 +510,8 @@ export default function ProductCataloguePage() {
         onClose={() => setIsAddModalOpen(false)}
         onAddProduct={handleAddProduct}
         categories={categories}
+        existingProducts={products}
+        onMissingCategory={handleMissingCategory}
       />
 
       {activeEditProduct && (

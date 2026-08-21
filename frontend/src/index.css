@@ -308,6 +308,103 @@ body {
   height: 17px;
 }
 
+/* Desktop icon rail that expands when the pointer enters it. */
+@media (min-width: 1024px) {
+  .brand-sidebar {
+    position: relative;
+    z-index: 60;
+    width: 72px;
+    overflow-x: hidden;
+    transition: width 300ms ease-out;
+  }
+
+  .brand-sidebar:hover {
+    width: 260px;
+    box-shadow: 10px 0 28px rgba(23, 32, 51, 0.08);
+  }
+
+  .brand-logo {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .brand-logo > div:last-child,
+  .nav-section-title,
+  .nav-link > span:not(.nav-icon),
+  .user-info {
+    width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: width 300ms ease-out, opacity 180ms ease-out;
+  }
+
+  .brand-sidebar:hover .brand-logo {
+    justify-content: flex-start;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .brand-sidebar:hover .brand-logo > div:last-child,
+  .brand-sidebar:hover .nav-section-title,
+  .brand-sidebar:hover .nav-link > span:not(.nav-icon),
+  .brand-sidebar:hover .user-info {
+    width: auto;
+    opacity: 1;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .nav-icon,
+  .nav-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .brand-sidebar:hover .nav-link {
+    justify-content: flex-start;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .brand-sidebar:hover .nav-icon,
+  .brand-sidebar:hover .nav-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav-section-title {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+
+  .brand-sidebar:hover .nav-section-title {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+
+  .sidebar-user {
+    justify-content: center;
+  }
+
+  .sidebar-user .logout-button {
+    display: none;
+  }
+
+  .brand-sidebar:hover .sidebar-user {
+    justify-content: flex-start;
+  }
+
+  .brand-sidebar:hover .sidebar-user .logout-button {
+    display: flex;
+  }
+}
+
 /* =========================================================
    Header
    ========================================================= */
