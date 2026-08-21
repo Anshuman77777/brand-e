@@ -9,23 +9,34 @@ from app.routers.knowledge import router as knowledge_router
 from app.routers.webhook import router as webhook_router
 from app.routers.comment_moderation import router as comment_moderation_router
 from app.routers.agent_test import router as agent_router
+from app.routers.studio import router as studio_router
+from app.routers.instagram import router as instagram_router
 
 # Initialize FastAPI app
-app = FastAPI()
+app = FastAPI(title="Brand-E API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5173",
         "http://localhost:5173",
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
     ],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
+
 
 # Mount routers
 app.include_router(webhook_router)
 app.include_router(knowledge_router)
 app.include_router(comment_moderation_router)
 app.include_router(agent_router)
+app.include_router(studio_router)
+app.include_router(instagram_router)
