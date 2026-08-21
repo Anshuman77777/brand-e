@@ -1,8 +1,8 @@
 import os
 import httpx
 
-token = "IGAAWgGfmoxcBBZAFl4dnlqV3ZAUT2p4cFFFbWhCbVpFSktLb2pIVloybHltTHNMRms4TlR1ZAE9RRlJ1V0VwcmZA0WGhrMUpWb0Y2TFBRZAzlLcWZApYkxSUUFNUmpjam90eTd1bWlfdnB1SExpM0gwVEpTNHo5NDdGc0tUMTBleThkNAZDZD"
-ig_id = 17841412480626462 
+token = os.getenv("INSTAGRAM_ACCESS_TOKEN")
+ig_id = os.getenv("INSTAGRAM_BUSINESS_ID") or os.getenv("INSTAGRAM_ACCOUNT_ID")
 
 url = f"https://graph.facebook.com/v21.0/{ig_id}"
 
