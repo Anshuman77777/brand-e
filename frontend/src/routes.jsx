@@ -8,6 +8,7 @@ import StudioPage from './pages/StudioPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import LeadsPage from './pages/LeadsPage'
 import ProductCataloguePage from './pages/ProductCataloguePage'
+import UserManualPage from './pages/UserManualPage'
 import AuthForm from './components/AuthForm'
 
 function ProtectedRoute({ children }) {
@@ -37,6 +38,7 @@ export default function AppRoutes() {
         <Route path="/leads" element={<LeadsPage />} />
         <Route path="/product-catalogue" element={<ProductCataloguePage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/help" element={<UserManualPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

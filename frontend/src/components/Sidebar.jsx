@@ -68,6 +68,12 @@ function Icon({ type }) {
         <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.1h-2.4v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L6 17l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H4v-2.4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9L5.3 8.6 7 6.9l.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.6v-.1h2.4v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.6 1h.1V14h-.1a1.7 1.7 0 00-1.6 1z" />
       </svg>
     ),
+    help: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M5 4.5A2.5 2.5 0 017.5 2H20v17H7.5A2.5 2.5 0 015 21.5v-17z" />
+        <path d="M5 4.5v17M9 6h7M9 10h7" />
+      </svg>
+    ),
   }
 
   return (
@@ -134,6 +140,17 @@ export default function Sidebar({ user, onLogout }) {
           >
             <Icon type="settings" />
             <span>Settings</span>
+          </NavLink>
+
+          <NavLink
+            to="/help"
+            className={({ isActive }) =>
+              `nav-link ${isActive ? 'nav-link-active' : ''}`
+            }
+            title="Help Center"
+          >
+            <Icon type="help" />
+            <span>Help Center</span>
           </NavLink>
         </div>
       </nav>
