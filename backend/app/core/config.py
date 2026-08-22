@@ -4,10 +4,6 @@ import os
 load_dotenv("backend.env")
 load_dotenv()
 
-# Instagram API Configuration
-ACCESS_TOKEN = os.getenv("INSTAGRAM_ACCESS_TOKEN")
-INSTAGRAM_BUSINESS_ID = os.getenv("INSTAGRAM_BUSINESS_ID")
-
 # Webhook Configuration
 VERIFY_TOKEN = os.getenv("SECRET_TOKEN")
 

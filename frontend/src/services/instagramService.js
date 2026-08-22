@@ -7,6 +7,8 @@
  * Return pattern: { data, error } — consistent with all other services.
  */
 
+import { supabase } from './supabaseClient'
+
 const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
 
 if (!backendUrl) {
@@ -33,17 +35,27 @@ async function handleResponse(response) {
   return { data: await response.json(), error: null }
 }
 
+async function getAuthHeaders() {
+  const { data, error } = await supabase.auth.getSession()
+  if (error || !data.session?.access_token) {
+    throw new Error('You must be signed in to manage Instagram.')
+  }
+  return { Authorization: `Bearer ${data.session.access_token}` }
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
 /**
- * Check whether Instagram credentials are configured on the backend.
+ * Check whether the authenticated user's Instagram account is connected.
  * @returns {{ data: { configured, token_set, account_id_set }, error }}
  */
 export async function getInstagramStatus() {
   try {
-    const response = await fetch(`${IG_BASE}/status`)
+    const response = await fetch(`${IG_BASE}/status`, {
+      headers: await getAuthHeaders(),
+    })
     return handleResponse(response)
   } catch (err) {
     return { data: null, error: new Error(err.message || 'Network error') }
@@ -87,7 +99,10 @@ export async function publishToInstagram(imageUrl, caption) {
   try {
     const response = await fetch(`${IG_BASE}/publish`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await getAuthHeaders()),
+      },
       body: JSON.stringify({ image_url: imageUrl, caption }),
     })
     return handleResponse(response)
