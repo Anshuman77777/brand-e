@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import {
   createDocument,
@@ -53,6 +53,51 @@ function TrashIcon() {
   )
 }
 
+function MicIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+    </svg>
+  )
+}
+
+function ImageIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="8.5" cy="9" r="1.5" />
+      <path d="m3 16 5-5 4 4 2-2 7 6" />
+    </svg>
+  )
+}
+
+function LinkIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2" />
+      <path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 7 20l1.2-1.2" />
+    </svg>
+  )
+}
+
+function PaperclipIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="m21.4 11.6-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 1 1-2.8-2.8l8.5-8.5" />
+    </svg>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  )
+}
+
 export default function HomePage() {
   const { session } = useAuth()
   const userId = session?.user?.id
@@ -62,6 +107,10 @@ export default function HomePage() {
   const [content, setContent] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [listeningField, setListeningField] = useState(null)
+  const [attachments, setAttachments] = useState([])
+  const [documentSearch, setDocumentSearch] = useState('')
+  const recognitionRef = useRef(null)
 
   const loadDocuments = async () => {
     if (!userId) return
@@ -84,6 +133,60 @@ export default function HomePage() {
     loadDocuments()
   }, [userId])
 
+  const handleDictation = (field) => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+
+    if (!SpeechRecognition) {
+      setError('Voice transcription is not supported in this browser.')
+      return
+    }
+
+    if (recognitionRef.current) {
+      recognitionRef.current.stop()
+      recognitionRef.current = null
+      setListeningField(null)
+      return
+    }
+
+    const recognition = new SpeechRecognition()
+    recognition.lang = 'en-US'
+    recognition.interimResults = false
+    recognition.onstart = () => setListeningField(field)
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0].transcript).join(' ')
+      if (field === 'title') {
+        setTitle((current) => `${current}${current ? ' ' : ''}${transcript}`)
+      } else {
+        setContent((current) => `${current}${current ? ' ' : ''}${transcript}`)
+      }
+    }
+    recognition.onerror = () => {
+      setError('Voice transcription could not start. Check your microphone permission.')
+      recognitionRef.current = null
+      setListeningField(null)
+    }
+    recognition.onend = () => {
+      recognitionRef.current = null
+      setListeningField(null)
+    }
+    recognitionRef.current = recognition
+    recognition.start()
+  }
+
+  const handleAttachments = (event) => {
+    const selectedFiles = Array.from(event.target.files || [])
+    setAttachments((current) => [
+      ...current,
+      ...selectedFiles.map((file) => ({ name: file.name, type: file.type })),
+    ])
+    event.target.value = ''
+  }
+
+  const handleLink = () => {
+    const url = window.prompt('Paste a link to include with this document')
+    if (url) setAttachments((current) => [...current, { name: url, type: 'link' }])
+  }
+
   const handleCreate = async (event) => {
     event.preventDefault()
 
@@ -96,7 +199,7 @@ export default function HomePage() {
       title,
       content,
       user_id: userId,
-      metadata: {},
+      metadata: { attachments },
     })
 
     if (createError) {
@@ -108,6 +211,7 @@ export default function HomePage() {
     setDocuments((current) => [data, ...current])
     setTitle('')
     setContent('')
+    setAttachments([])
     setLoading(false)
   }
 
@@ -143,6 +247,16 @@ export default function HomePage() {
       ),
     [documents]
   )
+
+  const filteredDocuments = useMemo(() => {
+    const query = documentSearch.trim().toLowerCase()
+
+    if (!query) return sortedDocuments
+
+    return sortedDocuments.filter((doc) =>
+      `${doc.title} ${doc.content}`.toLowerCase().includes(query)
+    )
+  }, [documentSearch, sortedDocuments])
 
   const userName =
     session?.user?.email?.split('@')[0] || 'there'
@@ -205,13 +319,18 @@ export default function HomePage() {
               Document title
             </label>
 
-            <input
-              type="text"
-              placeholder="e.g. Brand Guidelines"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="e.g. Brand Guidelines"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              />
+              <button type="button" onClick={() => handleDictation('title')} className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg transition ${listeningField === 'title' ? 'bg-red-100 text-red-600' : 'text-slate-400 hover:bg-violet-50 hover:text-violet-600'}`} aria-label="Dictate document title" title="Dictate document title">
+                <MicIcon />
+              </button>
+            </div>
           </div>
 
           <div>
@@ -219,14 +338,48 @@ export default function HomePage() {
               Content
             </label>
 
-            <textarea
-              placeholder="Write your document content here..."
-              rows={5}
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-            />
+            <div className="relative">
+              <textarea
+                placeholder="Write your document content here..."
+                rows={5}
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-12 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              />
+              <button type="button" onClick={() => handleDictation('content')} className={`absolute right-2 top-3 flex h-8 w-8 items-center justify-center rounded-lg transition ${listeningField === 'content' ? 'bg-red-100 text-red-600' : 'text-slate-400 hover:bg-violet-50 hover:text-violet-600'}`} aria-label="Dictate document content" title="Dictate document content">
+                <MicIcon />
+              </button>
+            </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+            <span className="mr-1 text-xs font-medium text-slate-500">Add to document</span>
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600" title="Add images">
+              <ImageIcon /><span>Images</span>
+              <input type="file" accept="image/*" multiple className="hidden" onChange={handleAttachments} />
+            </label>
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600" title="Add documents">
+              <FileIcon /><span>Documents</span>
+              <input type="file" accept=".pdf,.doc,.docx,.txt,.md" multiple className="hidden" onChange={handleAttachments} />
+            </label>
+            <button type="button" onClick={handleLink} className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600" title="Add a link">
+              <LinkIcon /><span>Link</span>
+            </button>
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600" title="Attach a file">
+              <PaperclipIcon /><span>Other</span>
+              <input type="file" multiple className="hidden" onChange={handleAttachments} />
+            </label>
+          </div>
+
+          {attachments.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {attachments.map((attachment, index) => (
+                <span key={`${attachment.name}-${index}`} className="max-w-full truncate rounded-lg bg-slate-100 px-3 py-1.5 text-xs text-slate-600">
+                  {attachment.name}
+                </span>
+              ))}
+            </div>
+          )}
 
           {error && (
             <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -249,24 +402,38 @@ export default function HomePage() {
       {/* ================= DOCUMENTS ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
-          <div>
-            <h3 className="font-semibold text-slate-900">
-              Your Documents
-            </h3>
+        <div className="space-y-4 border-b border-slate-100 px-6 py-5 sm:px-7">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h3 className="font-semibold text-slate-900">
+                Your Documents
+              </h3>
 
-            <p className="mt-1 text-sm text-slate-500">
-              {documents.length === 0
-                ? 'No documents created yet.'
-                : `${documents.length} document${
-                    documents.length === 1 ? '' : 's'
-                  } in your workspace`}
-            </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {documents.length === 0
+                  ? 'No documents created yet.'
+                  : `${documents.length} document${
+                      documents.length === 1 ? '' : 's'
+                    } in your workspace`}
+              </p>
+            </div>
+
+            <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-violet-50 px-2 text-xs font-bold text-violet-700">
+              {filteredDocuments.length}
+            </div>
           </div>
 
-          <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold text-slate-600">
-            {documents.length}
-          </div>
+          <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100">
+            <SearchIcon />
+            <span className="sr-only">Search documents</span>
+            <input
+              type="search"
+              value={documentSearch}
+              onChange={(event) => setDocumentSearch(event.target.value)}
+              placeholder="Search by title or content..."
+              className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            />
+          </label>
         </div>
 
         <div className="p-6 sm:p-7">
@@ -277,24 +444,26 @@ export default function HomePage() {
             </div>
           )}
 
-          {!loading && sortedDocuments.length === 0 && (
+          {!loading && filteredDocuments.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
                 <FileIcon />
               </div>
 
               <h4 className="font-semibold text-slate-800">
-                No documents yet
+                {documentSearch ? 'No matching documents' : 'No documents yet'}
               </h4>
 
               <p className="mt-1 text-sm text-slate-500">
-                Create your first document using the form above.
+                {documentSearch
+                  ? 'Try a different title or content search.'
+                  : 'Create your first document using the form above.'}
               </p>
             </div>
           )}
 
           <div className="space-y-3">
-            {sortedDocuments.map((doc) => (
+            {filteredDocuments.map((doc) => (
               <div
                 key={doc.id}
                 className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-violet-200 hover:bg-white hover:shadow-sm"

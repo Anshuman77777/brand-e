@@ -1670,18 +1670,14 @@ function InstagramComposerTab({ context, selectedIdea }) {
         </div>
       </div>
 
-      {/* Instagram not configured warning */}
+      {/* Instagram account connection warning */}
       {igStatus && !igStatus.configured && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <AlertIcon className="h-5 w-5 shrink-0 mt-0.5 text-amber-500" />
           <div>
-            <p className="font-semibold">Instagram credentials not configured</p>
+            <p className="font-semibold">Instagram account not connected</p>
             <p className="mt-0.5 text-amber-700">
-              Make sure{' '}
-              <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">INSTAGRAM_ACCESS_TOKEN</code>{' '}
-              and{' '}
-              <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">INSTAGRAM_BUSINESS_ID</code>{' '}
-              are set in <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-xs">backend/.env</code>.
+              Connect an Instagram Business or Creator account before publishing.
             </p>
           </div>
         </div>
@@ -1893,7 +1889,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
             <p className="text-center text-xs text-slate-400">Select an image to enable publishing.</p>
           )}
           {!igStatus?.configured && (
-            <p className="text-center text-xs text-amber-500">Instagram credentials must be configured to publish.</p>
+            <p className="text-center text-xs text-amber-500">Connect an Instagram account to publish.</p>
           )}
         </div>
 

@@ -69,6 +69,15 @@ function RefreshIcon() {
   )
 }
 
+function SearchIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  )
+}
+
 export default function CommentModerationPage() {
   const { session } = useAuth()
   const userId = session?.user?.id
@@ -81,6 +90,7 @@ export default function CommentModerationPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [ruleSearch, setRuleSearch] = useState('')
 
   const loadRules = async () => {
     if (!userId) return
@@ -273,6 +283,16 @@ export default function CommentModerationPage() {
       ),
     [rules]
   )
+
+  const filteredRules = useMemo(() => {
+    const query = ruleSearch.trim().toLowerCase()
+
+    if (!query) return sortedRules
+
+    return sortedRules.filter((rule) =>
+      rule.forbidden_comment.toLowerCase().includes(query)
+    )
+  }, [ruleSearch, sortedRules])
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
@@ -501,17 +521,31 @@ export default function CommentModerationPage() {
             </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              {rules.length === 0
-                ? 'No rules have been created yet.'
-                : `${rules.length} active ${
-                    rules.length === 1
+              {filteredRules.length === 0
+                ? ruleSearch
+                  ? 'No matching rules.'
+                  : 'No rules have been created yet.'
+                : `${filteredRules.length} active ${
+                    filteredRules.length === 1
                       ? 'rule'
                       : 'rules'
                   }`}
             </p>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+
+            <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:w-56">
+              <SearchIcon />
+              <span className="sr-only">Search moderation rules</span>
+              <input
+                type="search"
+                value={ruleSearch}
+                onChange={(event) => setRuleSearch(event.target.value)}
+                placeholder="Search rules..."
+                className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              />
+            </label>
 
             <button
               type="button"
@@ -551,7 +585,7 @@ export default function CommentModerationPage() {
             </div>
           )}
 
-          {!loading && sortedRules.length === 0 && (
+          {!loading && filteredRules.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
 
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
@@ -559,12 +593,13 @@ export default function CommentModerationPage() {
               </div>
 
               <h3 className="mt-4 text-base font-bold text-slate-900">
-                No moderation rules
+                {ruleSearch ? 'No matching moderation rules' : 'No moderation rules'}
               </h3>
 
               <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
-                Create your first moderation rule above to
-                start protecting your brand's comments.
+                {ruleSearch
+                  ? 'Try a different phrase search.'
+                  : "Create your first moderation rule above to start protecting your brand's comments."}
               </p>
 
             </div>
@@ -572,7 +607,7 @@ export default function CommentModerationPage() {
 
           <div className="space-y-3">
 
-            {sortedRules.map((rule) => (
+            {filteredRules.map((rule) => (
               <div
                 key={rule.id}
                 className="group rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-sm sm:p-5"

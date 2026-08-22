@@ -28,17 +28,13 @@ from typing import Any, Dict, Optional, Tuple
 import httpx
 from supabase import create_client
 
+from app.repositories.instagram_accounts import InstagramAccount, get_by_user_id
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Config — read once at import time
 # ---------------------------------------------------------------------------
-
-INSTAGRAM_ACCESS_TOKEN: str = os.getenv("INSTAGRAM_ACCESS_TOKEN", "")
-INSTAGRAM_BUSINESS_ID: str = (
-    os.getenv("INSTAGRAM_BUSINESS_ID", "")
-    or os.getenv("INSTAGRAM_ACCOUNT_ID", "")
-)
 
 # --- Supabase config (kept intact) ---
 SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
@@ -62,13 +58,14 @@ GRAPH_API_BASE = "https://graph.instagram.com/v21.0"
 GRAPH_API_TIMEOUT = 30.0  # seconds
 
 
-def is_instagram_configured() -> Dict[str, Any]:
+def is_instagram_configured(user_id: str | None = None) -> Dict[str, Any]:
     """Return a dict describing which credentials are set."""
     upload_configured = bool(IMGBB_API_KEY) if IMAGE_UPLOAD_PROVIDER == "imgbb" else bool(SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY)
+    account = get_by_user_id(user_id) if user_id else None
     return {
-        "configured": bool(INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_BUSINESS_ID),
-        "token_set": bool(INSTAGRAM_ACCESS_TOKEN),
-        "account_id_set": bool(INSTAGRAM_BUSINESS_ID),
+        "configured": account is not None,
+        "token_set": account is not None,
+        "account_id_set": account is not None,
         "upload_provider": IMAGE_UPLOAD_PROVIDER,
         "upload_configured": upload_configured,
     }
@@ -241,7 +238,7 @@ def upload_image(
 # Instagram Graph API helpers
 # ---------------------------------------------------------------------------
 
-def _instagram_error_message(status_code: int, body: dict) -> str:
+def _instagram_error_message(status_code: int, body: dict, access_token: str) -> str:
     """Convert a Graph API error response into a user-friendly message."""
     error = body.get("error", {})
     code = error.get("code", 0)
@@ -273,11 +270,11 @@ def _instagram_error_message(status_code: int, body: dict) -> str:
         return "The media container was not found. Please try again."
 
     # Sanitise — strip any token values that might appear in message
-    safe_msg = message.replace(INSTAGRAM_ACCESS_TOKEN, "[REDACTED]") if INSTAGRAM_ACCESS_TOKEN else message
+    safe_msg = message.replace(access_token, "[REDACTED]") if access_token else message
     return f"Instagram API error (code {code}): {safe_msg}"
 
 
-def create_media_container(image_url: str, caption: str) -> str:
+def create_media_container(image_url: str, caption: str, account: InstagramAccount) -> str:
     """
     Step 1 of the Instagram publishing flow: create a media container.
 
@@ -286,30 +283,11 @@ def create_media_container(image_url: str, caption: str) -> str:
     """
 
 
-    url = f"{GRAPH_API_BASE}/{INSTAGRAM_BUSINESS_ID}/media"
-    logger.info(
-        "Instagram config: token_set=%s, token_length=%d, token_end=%s, business_id=%s",
-        bool(INSTAGRAM_ACCESS_TOKEN),
-        len(INSTAGRAM_ACCESS_TOKEN),
-        INSTAGRAM_ACCESS_TOKEN[-8:] if INSTAGRAM_ACCESS_TOKEN else "EMPTY",
-        INSTAGRAM_BUSINESS_ID,
-        )
-
-
-    if not INSTAGRAM_ACCESS_TOKEN:
-        raise RuntimeError(
-            "INSTAGRAM_ACCESS_TOKEN is not set in backend/.env."
-        )
-    if not INSTAGRAM_BUSINESS_ID:
-        raise RuntimeError(
-            "INSTAGRAM_BUSINESS_ID is not set in backend/.env."
-        )
-
-    url = f"{GRAPH_API_BASE}/{INSTAGRAM_BUSINESS_ID}/media"
+    url = f"{GRAPH_API_BASE}/{account.instagram_business_id}/media"
     params = {
         "image_url": image_url,
         "caption": caption,
-        "access_token": INSTAGRAM_ACCESS_TOKEN,
+        "access_token": account.access_token,
     }
 
     try:
@@ -346,17 +324,17 @@ def create_media_container(image_url: str, caption: str) -> str:
     return str(creation_id)
 
 
-def publish_media_container(creation_id: str) -> Dict[str, str]:
+def publish_media_container(creation_id: str, account: InstagramAccount) -> Dict[str, str]:
     """
     Step 2 of the Instagram publishing flow: publish the media container.
 
     Returns a dict with 'id' (post ID) on success.
     Raises RuntimeError with a user-friendly message on any failure.
     """
-    url = f"{GRAPH_API_BASE}/{INSTAGRAM_BUSINESS_ID}/media_publish"
+    url = f"{GRAPH_API_BASE}/{account.instagram_business_id}/media_publish"
     params = {
         "creation_id": creation_id,
-        "access_token": INSTAGRAM_ACCESS_TOKEN,
+        "access_token": account.access_token,
     }
 
     try:
@@ -392,7 +370,7 @@ def publish_media_container(creation_id: str) -> Dict[str, str]:
     return {"id": str(post_id)}
 
 
-def get_post_permalink(post_id: str) -> Optional[str]:
+def get_post_permalink(post_id: str, account: InstagramAccount) -> Optional[str]:
     """
     Optionally fetch the permalink for a published post.
     Returns None silently on failure (non-critical).
@@ -401,7 +379,7 @@ def get_post_permalink(post_id: str) -> Optional[str]:
         url = f"{GRAPH_API_BASE}/{post_id}"
         params = {
             "fields": "permalink",
-            "access_token": INSTAGRAM_ACCESS_TOKEN,
+            "access_token": account.access_token,
         }
         with httpx.Client(timeout=10.0) as client:
             response = client.get(url, params=params)
@@ -412,13 +390,13 @@ def get_post_permalink(post_id: str) -> Optional[str]:
     return None
 
 
-def publish_instagram_post(image_url: str, caption: str) -> Dict[str, str]:
+def publish_instagram_post(image_url: str, caption: str, account: InstagramAccount) -> Dict[str, str]:
     """
     Convenience wrapper: create container → publish.
     Returns { post_id, permalink (if available) }.
     """
-    creation_id = create_media_container(image_url, caption)
-    result = publish_media_container(creation_id)
+    creation_id = create_media_container(image_url, caption, account)
+    result = publish_media_container(creation_id, account)
     post_id = result["id"]
-    permalink = get_post_permalink(post_id)
+    permalink = get_post_permalink(post_id, account)
     return {"post_id": post_id, "permalink": permalink or ""}

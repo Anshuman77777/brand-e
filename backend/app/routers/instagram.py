@@ -2,7 +2,7 @@
 Instagram publishing router.
 
 Endpoints:
-  GET  /instagram/status         — check whether credentials are configured
+    GET  /instagram/status         — check whether the user's account is connected
   POST /instagram/upload-image   — upload a local image to Supabase Storage → public URL
   POST /instagram/publish        — run the 2-step Instagram Graph API publish flow
 
@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
+from app.core.auth import get_current_user_id
+from app.repositories.instagram_accounts import get_by_user_id
 from app.schemas.instagram import (
     ImageUploadResponse,
     InstagramPublishRequest,
@@ -47,9 +49,12 @@ MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024  # 8 MB (Instagram limit is ~8 MB for imag
 # ---------------------------------------------------------------------------
 
 @router.get("/status", response_model=InstagramStatusResponse)
-async def instagram_status():
-    """Return whether Instagram credentials are configured on the backend."""
-    info = is_instagram_configured()
+async def instagram_status(user_id: str = Depends(get_current_user_id)):
+    """Return whether the authenticated user has an Instagram account connected."""
+    try:
+        info = is_instagram_configured(user_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return InstagramStatusResponse(
         configured=info["configured"],
         token_set=info["token_set"],
@@ -120,29 +125,27 @@ async def upload_instagram_image(file: UploadFile = File(...)):
 # ---------------------------------------------------------------------------
 
 @router.post("/publish", response_model=InstagramPublishResponse)
-async def publish_to_instagram(payload: InstagramPublishRequest):
+async def publish_to_instagram(
+    payload: InstagramPublishRequest,
+    user_id: str = Depends(get_current_user_id),
+):
     """
     Publish a post to Instagram using the 2-step Graph API flow:
       1. Create media container
       2. Publish container
 
     The frontend sends { image_url, caption }.
-    The backend uses the access token stored in environment variables.
+    The backend resolves the authenticated user's Instagram account.
     """
-    # Check credentials are configured
-    info = is_instagram_configured()
-    if not info["configured"]:
-        missing = []
-        if not info["token_set"]:
-            missing.append("INSTAGRAM_ACCESS_TOKEN")
-        if not info["account_id_set"]:
-            missing.append("INSTAGRAM_BUSINESS_ID")
+    try:
+        account = get_by_user_id(user_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if not account:
         raise HTTPException(
-            status_code=503,
-            detail=(
-                f"Instagram is not configured. "
-                f"Please set {' and '.join(missing)} in backend/.env."
-            ),
+            status_code=404,
+            detail="No Instagram account is connected to this user.",
         )
 
     # Validate image URL
@@ -163,6 +166,7 @@ async def publish_to_instagram(payload: InstagramPublishRequest):
         result = publish_instagram_post(
             image_url=payload.image_url,
             caption=payload.caption,
+            account=account,
         )
     except RuntimeError as exc:
         logger.error("Instagram publish error: %s", exc)
