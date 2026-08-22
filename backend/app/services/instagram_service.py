@@ -58,7 +58,7 @@ IMGBB_API_KEY: str = os.getenv("IMGBB_API_KEY", "")
 # Set IMAGE_UPLOAD_PROVIDER=supabase to use Supabase (default)
 IMAGE_UPLOAD_PROVIDER: str = os.getenv("IMAGE_UPLOAD_PROVIDER", "supabase").lower().strip()
 
-GRAPH_API_BASE = "https://graph.facebook.com/v21.0"
+GRAPH_API_BASE = "https://graph.instagram.com/v21.0"
 GRAPH_API_TIMEOUT = 30.0  # seconds
 
 

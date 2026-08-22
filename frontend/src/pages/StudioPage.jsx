@@ -1635,7 +1635,10 @@ function InstagramComposerTab({ context, selectedIdea }) {
 
   const fullCaption = [caption.trim(), hashtagText.trim()].filter(Boolean).join('\n\n')
   const captionLen = fullCaption.length
-  const canPublish = imageFile && !publishing && !uploading && igStatus?.configured
+  // igStatus===null means still loading — allow attempt (backend will reject if not configured)
+  // igStatus.configured===false means explicitly not set up — block
+  const igConfigured = igStatus === null || igStatus?.configured === true
+  const canPublish = imageFile && !publishing && !uploading && igConfigured
 
   return (
     <div className="space-y-6">

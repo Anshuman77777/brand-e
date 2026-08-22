@@ -4,7 +4,7 @@ import httpx
 token = os.getenv("INSTAGRAM_ACCESS_TOKEN")
 ig_id = os.getenv("INSTAGRAM_BUSINESS_ID") or os.getenv("INSTAGRAM_ACCOUNT_ID")
 
-url = f"https://graph.facebook.com/v21.0/{ig_id}"
+url = f"https://graph.instagram.com/v21.0/{ig_id}"
 
 params = {
     "fields": "id,username",

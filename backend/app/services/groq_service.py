@@ -14,8 +14,19 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 
-from app.core.config import GROQ_API_KEY, GROQ_BASE_URL, GROQ_MODEL
+import app.core.config as _cfg
 from app.schemas.studio import BusinessContext
+
+# Use dynamic property access so changes in .env + restart always take effect
+def _groq_api_key() -> str:
+    return _cfg.GROQ_API_KEY or ""
+
+def _groq_model() -> str:
+    return _cfg.GROQ_MODEL or "openai/gpt-oss-120b"
+
+def _groq_base_url() -> str:
+    return _cfg.GROQ_BASE_URL or "https://api.groq.com/openai/v1"
+
 
 logger = logging.getLogger(__name__)
 
@@ -55,14 +66,18 @@ def _call_groq(
     Raises RuntimeError on any failure so the router can catch and return
     a clean HTTP error to the client.
     """
-    if not GROQ_API_KEY or GROQ_API_KEY == "your_groq_api_key_here":
+    api_key = _groq_api_key()
+    model = _groq_model()
+    base_url = _groq_base_url()
+
+    if not api_key or api_key == "your_groq_api_key_here":
         raise RuntimeError(
             "GROQ_API_KEY is not configured. "
             "Please add your Groq API key to backend/.env."
         )
 
     payload: Dict[str, Any] = {
-        "model": GROQ_MODEL,
+        "model": model,
         "messages": messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
@@ -71,14 +86,14 @@ def _call_groq(
         payload["response_format"] = {"type": "json_object"}
 
     headers = {
-        "Authorization": f"Bearer {GROQ_API_KEY}",
+        "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
 
     try:
         with httpx.Client(timeout=60.0) as client:
             response = client.post(
-                f"{GROQ_BASE_URL}/chat/completions",
+                f"{base_url}/chat/completions",
                 headers=headers,
                 json=payload,
             )
