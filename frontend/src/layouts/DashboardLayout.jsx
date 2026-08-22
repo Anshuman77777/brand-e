@@ -27,6 +27,7 @@ export default function DashboardLayout() {
 
         {/* ================= SIDEBAR ================= */}
         <div className="drawer-side z-50">
+
           <label
             htmlFor="sidebar-drawer"
             aria-label="close sidebar"
@@ -37,6 +38,7 @@ export default function DashboardLayout() {
             user={session?.user}
             onLogout={logout}
           />
+
         </div>
       </div>
     </div>
