@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
@@ -9,6 +10,35 @@ from app.services.messaging import delete_comment, send_message, send_typing_act
 from app.utils.comment_moderation import has_moderation_rule_match
 
 router = APIRouter()
+
+_processed_message_ids: dict[str, float] = {}
+_MESSAGE_DEDUP_TTL_SECONDS = 300
+_MAX_PROCESSED_MESSAGE_IDS = 10000
+
+
+def _is_duplicate_message(event: dict) -> bool:
+    message_id = event.get("message", {}).get("mid")
+    if not message_id:
+        return False
+
+    now = time.monotonic()
+    expired_ids = [
+        processed_id
+        for processed_id, processed_at in _processed_message_ids.items()
+        if now - processed_at > _MESSAGE_DEDUP_TTL_SECONDS
+    ]
+    for processed_id in expired_ids:
+        _processed_message_ids.pop(processed_id, None)
+
+    if message_id in _processed_message_ids:
+        return True
+
+    if len(_processed_message_ids) >= _MAX_PROCESSED_MESSAGE_IDS:
+        oldest_id = min(_processed_message_ids, key=_processed_message_ids.get)
+        _processed_message_ids.pop(oldest_id, None)
+
+    _processed_message_ids[message_id] = now
+    return False
 
 
 @router.get("/")
@@ -37,8 +67,6 @@ async def webhook(request: Request):
 
 
 async def dispatch_webhook_event(body: dict):
-    print("Webhook event received:", body)
-
     entry = body.get("entry")
     if isinstance(entry, list):
         for entry_item in entry:
@@ -48,7 +76,18 @@ async def dispatch_webhook_event(body: dict):
                 continue
 
             if "messaging" in entry_item and isinstance(entry_item["messaging"], list):
-                return await handle_dm(entry_item["messaging"][0], instagram_business_id)
+                event = entry_item["messaging"][0]
+                if event.get("message", {}).get("is_echo"):
+                    print("Ignoring Instagram echo event")
+                    continue
+                if "text" not in event.get("message", {}):
+                    print("Ignoring non-text Instagram messaging event")
+                    continue
+                if _is_duplicate_message(event):
+                    print("Ignoring duplicate Instagram message event")
+                    continue
+                print("Instagram inbound message received")
+                return await handle_dm(event, instagram_business_id)
 
             if "changes" in entry_item and isinstance(entry_item["changes"], list):
                 change = entry_item["changes"][0]
@@ -60,7 +99,6 @@ async def dispatch_webhook_event(body: dict):
 
 
 async def handle_dm(event: dict, instagram_business_id: str):
-    print("DM event:", event)
     if "message" not in event or "text" not in event["message"]:
         return {"status": "ignored"}
 
@@ -71,7 +109,7 @@ async def handle_dm(event: dict, instagram_business_id: str):
 
     sender_id = event["sender"]["id"]
     text = event["message"]["text"]
-    print(f"DM from {sender_id}: {text}")
+    print(f"DM received from sender {sender_id}")
 
     provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
     await asyncio.to_thread(
