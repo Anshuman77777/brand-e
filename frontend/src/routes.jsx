@@ -73,16 +73,6 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/comment-moderation" element={<CommentModerationPage />} />
-        <Route path="/studio" element={<StudioPage />} />
-        <Route path="/analytics" element={<AnalyticsPage />} />
-        <Route path="/leads" element={<LeadsPage />} />
-        <Route path="/product-catalogue" element={<ProductCataloguePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/help" element={<UserManualPage />} />
-
       <Route
         element={
           <ProtectedRoute>
@@ -90,57 +80,15 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-
-        {/* Dashboard */}
-        <Route
-          path="/"
-          element={<HomePage />}
-        />
-
-        {/* Instagram / Comment AI */}
-        <Route
-          path="/comment-moderation"
-          element={<CommentModerationPage />}
-        />
-
-        {/* AI Studio */}
-        <Route
-          path="/studio"
-          element={<StudioPage />}
-        />
-
-        {/* Analytics */}
-        <Route
-          path="/analytics"
-          element={<AnalyticsPage />}
-        />
-
-        {/* Leads */}
-        <Route
-          path="/leads"
-          element={<LeadsPage />}
-        />
-
-        {/* Product Catalogue */}
-        <Route
-          path="/product-catalogue"
-          element={<ProductCataloguePage />}
-        />
-
-        {/* =================================
-            EMAIL AUTOMATION
-            ================================= */}
-        <Route
-          path="/email-automation"
-          element={<EmailAutomationPage />}
-        />
-
-        {/* Settings */}
-        <Route
-          path="/settings"
-          element={<SettingsPage />}
-        />
-
+        <Route path="/" element={<HomePage />} />
+        <Route path="/comment-moderation" element={<CommentModerationPage />} />
+        <Route path="/studio" element={<StudioPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/leads" element={<LeadsPage />} />
+        <Route path="/product-catalogue" element={<ProductCataloguePage />} />
+        <Route path="/email-automation" element={<EmailAutomationPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/help" element={<UserManualPage />} />
       </Route>
 
       {/* Unknown protected route */}
