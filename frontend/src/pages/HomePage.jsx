@@ -110,6 +110,11 @@ export default function HomePage() {
   const [listeningField, setListeningField] = useState(null)
   const [attachments, setAttachments] = useState([])
   const [documentSearch, setDocumentSearch] = useState('')
+  const [inboxOpen, setInboxOpen] = useState(false)
+  const [inboxSearch, setInboxSearch] = useState('')
+  const [inboxFilter, setInboxFilter] = useState('latest')
+  const [documentSort, setDocumentSort] = useState('newest')
+  const [documentLimit, setDocumentLimit] = useState('all')
   const recognitionRef = useRef(null)
 
   const loadDocuments = async () => {
@@ -258,8 +263,39 @@ export default function HomePage() {
     )
   }, [documentSearch, sortedDocuments])
 
+  const visibleDocuments = useMemo(() => {
+    const ordered = [...filteredDocuments].sort((a, b) => {
+      const difference = new Date(a.created_at) - new Date(b.created_at)
+      return documentSort === 'oldest' ? difference : -difference
+    })
+
+    return documentLimit === 'all'
+      ? ordered
+      : ordered.slice(0, Number(documentLimit))
+  }, [documentLimit, documentSort, filteredDocuments])
+
   const userName =
     session?.user?.email?.split('@')[0] || 'there'
+
+  const inboxMessages = useMemo(() => {
+    const messages = [
+      { id: 'query-1', name: 'Maya Rodriguez', initials: 'MR', query: 'What is the cost of the starter package?', time: '2 min ago', priority: 'high' },
+      { id: 'query-2', name: 'Jordan Lee', initials: 'JL', query: 'I want to order 10 of the blue bottles. Can you help?', time: '18 min ago', priority: 'high' },
+      { id: 'query-3', name: 'Avery Patel', initials: 'AP', query: 'Which products are best for sensitive skin?', time: '42 min ago', priority: 'normal' },
+      { id: 'query-4', name: 'Noah Williams', initials: 'NW', query: 'Do you deliver to my area, and how long does shipping take?', time: '1 hr ago', priority: 'low' },
+    ]
+    const query = inboxSearch.trim().toLowerCase()
+    const matching = query
+      ? messages.filter((message) => `${message.name} ${message.query}`.toLowerCase().includes(query))
+      : messages
+
+    if (inboxFilter === 'priority') {
+      const priorityOrder = { high: 0, normal: 1, low: 2 }
+      return [...matching].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
+    }
+
+    return inboxFilter === 'oldest' ? [...matching].reverse() : matching
+  }, [inboxFilter, inboxSearch])
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -283,10 +319,40 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-            <FileIcon />
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setInboxOpen(true)}
+              className="flex h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md"
+            >
+              <InboxIcon />
+              Inbox
+            </button>
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+              <FileIcon />
+            </div>
           </div>
         </div>
+      </section>
+
+      {/* ================= RAG ANALYTICS ================= */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">AI performance</p>
+            <h3 className="mt-1 font-semibold text-slate-900">System health overview</h3>
+            <p className="mt-1 text-sm text-slate-500">Understand whether users are receiving relevant, well-supported answers.</p>
+          </div>
+          <span className="flex items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" />Healthy</span>
+        </div>
+        <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-xl bg-violet-50 p-3"><dt className="text-xs text-violet-600">Queries processed</dt><dd className="mt-2 text-xl font-bold text-slate-900">1,284</dd><p className="mt-1 text-[11px] text-slate-500">This month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Relevant context</dt><dd className="mt-2 text-xl font-bold text-slate-900">94.2%</dd><p className="mt-1 text-[11px] text-emerald-600">+3.8% vs. last month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Supported answers</dt><dd className="mt-2 text-xl font-bold text-slate-900">91.7%</dd><p className="mt-1 text-[11px] text-emerald-600">Strong coverage</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Average confidence</dt><dd className="mt-2 text-xl font-bold text-slate-900">0.87</dd><p className="mt-1 text-[11px] text-slate-500">Across all answers</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Avg. context items</dt><dd className="mt-2 text-xl font-bold text-slate-900">5.4</dd><p className="mt-1 text-[11px] text-slate-500">Per query</p></div>
+          <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-700">Needs review</dt><dd className="mt-2 text-xl font-bold text-slate-900">6.1%</dd><p className="mt-1 text-[11px] text-amber-700">Low-confidence queries</p></div>
+        </dl>
       </section>
 
       {/* ================= CREATE DOCUMENT ================= */}
@@ -419,7 +485,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-violet-50 px-2 text-xs font-bold text-violet-700">
-              {filteredDocuments.length}
+              {visibleDocuments.length}
             </div>
           </div>
 
@@ -434,6 +500,25 @@ export default function HomePage() {
               className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
             />
           </label>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Created
+              <select value={documentSort} onChange={(event) => setDocumentSort(event.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 outline-none focus:border-violet-400">
+                <option value="newest">Descending</option>
+                <option value="oldest">Ascending</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+              Retrieval amount
+              <select value={documentLimit} onChange={(event) => setDocumentLimit(event.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 outline-none focus:border-violet-400">
+                <option value="all">All results</option>
+                <option value="5">5 results</option>
+                <option value="10">10 results</option>
+                <option value="20">20 results</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         <div className="p-6 sm:p-7">
@@ -444,7 +529,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {!loading && filteredDocuments.length === 0 && (
+          {!loading && visibleDocuments.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
                 <FileIcon />
@@ -463,7 +548,7 @@ export default function HomePage() {
           )}
 
           <div className="space-y-3">
-            {filteredDocuments.map((doc) => (
+            {visibleDocuments.map((doc) => (
               <div
                 key={doc.id}
                 className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-violet-200 hover:bg-white hover:shadow-sm"
@@ -507,6 +592,81 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <div
+        className={`fixed inset-0 z-60 transition-opacity duration-300 ${inboxOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+        aria-hidden={!inboxOpen}
+      >
+        <button type="button" aria-label="Close inbox" onClick={() => setInboxOpen(false)} className="absolute inset-0 h-full w-full cursor-default bg-slate-950/30" />
+        <aside
+          aria-label="Inbox"
+          className={`absolute right-0 top-0 flex h-full w-full max-w-[50vw] min-w-90 flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-out max-sm:min-w-0 max-sm:max-w-full ${inboxOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        >
+          <div className="flex items-start justify-between border-b border-slate-100 px-6 py-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Customer inbox</p>
+              <h2 className="mt-1 text-xl font-bold text-slate-900">People and queries</h2>
+              <p className="mt-1 text-sm text-slate-500">See what customers are asking about your brand.</p>
+            </div>
+            <button type="button" onClick={() => setInboxOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close inbox">
+              <CloseIcon />
+            </button>
+          </div>
+
+          <div className="border-b border-slate-100 px-6 py-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:max-w-sm">
+                <span className="text-slate-400"><SearchIcon /></span>
+                <span className="sr-only">Search inbox</span>
+                <input value={inboxSearch} onChange={(event) => setInboxSearch(event.target.value)} placeholder="Search people or queries" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
+              </label>
+              <select value={inboxFilter} onChange={(event) => setInboxFilter(event.target.value)} aria-label="Filter inbox" className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none transition hover:border-violet-300 focus:border-violet-400 focus:ring-4 focus:ring-violet-100">
+                <option value="latest">Latest</option>
+                <option value="oldest">Oldest</option>
+                <option value="priority">Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/70 p-6">
+            {inboxMessages.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No customer queries yet.</div>
+            ) : inboxMessages.map((message) => {
+              return (
+                <article key={message.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-violet-200">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{message.initials}</div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-slate-900">{message.name}</h3>
+                        <p className="mt-1 text-xs text-slate-400">{message.time}</p>
+                      </div>
+                    </div>
+                    <span className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-bold uppercase ${message.priority === 'high' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>{message.priority}</span>
+                  </div>
+                  <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">{message.query}</p>
+                </article>
+              )
+            })}
+          </div>
+        </aside>
+      </div>
     </div>
+  )
+}
+
+function InboxIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4 5.5A2.5 2.5 0 016.5 3h11A2.5 2.5 0 0120 5.5v13a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 18.5v-13z" />
+      <path d="M4 14h4l1.5 2h5L16 14h4M8 8h8M8 11h5" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   )
 }
