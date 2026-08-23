@@ -20,4 +20,8 @@ GROQ_CLASSIFIER_MODEL = os.getenv(
 )
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
+# Agent trace logging. Disabled unless explicitly enabled in .env.
+AGENT_TRACE_ENABLED = os.getenv("AGENT_TRACE_ENABLED", "false")
+AGENT_TRACE_DIR = os.getenv("AGENT_TRACE_DIR", "logs/agent_traces")
+
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")

@@ -10,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 from app.agent.tools import TOOLS
+from app.agent.trace import AgentTrace, start_trace
 from app.core.config import GROQ_CLASSIFIER_MODEL, GROQ_MODEL
 from app.repositories.instagram_accounts import get_by_business_id
 from app.repositories.prompts import get_by_user_id
@@ -40,6 +41,7 @@ class AgentState(TypedDict, total=False):
     about_me: str
     classification: MessageClassification
     response: str
+    trace: AgentTrace
 
 
 def _extract_text(result: dict[str, Any]) -> str:
@@ -51,6 +53,13 @@ def _extract_text(result: dict[str, Any]) -> str:
 
 
 def _load_context(state: AgentState) -> AgentState:
+    trace = state.get("trace")
+    if trace:
+        trace.event(
+            "node.started",
+            node="load_context",
+            instagram_business_id=state["instagram_business_id"],
+        )
     account = get_by_business_id(state["instagram_business_id"])
     if not account:
         raise LookupError("No Instagram account is configured for this business ID.")
@@ -59,15 +68,19 @@ def _load_context(state: AgentState) -> AgentState:
     if not prompts:
         raise LookupError("No prompt settings are configured for this user.")
 
-    return {
+    result = {
         "user_id": account.user_id,
         "system_prompt": prompts.system_prompt,
         "notify_prompt": prompts.notify_prompt,
         "about_me": prompts.about_me,
     }
+    if trace:
+        trace.event("node.completed", node="load_context", output=result)
+    return result
 
 
 async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
+    trace = state.get("trace")
     classifier_prompt = (
         "Classify the user's message as exactly one of relevant, irrelevant, or notify.\n"
         "A message is relevant when it relates to the business, the current conversation, "
@@ -88,15 +101,36 @@ async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
         "- 'Can you tell me about your products?' -> relevant\n"
         "- A question about an unrelated subject, such as a sports score, -> irrelevant"
     )
+    if trace:
+        trace.event("node.started", node="classify_message", prompt=classifier_prompt)
     result = await classifier.ainvoke([HumanMessage(content=classifier_prompt)])
+    if trace:
+        trace.event(
+            "model.completed",
+            node="classify_message",
+            model=getattr(classifier, "model", None),
+            output=result,
+        )
     return {"classification": result.classification}
 
 
 def _route_classification(state: AgentState) -> str:
-    return state["classification"].value
+    route = state["classification"].value
+    trace = state.get("trace")
+    if trace:
+        trace.event("graph.routed", classification=route, next_node=f"{route}_response")
+    return route
 
 
-def _irrelevant_response(_: AgentState) -> AgentState:
+def _irrelevant_response(state: AgentState) -> AgentState:
+    trace = state.get("trace")
+    if trace:
+        trace.event("node.started", node="irrelevant_response")
+        trace.event(
+            "node.completed",
+            node="irrelevant_response",
+            response=IRRELEVANT_RESPONSE,
+        )
     return {"response": IRRELEVANT_RESPONSE}
 
 
@@ -106,10 +140,28 @@ def notify_human(notify_prompt: str) -> str:
 
 
 def _notify_response(state: AgentState) -> AgentState:
-    return {"response": notify_human(state.get("notify_prompt", ""))}
+    trace = state.get("trace")
+    if trace:
+        trace.event(
+            "node.started",
+            node="notify_response",
+            notify_prompt=state.get("notify_prompt", ""),
+        )
+    response = notify_human(state.get("notify_prompt", ""))
+    if trace:
+        trace.event("node.completed", node="notify_response", response=response)
+    return {"response": response}
 
 
 async def _relevant_response(state: AgentState, response_llm: Any) -> AgentState:
+    trace = state.get("trace")
+    if trace:
+        trace.event(
+            "node.started",
+            node="relevant_response",
+            system_prompt=state.get("system_prompt", ""),
+            tools=[tool.name for tool in TOOLS],
+        )
     response_agent = create_agent(
         model=response_llm,
         tools=TOOLS,
@@ -119,7 +171,11 @@ async def _relevant_response(state: AgentState, response_llm: Any) -> AgentState
         {"messages": [{"role": "user", "content": state["message"]}]},
         config={"recursion_limit": 10},
     )
-    return {"response": _extract_text(result)}
+    response = _extract_text(result)
+    if trace:
+        trace.event("agent.completed", node="relevant_response", output=result)
+        trace.event("node.completed", node="relevant_response", response=response)
+    return {"response": response}
 
 
 class InstagramAgentGraph:
@@ -181,10 +237,31 @@ class InstagramAgentGraph:
         self.graph = graph.compile()
 
     async def generate(self, message: str, instagram_business_id: str) -> str:
-        result = await self.graph.ainvoke(
-            {
-                "message": message,
-                "instagram_business_id": instagram_business_id,
-            }
-        )
-        return result.get("response", "")
+        trace = start_trace()
+        initial_state: AgentState = {
+            "message": message,
+            "instagram_business_id": instagram_business_id,
+        }
+        if trace:
+            trace.event(
+                "graph.started",
+                message=message,
+                instagram_business_id=instagram_business_id,
+            )
+            initial_state["trace"] = trace
+        try:
+            result = await self.graph.ainvoke(initial_state)
+            response = result.get("response", "")
+            if trace:
+                trace.event(
+                    "graph.completed",
+                    classification=result.get("classification"),
+                    response=response,
+                )
+                trace.finish(response=response)
+            return response
+        except Exception as exc:
+            if trace:
+                trace.event("graph.failed", error_type=type(exc).__name__, error=str(exc))
+                trace.finish(error=exc)
+            raise
