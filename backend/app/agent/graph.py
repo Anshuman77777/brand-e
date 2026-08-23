@@ -83,6 +83,8 @@ async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
     trace = state.get("trace")
     classifier_prompt = (
         "Classify the user's message as exactly one of relevant, irrelevant, or notify.\n"
+        "Return only a JSON object in this exact shape: "
+        '{"classification":"relevant|irrelevant|notify"}.\n'
         "A message is relevant when it relates to the business, the current conversation, "
         "or ordinary conversation. Greetings, acknowledgements, follow-ups, thanks, and "
         "small talk such as 'Hi' are relevant.\n"
@@ -200,7 +202,10 @@ class InstagramAgentGraph:
             model=classifier_model,
             **model_options,
         )
-        classifier = classifier_llm.with_structured_output(ClassificationResult)
+        classifier = classifier_llm.with_structured_output(
+            ClassificationResult,
+            method="json_mode",
+        )
 
         response_llm = ChatGroq(
             api_key=api_key,
