@@ -4,6 +4,7 @@ import { getUserPrompts, upsertUserPrompts } from '../lib/prompts'
 
 const SYSTEM_MAX_LENGTH = 500
 const NOTIFY_MAX_LENGTH = 250
+const ABOUT_MAX_LENGTH = 500
 
 function SettingsIcon() {
   return (
@@ -70,6 +71,7 @@ export default function SettingsPage() {
 
   const [systemPrompt, setSystemPrompt] = useState('')
   const [notifyPrompt, setNotifyPrompt] = useState('')
+  const [aboutMe, setAboutMe] = useState('')
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -99,6 +101,7 @@ export default function SettingsPage() {
       } else {
         setSystemPrompt(data?.system_prompt ?? '')
         setNotifyPrompt(data?.notify_prompt ?? '')
+        setAboutMe(data?.about_me ?? '')
       }
 
       setLoading(false)
@@ -129,6 +132,7 @@ export default function SettingsPage() {
       await upsertUserPrompts(userId, {
         system_prompt: systemPrompt.trim(),
         notify_prompt: notifyPrompt.trim(),
+        about_me: aboutMe.trim(),
       })
 
     if (saveError) {
@@ -257,6 +261,59 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-6 p-5 sm:p-6">
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+
+            <div className="mb-3 flex items-start justify-between gap-4">
+
+              <div>
+                <label className="text-sm font-bold text-slate-800">
+                  About Me
+                </label>
+
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Share the business context your AI assistant should know.
+                </p>
+              </div>
+
+              <span
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  aboutMe.length >= ABOUT_MAX_LENGTH
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-white text-slate-500'
+                }`}
+              >
+                {aboutMe.length}/{ABOUT_MAX_LENGTH}
+              </span>
+
+            </div>
+
+            <textarea
+              value={aboutMe}
+              onChange={(event) =>
+                setAboutMe(
+                  event.target.value.slice(0, ABOUT_MAX_LENGTH)
+                )
+              }
+              disabled={loading}
+              rows={5}
+              placeholder="what is the business about?"
+              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+            />
+
+            <div className="mt-3 flex items-center justify-between">
+
+              <span className="text-xs text-slate-400">
+                Give your assistant useful business context.
+              </span>
+
+              <span className="text-xs font-medium text-slate-400">
+                Maximum {ABOUT_MAX_LENGTH} characters
+              </span>
+
+            </div>
+
+          </div>
 
           {/* ================= SYSTEM PROMPT ================= */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
