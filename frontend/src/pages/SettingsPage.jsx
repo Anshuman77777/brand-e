@@ -4,6 +4,7 @@ import { getUserPrompts, upsertUserPrompts } from '../lib/prompts'
 
 const SYSTEM_MAX_LENGTH = 500
 const NOTIFY_MAX_LENGTH = 250
+const ABOUT_MAX_LENGTH = 500
 
 function SettingsIcon() {
   return (
@@ -70,6 +71,7 @@ export default function SettingsPage() {
 
   const [systemPrompt, setSystemPrompt] = useState('')
   const [notifyPrompt, setNotifyPrompt] = useState('')
+  const [aboutMe, setAboutMe] = useState('')
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -99,6 +101,7 @@ export default function SettingsPage() {
       } else {
         setSystemPrompt(data?.system_prompt ?? '')
         setNotifyPrompt(data?.notify_prompt ?? '')
+        setAboutMe(data?.about_me ?? '')
       }
 
       setLoading(false)
@@ -129,6 +132,7 @@ export default function SettingsPage() {
       await upsertUserPrompts(userId, {
         system_prompt: systemPrompt.trim(),
         notify_prompt: notifyPrompt.trim(),
+        about_me: aboutMe.trim(),
       })
 
     if (saveError) {
@@ -226,6 +230,49 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {/* ================= PLAN USAGE ================= */}
+      <section className="grid gap-6 lg:grid-cols-[1fr_1.35fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Account usage</p>
+              <h2 className="mt-1 text-base font-bold text-slate-900">Credits used</h2>
+            </div>
+            <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">Mock data</span>
+          </div>
+
+          <div className="mt-6 flex items-end justify-between">
+            <p className="text-4xl font-bold tracking-tight text-slate-900">68<span className="text-2xl text-slate-400">%</span></p>
+            <p className="text-sm text-slate-500">6,800 / 10,000 credits</p>
+          </div>
+          <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full w-[68%] rounded-full bg-violet-600" />
+          </div>
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+            <span>Current billing cycle</span>
+            <span>12 days remaining</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <span className="inline-flex rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-violet-700">CURRENT PLAN · STARTER</span>
+              <h2 className="mt-3 text-xl font-bold text-slate-900">Make more room for your brand.</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Upgrade for more AI credits, larger knowledge collections, and faster retrieval across your workspace.</p>
+            </div>
+            <button type="button" className="shrink-0 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md">
+              Upgrade membership
+            </button>
+          </div>
+          <div className="mt-5 grid gap-2 border-t border-violet-200 pt-4 text-sm text-slate-700 sm:grid-cols-3">
+            <span className="flex items-center gap-2"><CheckIcon /> 25,000 credits</span>
+            <span className="flex items-center gap-2"><CheckIcon /> Unlimited documents</span>
+            <span className="flex items-center gap-2"><CheckIcon /> Priority assistance</span>
+          </div>
+        </div>
+      </section>
+
       {/* ================= PROMPT FORM ================= */}
       <form
         onSubmit={handleSave}
@@ -257,6 +304,59 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-6 p-5 sm:p-6">
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+
+            <div className="mb-3 flex items-start justify-between gap-4">
+
+              <div>
+                <label className="text-sm font-bold text-slate-800">
+                  About Me
+                </label>
+
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Share the business context your AI assistant should know.
+                </p>
+              </div>
+
+              <span
+                className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  aboutMe.length >= ABOUT_MAX_LENGTH
+                    ? 'bg-red-50 text-red-600'
+                    : 'bg-white text-slate-500'
+                }`}
+              >
+                {aboutMe.length}/{ABOUT_MAX_LENGTH}
+              </span>
+
+            </div>
+
+            <textarea
+              value={aboutMe}
+              onChange={(event) =>
+                setAboutMe(
+                  event.target.value.slice(0, ABOUT_MAX_LENGTH)
+                )
+              }
+              disabled={loading}
+              rows={5}
+              placeholder="what is the business about?"
+              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+            />
+
+            <div className="mt-3 flex items-center justify-between">
+
+              <span className="text-xs text-slate-400">
+                Give your assistant useful business context.
+              </span>
+
+              <span className="text-xs font-medium text-slate-400">
+                Maximum {ABOUT_MAX_LENGTH} characters
+              </span>
+
+            </div>
+
+          </div>
 
           {/* ================= SYSTEM PROMPT ================= */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">

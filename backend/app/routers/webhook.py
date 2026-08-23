@@ -119,7 +119,10 @@ async def handle_dm(event: dict, instagram_business_id: str):
         account.instagram_business_id,
     )
     try:
-        response = await provider.generate(text)
+        response = await provider.generate(
+            text,
+            instagram_business_id=account.instagram_business_id,
+        )
     except Exception as exc:
         print("Agent error:", exc)
         response = (

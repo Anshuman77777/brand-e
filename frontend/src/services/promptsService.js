@@ -5,7 +5,7 @@ export async function getUserPrompts(userId) {
 
   return supabase
     .from('prompts')
-    .select('system_prompt, notify_prompt')
+    .select('system_prompt, notify_prompt, about_me')
     .eq('user_id', userId)
     .maybeSingle()
 }
@@ -20,6 +20,7 @@ export async function upsertUserPrompts(userId, values) {
         user_id: userId,
         system_prompt: values.system_prompt ?? null,
         notify_prompt: values.notify_prompt ?? null,
+        about_me: values.about_me ?? null,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'user_id' }
