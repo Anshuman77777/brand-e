@@ -4,6 +4,7 @@ import time
 from fastapi import APIRouter, Query, Request
 from fastapi.responses import PlainTextResponse
 from app.agent.llm_provider import AgentLLMProvider
+from app.analytics.instagram_users import run_instagram_user_analytics_safely
 from app.core.config import GROQ_API_KEY, GROQ_MODEL, VERIFY_TOKEN
 from app.repositories.instagram_accounts import get_by_business_id
 from app.services.messaging import delete_comment, send_message, send_typing_action
@@ -14,6 +15,28 @@ router = APIRouter()
 _processed_message_ids: dict[str, float] = {}
 _MESSAGE_DEDUP_TTL_SECONDS = 300
 _MAX_PROCESSED_MESSAGE_IDS = 10000
+_analytics_tasks: set[asyncio.Task] = set()
+
+
+def _schedule_instagram_user_analytics(account, event: dict) -> None:
+    task = asyncio.create_task(
+        asyncio.to_thread(run_instagram_user_analytics_safely, account, event)
+    )
+    _analytics_tasks.add(task)
+    task.add_done_callback(_analytics_tasks.discard)
+
+
+async def _process_comment_analytics(event: dict, instagram_business_id: str) -> None:
+    try:
+        account = await asyncio.to_thread(get_by_business_id, instagram_business_id)
+        if account:
+            await asyncio.to_thread(
+                run_instagram_user_analytics_safely,
+                account,
+                event,
+            )
+    except Exception:
+        print("Instagram comment analytics failed")
 
 
 def _is_duplicate_message(event: dict) -> bool:
@@ -110,6 +133,7 @@ async def handle_dm(event: dict, instagram_business_id: str):
     sender_id = event["sender"]["id"]
     text = event["message"]["text"]
     print(f"DM received from sender {sender_id}")
+    _schedule_instagram_user_analytics(account, event)
 
     provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
     await asyncio.to_thread(
@@ -150,6 +174,11 @@ async def handle_dm(event: dict, instagram_business_id: str):
 
 async def handle_comment(event: dict, instagram_business_id: str):
     print("Comment event:", event)
+    analytics_task = asyncio.create_task(
+        _process_comment_analytics(event, instagram_business_id)
+    )
+    _analytics_tasks.add(analytics_task)
+    analytics_task.add_done_callback(_analytics_tasks.discard)
     asyncio.create_task(process_comment_moderation_and_delete(event, instagram_business_id))
 
     return {"status": "ok"}

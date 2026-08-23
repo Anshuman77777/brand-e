@@ -15,6 +15,7 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class InstagramAccount:
+    id: str
     user_id: str
     instagram_business_id: str
     access_token: str
@@ -45,6 +46,7 @@ def _get_client() -> Client:
 
 def _account_from_row(row: dict) -> InstagramAccount:
     return InstagramAccount(
+        id=str(row["id"]),
         user_id=str(row["user_id"]),
         instagram_business_id=str(row["instagram_business_id"]),
         access_token=str(row["access_token"]),
@@ -55,7 +57,7 @@ def _find_account(column: str, value: str) -> InstagramAccount | None:
     response = (
         _get_client()
         .table("instagram_accounts")
-        .select("user_id, instagram_business_id, access_token")
+        .select("id, user_id, instagram_business_id, access_token")
         .eq(column, value)
         .limit(1)
         .execute()
