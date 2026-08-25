@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 
 from app.analytics.enums import Intent, Sentiment
-from app.core.config import GROQ_API_KEY, GROQ_MODEL
+from app.core.config import GROQ_API_KEY, GROQ_CLASSIFIER_MODEL
 
 
 class InstagramContentClassification(BaseModel):
@@ -24,12 +24,12 @@ def classify_instagram_content(content: str) -> InstagramContentClassification:
 
     classifier_llm = ChatGroq(
         api_key=GROQ_API_KEY,
-        model=GROQ_MODEL,
+        model=GROQ_CLASSIFIER_MODEL,
         temperature=0,
-        max_tokens=128,
+        max_tokens=512,
         timeout=10,
         max_retries=0,
-    ).with_structured_output(InstagramContentClassification, method="json_mode")
+    ).with_structured_output(InstagramContentClassification, method="json_schema")
 
     return classifier_llm.invoke(
         "Classify this Instagram message or comment. Return a JSON object with "
