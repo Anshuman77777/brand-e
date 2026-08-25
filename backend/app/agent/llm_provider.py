@@ -19,5 +19,14 @@ class AgentLLMProvider:
             **kwargs,
         )
 
-    async def generate(self, prompt: str, instagram_business_id: str) -> str:
-        return await self.graph.generate(prompt, instagram_business_id)
+    async def generate(
+        self,
+        prompt: str,
+        instagram_business_id: str,
+        instagram_user_id: str | None = None,
+    ) -> str:
+        return await self.graph.generate(
+            prompt,
+            instagram_business_id,
+            instagram_user_id,
+        )
