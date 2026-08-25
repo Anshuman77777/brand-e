@@ -1,6 +1,10 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.analytics import instagram_users
+from app.analytics.enums import Intent, Sentiment
+from app.analytics.instagram_analytics import InstagramContentClassification
 
 
 class FakeResponse:
@@ -105,6 +109,7 @@ def test_analytics_uses_sender_when_recipient_is_business_account(monkeypatch):
         "sync_instagram_user",
         lambda *args: calls.append(args),
     )
+    monkeypatch.setattr(instagram_users, "write_instagram_analytics", lambda *args: None)
 
     instagram_users.run_instagram_user_analytics(
         account,
@@ -112,3 +117,115 @@ def test_analytics_uses_sender_when_recipient_is_business_account(monkeypatch):
     )
 
     assert calls == [("account-uuid", "user-id", "token")]
+
+
+def test_writes_dm_analytics_with_structured_classification(monkeypatch):
+    client = FakeClient([])
+    account = SimpleNamespace(id="account-uuid")
+    event = {"message": {"text": "How much does it cost?"}}
+    monkeypatch.setattr(instagram_users, "_get_client", lambda: client)
+    monkeypatch.setattr(
+        instagram_users,
+        "classify_instagram_content",
+        lambda content: InstagramContentClassification(
+            sentiment=Sentiment.NEUTRAL,
+            sentiment_confidence=0.91,
+            intent=Intent.PRICING,
+        ),
+    )
+
+    instagram_users.write_instagram_analytics(account, event, "user-row", "incoming")
+
+    assert client.insert_payload == {
+        "instagram_account_id": "account-uuid",
+        "instagram_user_id": "user-row",
+        "event_type": "dm",
+        "direction": "incoming",
+        "content": "How much does it cost?",
+        "sentiment": "neutral",
+        "sentiment_confidence": 0.91,
+        "intent": "pricing",
+        "raw_data": event,
+    }
+
+
+def test_missing_content_skips_classifier_and_stores_null_labels(monkeypatch):
+    client = FakeClient([])
+    account = SimpleNamespace(id="account-uuid")
+    monkeypatch.setattr(instagram_users, "_get_client", lambda: client)
+    monkeypatch.setattr(
+        instagram_users,
+        "classify_instagram_content",
+        lambda _content: pytest.fail("classifier should not run without content"),
+    )
+
+    instagram_users.write_instagram_analytics(account, {"message": {}}, None, "incoming")
+
+    assert client.insert_payload["content"] is None
+    assert client.insert_payload["sentiment"] is None
+    assert client.insert_payload["sentiment_confidence"] is None
+    assert client.insert_payload["intent"] is None
+
+
+def test_writes_comment_analytics(monkeypatch):
+    client = FakeClient([])
+    account = SimpleNamespace(id="account-uuid")
+    monkeypatch.setattr(instagram_users, "_get_client", lambda: client)
+    monkeypatch.setattr(
+        instagram_users,
+        "classify_instagram_content",
+        lambda _content: InstagramContentClassification(
+            sentiment=Sentiment.NEGATIVE,
+            sentiment_confidence=0.8,
+            intent=Intent.COMPLAINT,
+        ),
+    )
+
+    instagram_users.write_instagram_analytics(
+        account,
+        {"from": {"id": "person"}, "message": "This arrived damaged"},
+        "user-row",
+        "incoming",
+    )
+
+    assert client.insert_payload["event_type"] == "comment"
+    assert client.insert_payload["content"] == "This arrived damaged"
+    assert client.insert_payload["intent"] == "complaint"
+
+
+def test_classifier_failure_still_writes_event_without_ai_labels(monkeypatch):
+    client = FakeClient([])
+    account = SimpleNamespace(id="account-uuid")
+    monkeypatch.setattr(instagram_users, "_get_client", lambda: client)
+    monkeypatch.setattr(
+        instagram_users,
+        "classify_instagram_content",
+        lambda _content: (_ for _ in ()).throw(RuntimeError("Groq unavailable")),
+    )
+
+    instagram_users.write_instagram_analytics(
+        account, {"message": {"text": "Please help"}}, None, "incoming"
+    )
+
+    assert client.insert_payload["sentiment"] is None
+    assert client.insert_payload["intent"] is None
+
+
+def test_confidence_schema_is_limited_to_zero_through_one():
+    with pytest.raises(ValueError):
+        InstagramContentClassification(
+            sentiment=Sentiment.POSITIVE,
+            sentiment_confidence=1.01,
+            intent=Intent.FEEDBACK,
+        )
+
+
+def test_safe_wrapper_swallows_database_failures(monkeypatch):
+    account = SimpleNamespace(id="account-uuid")
+    monkeypatch.setattr(
+        instagram_users,
+        "run_instagram_user_analytics",
+        lambda *_args: (_ for _ in ()).throw(RuntimeError("Supabase unavailable")),
+    )
+
+    instagram_users.run_instagram_user_analytics_safely(account, {})
