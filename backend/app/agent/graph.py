@@ -14,6 +14,7 @@ from app.agent.trace import AgentTrace, start_trace
 from app.core.config import GROQ_CLASSIFIER_MODEL, GROQ_MODEL
 from app.repositories.instagram_accounts import get_by_business_id
 from app.repositories.prompts import get_by_user_id
+from app.utils.history import get_interaction_history
 
 
 IRRELEVANT_RESPONSE = "please ask relevant questions"
@@ -35,6 +36,7 @@ class ClassificationResult(BaseModel):
 class AgentState(TypedDict, total=False):
     message: str
     instagram_business_id: str
+    instagram_user_id: str
     user_id: str
     system_prompt: str
     notify_prompt: str
@@ -164,10 +166,20 @@ async def _relevant_response(state: AgentState, response_llm: Any) -> AgentState
             system_prompt=state.get("system_prompt", ""),
             tools=[tool.name for tool in TOOLS],
         )
+    history = ""
+    if state.get("instagram_user_id"):
+        history = get_interaction_history(
+            instagram_business_id=state["instagram_business_id"],
+            instagram_user_id=state["instagram_user_id"],
+        )
+    system_prompt = state.get("system_prompt", "")
+    if history:
+        system_prompt = f"{system_prompt}\n\nCONVERSATION HISTORY:\n{history}"
+
     response_agent = create_agent(
         model=response_llm,
         tools=TOOLS,
-        system_prompt=state.get("system_prompt", ""),
+        system_prompt=system_prompt,
     )
     result = await response_agent.ainvoke(
         {"messages": [{"role": "user", "content": state["message"]}]},
@@ -241,12 +253,19 @@ class InstagramAgentGraph:
         graph.add_edge("notify_response", END)
         self.graph = graph.compile()
 
-    async def generate(self, message: str, instagram_business_id: str) -> str:
+    async def generate(
+        self,
+        message: str,
+        instagram_business_id: str,
+        instagram_user_id: str | None = None,
+    ) -> str:
         trace = start_trace()
         initial_state: AgentState = {
             "message": message,
             "instagram_business_id": instagram_business_id,
         }
+        if instagram_user_id:
+            initial_state["instagram_user_id"] = instagram_user_id
         if trace:
             trace.event(
                 "graph.started",
