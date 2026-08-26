@@ -124,6 +124,7 @@ export default function HomePage() {
   const [inboxFilter, setInboxFilter] = useState('latest')
   const [documentSort, setDocumentSort] = useState('newest')
   const [documentLimit, setDocumentLimit] = useState('all')
+  const [documentComposerOpen, setDocumentComposerOpen] = useState(false)
   const recognitionRef = useRef(null)
   const [activeTab, setActiveTab] = useState('workspace')
   const [agentPrompt, setAgentPrompt] = useState('')
@@ -281,6 +282,7 @@ export default function HomePage() {
     setTitle('')
     setContent('')
     setAttachments([])
+    setDocumentComposerOpen(false)
     setLoading(false)
   }
 
@@ -366,6 +368,7 @@ export default function HomePage() {
       <div className="flex w-fit rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         <button type="button" onClick={() => setActiveTab('workspace')} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'workspace' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>Workspace</button>
         <button type="button" onClick={() => setActiveTab('agent')} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'agent' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}><SparklesIcon />Test Agent</button>
+        <button type="button" onClick={() => setInboxOpen(true)} className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"><InboxIcon />Inbox</button>
       </div>
 
       {activeTab === 'workspace' ? <>
@@ -389,18 +392,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setInboxOpen(true)}
-              className="flex h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md"
-            >
-              <InboxIcon />
-              Inbox
-            </button>
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-              <FileIcon />
-            </div>
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <FileIcon />
           </div>
         </div>
       </section>
@@ -409,27 +402,28 @@ export default function HomePage() {
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">AI performance</p>
-            <h3 className="mt-1 font-semibold text-slate-900">System health overview</h3>
-            <p className="mt-1 text-sm text-slate-500">Understand whether users are receiving relevant, well-supported answers.</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Customer answer quality</p>
+            <h3 className="mt-1 font-semibold text-slate-900">How well your assistant is helping customers</h3>
+            <p className="mt-1 text-sm text-slate-500">A simple view of how often customers receive useful, accurate answers from your brand information.</p>
           </div>
           <span className="flex items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" />Healthy</span>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl bg-violet-50 p-3"><dt className="text-xs text-violet-600">Queries processed</dt><dd className="mt-2 text-xl font-bold text-slate-900">1,284</dd><p className="mt-1 text-[11px] text-slate-500">This month</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Relevant context</dt><dd className="mt-2 text-xl font-bold text-slate-900">94.2%</dd><p className="mt-1 text-[11px] text-emerald-600">+3.8% vs. last month</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Supported answers</dt><dd className="mt-2 text-xl font-bold text-slate-900">91.7%</dd><p className="mt-1 text-[11px] text-emerald-600">Strong coverage</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Average confidence</dt><dd className="mt-2 text-xl font-bold text-slate-900">0.87</dd><p className="mt-1 text-[11px] text-slate-500">Across all answers</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Avg. context items</dt><dd className="mt-2 text-xl font-bold text-slate-900">5.4</dd><p className="mt-1 text-[11px] text-slate-500">Per query</p></div>
-          <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-700">Needs review</dt><dd className="mt-2 text-xl font-bold text-slate-900">6.1%</dd><p className="mt-1 text-[11px] text-amber-700">Low-confidence queries</p></div>
+          <div className="rounded-xl bg-violet-50 p-3"><dt className="text-xs text-violet-600">Customer questions answered</dt><dd className="mt-2 text-xl font-bold text-slate-900">1,284</dd><p className="mt-1 text-[11px] text-slate-500">This month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answers using the right information</dt><dd className="mt-2 text-xl font-bold text-slate-900">94.2%</dd><p className="mt-1 text-[11px] text-emerald-600">+3.8% vs. last month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answers backed by your content</dt><dd className="mt-2 text-xl font-bold text-slate-900">91.7%</dd><p className="mt-1 text-[11px] text-emerald-600">Strong coverage</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answer quality score</dt><dd className="mt-2 text-xl font-bold text-slate-900">0.87</dd><p className="mt-1 text-[11px] text-slate-500">Higher is better</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Brand details used per answer</dt><dd className="mt-2 text-xl font-bold text-slate-900">5.4</dd><p className="mt-1 text-[11px] text-slate-500">On average</p></div>
+          <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-700">Answers to improve</dt><dd className="mt-2 text-xl font-bold text-slate-900">6.1%</dd><p className="mt-1 text-[11px] text-amber-700">May need more brand details</p></div>
         </dl>
       </section>
 
       {/* ================= CREATE DOCUMENT ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
-          <div className="flex items-center gap-3">
+        <div className="px-6 py-4 sm:px-7">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
               <PlusIcon />
             </div>
@@ -443,12 +437,17 @@ export default function HomePage() {
                 Add knowledge or content to your workspace.
               </p>
             </div>
+            </div>
+            <button type="button" onClick={() => setDocumentComposerOpen((current) => !current)} className="shrink-0 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
+              {documentComposerOpen ? 'Close' : 'New document'}
+            </button>
           </div>
         </div>
 
+        {documentComposerOpen && (
         <form
           onSubmit={handleCreate}
-          className="space-y-5 p-6 sm:p-7"
+          className="space-y-5 border-t border-slate-100 p-6 sm:p-7"
         >
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -533,6 +532,7 @@ export default function HomePage() {
             </button>
           </div>
         </form>
+        )}
       </section>
 
       {/* ================= DOCUMENTS ================= */}
