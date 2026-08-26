@@ -5,6 +5,7 @@ import {
   deleteDocument,
   getUserDocuments,
 } from '../services/knowledgeService'
+import { supabase } from '../services/supabaseClient'
 
 function FileIcon() {
   return (
@@ -122,6 +123,12 @@ export default function HomePage() {
   const [inboxOpen, setInboxOpen] = useState(false)
   const [inboxSearch, setInboxSearch] = useState('')
   const [inboxFilter, setInboxFilter] = useState('latest')
+  const [inboxStartDate, setInboxStartDate] = useState('')
+  const [inboxEndDate, setInboxEndDate] = useState('')
+  const [inboxMessages, setInboxMessages] = useState([])
+  const [inboxLoading, setInboxLoading] = useState(false)
+  const [inboxError, setInboxError] = useState('')
+  const [deletingInboxId, setDeletingInboxId] = useState(null)
   const [documentSort, setDocumentSort] = useState('newest')
   const [documentLimit, setDocumentLimit] = useState('all')
   const [documentComposerOpen, setDocumentComposerOpen] = useState(false)
@@ -155,6 +162,65 @@ export default function HomePage() {
   useEffect(() => {
     loadDocuments()
   }, [userId])
+
+  useEffect(() => {
+    if (!inboxOpen || !userId) return undefined
+
+    let isCurrent = true
+
+    const loadInboxMessages = async () => {
+      setInboxLoading(true)
+      setInboxError('')
+
+      let query = supabase
+        .from('instagram_inbox')
+        .select(`
+          id,
+          text,
+          created_at,
+          instagram_users (
+            username,
+            instagram_user_id
+          ),
+          instagram_accounts!inner (
+            user_id
+          )
+        `)
+        .eq('instagram_accounts.user_id', userId)
+        .order('created_at', { ascending: false })
+
+      if (inboxStartDate) {
+        query = query.gte('created_at', `${inboxStartDate}T00:00:00`)
+      }
+      if (inboxEndDate) {
+        const endDate = new Date(`${inboxEndDate}T00:00:00`)
+        endDate.setDate(endDate.getDate() + 1)
+        query = query.lt('created_at', endDate.toISOString())
+      }
+
+      const { data, error: fetchError } = await query
+      if (!isCurrent) return
+
+      if (fetchError) {
+        setInboxError(fetchError.message)
+        setInboxMessages([])
+      } else {
+        setInboxMessages((data || []).map((message) => {
+          const instagramUser = Array.isArray(message.instagram_users)
+            ? message.instagram_users[0]
+            : message.instagram_users
+          return {
+            ...message,
+            username: instagramUser?.username || instagramUser?.instagram_user_id || 'Unknown customer',
+          }
+        }))
+      }
+      setInboxLoading(false)
+    }
+
+    loadInboxMessages()
+    return () => { isCurrent = false }
+  }, [inboxEndDate, inboxOpen, inboxStartDate, userId])
 
   useEffect(() => () => window.clearInterval(agentAnimationRef.current), [])
 
@@ -310,6 +376,24 @@ export default function HomePage() {
     setLoading(false)
   }
 
+  const handleInboxDelete = async (messageId) => {
+    if (!window.confirm('Delete this inbox message?')) return
+
+    setDeletingInboxId(messageId)
+    setInboxError('')
+    const { error: deleteError } = await supabase
+      .from('instagram_inbox')
+      .delete()
+      .eq('id', messageId)
+
+    if (deleteError) {
+      setInboxError(deleteError.message)
+    } else {
+      setInboxMessages((current) => current.filter((message) => message.id !== messageId))
+    }
+    setDeletingInboxId(null)
+  }
+
   const sortedDocuments = useMemo(
     () =>
       [...documents].sort(
@@ -343,25 +427,17 @@ export default function HomePage() {
   const userName =
     session?.user?.email?.split('@')[0] || 'there'
 
-  const inboxMessages = useMemo(() => {
-    const messages = [
-      { id: 'query-1', name: 'Maya Rodriguez', initials: 'MR', query: 'What is the cost of the starter package?', time: '2 min ago', priority: 'high' },
-      { id: 'query-2', name: 'Jordan Lee', initials: 'JL', query: 'I want to order 10 of the blue bottles. Can you help?', time: '18 min ago', priority: 'high' },
-      { id: 'query-3', name: 'Avery Patel', initials: 'AP', query: 'Which products are best for sensitive skin?', time: '42 min ago', priority: 'normal' },
-      { id: 'query-4', name: 'Noah Williams', initials: 'NW', query: 'Do you deliver to my area, and how long does shipping take?', time: '1 hr ago', priority: 'low' },
-    ]
+  const visibleInboxMessages = useMemo(() => {
     const query = inboxSearch.trim().toLowerCase()
     const matching = query
-      ? messages.filter((message) => `${message.name} ${message.query}`.toLowerCase().includes(query))
-      : messages
+      ? inboxMessages.filter((message) => `${message.username} ${message.text || ''}`.toLowerCase().includes(query))
+      : inboxMessages
 
-    if (inboxFilter === 'priority') {
-      const priorityOrder = { high: 0, normal: 1, low: 2 }
-      return [...matching].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-    }
-
-    return inboxFilter === 'oldest' ? [...matching].reverse() : matching
-  }, [inboxFilter, inboxSearch])
+    return [...matching].sort((a, b) => {
+      const difference = new Date(a.created_at) - new Date(b.created_at)
+      return inboxFilter === 'oldest' ? difference : -difference
+    })
+  }, [inboxFilter, inboxMessages, inboxSearch])
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -687,33 +763,47 @@ export default function HomePage() {
               <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:max-w-sm">
                 <span className="text-slate-400"><SearchIcon /></span>
                 <span className="sr-only">Search inbox</span>
-                <input value={inboxSearch} onChange={(event) => setInboxSearch(event.target.value)} placeholder="Search people or queries" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
+                <input value={inboxSearch} onChange={(event) => setInboxSearch(event.target.value)} placeholder="Search people or messages" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
               </label>
               <select value={inboxFilter} onChange={(event) => setInboxFilter(event.target.value)} aria-label="Filter inbox" className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none transition hover:border-violet-300 focus:border-violet-400 focus:ring-4 focus:ring-violet-100">
                 <option value="latest">Latest</option>
                 <option value="oldest">Oldest</option>
-                <option value="priority">Priority</option>
               </select>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-slate-600">From
+                <input type="date" value={inboxStartDate} max={inboxEndDate || undefined} onChange={(event) => setInboxStartDate(event.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">To
+                <input type="date" value={inboxEndDate} min={inboxStartDate || undefined} onChange={(event) => setInboxEndDate(event.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+              </label>
             </div>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/70 p-6">
-            {inboxMessages.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No customer queries yet.</div>
-            ) : inboxMessages.map((message) => {
+            {inboxLoading ? (
+              <div className="flex justify-center py-12"><span className="loading loading-spinner loading-md text-violet-600" /></div>
+            ) : inboxError ? (
+              <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">{inboxError}</div>
+            ) : visibleInboxMessages.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No inbox messages match these filters.</div>
+            ) : visibleInboxMessages.map((message) => {
+              const initials = message.username.slice(0, 2).toUpperCase()
               return (
                 <article key={message.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-violet-200">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{message.initials}</div>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{initials}</div>
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-slate-900">{message.name}</h3>
-                        <p className="mt-1 text-xs text-slate-400">{message.time}</p>
+                        <h3 className="truncate text-sm font-bold text-slate-900">{message.username}</h3>
+                        <p className="mt-1 text-xs text-slate-400">{new Date(message.created_at).toLocaleString()}</p>
                       </div>
                     </div>
-                    <span className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-bold uppercase ${message.priority === 'high' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>{message.priority}</span>
+                    <button type="button" onClick={() => handleInboxDelete(message.id)} disabled={deletingInboxId === message.id} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Delete message from ${message.username}`} title="Delete message">
+                      <TrashIcon />
+                    </button>
                   </div>
-                  <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">{message.query}</p>
+                  <p className="mt-4 whitespace-pre-wrap border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">{message.text || 'No message text provided.'}</p>
                 </article>
               )
             })}
