@@ -98,6 +98,15 @@ function SearchIcon() {
   )
 }
 
+function SparklesIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="m12 3-1.4 5.6L5 10l5.6 1.4L12 17l1.4-5.6L19 10l-5.6-1.4L12 3Z" />
+      <path d="m19 16-.7 2.3L16 19l2.3.7L19 22l.7-2.3L22 19l-2.3-.7L19 16Z" />
+    </svg>
+  )
+}
+
 export default function HomePage() {
   const { session } = useAuth()
   const userId = session?.user?.id
@@ -116,6 +125,14 @@ export default function HomePage() {
   const [documentSort, setDocumentSort] = useState('newest')
   const [documentLimit, setDocumentLimit] = useState('all')
   const recognitionRef = useRef(null)
+  const [activeTab, setActiveTab] = useState('workspace')
+  const [agentPrompt, setAgentPrompt] = useState('')
+  const [instagramBusinessId, setInstagramBusinessId] = useState('')
+  const [agentMessages, setAgentMessages] = useState([])
+  const [agentThinking, setAgentThinking] = useState(false)
+  const [agentError, setAgentError] = useState('')
+  const agentChatRef = useRef(null)
+  const agentAnimationRef = useRef(null)
 
   const loadDocuments = async () => {
     if (!userId) return
@@ -137,6 +154,53 @@ export default function HomePage() {
   useEffect(() => {
     loadDocuments()
   }, [userId])
+
+  useEffect(() => () => window.clearInterval(agentAnimationRef.current), [])
+
+  useEffect(() => {
+    agentChatRef.current?.scrollTo({ top: agentChatRef.current.scrollHeight, behavior: 'smooth' })
+  }, [agentMessages, agentThinking])
+
+  const handleAgentSubmit = async (event) => {
+    event.preventDefault()
+    const prompt = agentPrompt.trim()
+    if (!prompt || agentThinking) return
+    if (!instagramBusinessId.trim()) {
+      setAgentError('Enter an Instagram business ID before testing the agent.')
+      return
+    }
+
+    const userMessage = { id: crypto.randomUUID(), role: 'user', content: prompt }
+    setAgentMessages((current) => [...current, userMessage])
+    setAgentPrompt('')
+    setAgentError('')
+    setAgentThinking(true)
+
+    try {
+      const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
+      if (!backendUrl) throw new Error('VITE_BACKEND_DEV is not configured')
+      const params = new URLSearchParams({ prompt, instagram_business_id: instagramBusinessId.trim() })
+      const response = await fetch(`${backendUrl}/agent/?${params}`)
+      const body = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(body?.detail || 'The agent could not generate a response.')
+
+      const fullResponse = typeof body?.response === 'string' ? body.response : JSON.stringify(body?.response ?? '')
+      const responseId = crypto.randomUUID()
+      setAgentMessages((current) => [...current, { id: responseId, role: 'assistant', content: '' }])
+      setAgentThinking(false)
+      let index = 0
+      window.clearInterval(agentAnimationRef.current)
+      agentAnimationRef.current = window.setInterval(() => {
+        index = Math.min(index + 4, fullResponse.length)
+        const content = fullResponse.slice(0, index)
+        setAgentMessages((current) => current.map((message) => message.id === responseId ? { ...message, content } : message))
+        if (index === fullResponse.length) window.clearInterval(agentAnimationRef.current)
+      }, 18)
+    } catch (requestError) {
+      setAgentError(requestError.message || 'Unable to reach the agent.')
+      setAgentThinking(false)
+    }
+  }
 
   const handleDictation = (field) => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -299,6 +363,12 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex w-fit rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <button type="button" onClick={() => setActiveTab('workspace')} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'workspace' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>Workspace</button>
+        <button type="button" onClick={() => setActiveTab('agent')} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'agent' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}><SparklesIcon />Test Agent</button>
+      </div>
+
+      {activeTab === 'workspace' ? <>
 
       {/* ================= WELCOME ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -650,6 +720,47 @@ export default function HomePage() {
           </div>
         </aside>
       </div>
+      </> : (
+        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><SparklesIcon /></div>
+              <div>
+                <h2 className="font-semibold text-slate-900">Test Agent</h2>
+                <p className="mt-1 text-sm text-slate-500">Ask the agent a one-off question using your connected Instagram business context.</p>
+              </div>
+            </div>
+            <p className="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">Test chats are not stored. Each message is sent independently, so the agent does not receive earlier chat messages.</p>
+          </div>
+
+          <div ref={agentChatRef} className="h-[28rem] space-y-4 overflow-y-auto bg-slate-50 p-5 sm:p-7">
+            {agentMessages.length === 0 && !agentThinking && (
+              <div className="flex h-full flex-col items-center justify-center text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-600"><SparklesIcon /></div>
+                <p className="font-semibold text-slate-800">Start a test conversation</p>
+                <p className="mt-1 max-w-sm text-sm text-slate-500">Responses will appear here, with a simulated streaming effect.</p>
+              </div>
+            )}
+            {agentMessages.map((message) => (
+              <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${message.role === 'user' ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700'}`}>
+                  {message.content || <span className="inline-flex gap-1 px-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.3s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400" /></span>}
+                </div>
+              </div>
+            ))}
+            {agentThinking && <div className="flex items-center gap-2 text-sm font-medium text-violet-700"><span className="h-2 w-2 animate-pulse rounded-full bg-violet-500" />Thinking…</div>}
+          </div>
+
+          <form onSubmit={handleAgentSubmit} className="space-y-3 border-t border-slate-100 p-5 sm:p-7">
+            <label className="block text-xs font-semibold text-slate-600">Instagram business ID<input value={instagramBusinessId} onChange={(event) => setInstagramBusinessId(event.target.value)} placeholder="Required by the agent endpoint" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" /></label>
+            {agentError && <p className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">{agentError}</p>}
+            <div className="flex gap-3">
+              <textarea value={agentPrompt} onChange={(event) => setAgentPrompt(event.target.value)} rows={2} placeholder="Ask the agent anything…" className="min-w-0 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" />
+              <button type="submit" disabled={!agentPrompt.trim() || agentThinking} className="self-end rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">{agentThinking ? 'Thinking…' : 'Send'}</button>
+            </div>
+          </form>
+        </section>
+      )}
     </div>
   )
 }
