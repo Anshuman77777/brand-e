@@ -39,6 +39,12 @@ class ProductCreate(BaseModel):
     currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
     image_url: Optional[str] = None
     attributes: Dict[str, Any] = Field(default_factory=dict)
+    stock_quantity: int = Field(default=0, ge=0)
+    low_stock_threshold: int = Field(default=3, ge=0)
+
+
+class ProductBulkCreateRequest(BaseModel):
+    products: List[ProductCreate] = Field(..., min_length=1, max_length=500)
 
 
 class ProductUpdate(BaseModel):
@@ -49,6 +55,14 @@ class ProductUpdate(BaseModel):
     currency: Optional[str] = Field(default=None, pattern=r"^[A-Z]{3}$")
     image_url: Optional[str] = None
     attributes: Optional[Dict[str, Any]] = None
+    stock_quantity: Optional[int] = Field(default=None, ge=0)
+    low_stock_threshold: Optional[int] = Field(default=None, ge=0)
+    in_stock: Optional[bool] = None
+
+
+class ProductStockUpdate(BaseModel):
+    stock_quantity: int = Field(..., ge=0)
+    low_stock_threshold: Optional[int] = Field(default=None, ge=0)
 
 
 class ProductCategoryResponse(BaseModel):
@@ -70,8 +84,29 @@ class ProductResponse(BaseModel):
     currency: str
     image_url: Optional[str] = None
     attributes: Dict[str, Any] = Field(default_factory=dict)
+    stock_quantity: int = 0
+    low_stock_threshold: int = 3
+    in_stock: bool = True
     is_active: bool
     embedding_status: str
     category: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+
+
+class ProductSearchRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=500)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class ProductSearchResult(BaseModel):
+    id: str
+    name: str
+    description: str
+    price: Optional[float] = None
+    currency: str = "INR"
+    category: str = ""
+    image_url: Optional[str] = None
+    stock_quantity: Optional[int] = None
+    in_stock: Optional[bool] = None
+    similarity: float

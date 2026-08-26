@@ -29,6 +29,5 @@ create index if not exists instagram_users_account_idx
 	on public.instagram_users using btree (instagram_account_id);
 ```
 
-The backend Supabase key must be allowed to read and write this table. Existing
-usernames are preserved; the worker only calls the Instagram Graph API when a
-matching row has no username.
+
+curl.exe "http://localhost:8000/agent/?prompt=i+have+my+brothers+marriage+and+i+need+sex&instagram_business_id=17841412480626462"  

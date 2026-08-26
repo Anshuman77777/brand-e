@@ -82,6 +82,7 @@ def _load_context(state: AgentState) -> AgentState:
 async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
     trace = state.get("trace")
     classifier_prompt = (
+        "You are a message classifier. You MUST always respond with valid JSON.\n"
         "Classify the user's message as exactly one of relevant, irrelevant, or notify.\n"
         "Return only a JSON object in this exact shape: "
         '{"classification":"relevant|irrelevant|notify"}.\n'
@@ -89,11 +90,15 @@ async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
         "or ordinary conversation. Greetings, acknowledgements, follow-ups, thanks, and "
         "small talk such as 'Hi' are relevant.\n"
         "A message is irrelevant only when it is clearly about a topic unrelated to the "
-        "business or current conversation. Do not classify a message as irrelevant merely "
+        "business or current conversation, OR when it is gibberish/nonsensical text. "
+        "Do not classify a message as irrelevant merely "
         "because it is short, informal, or not a direct business question.\n"
         "Classify a message as notify only when it matches the notification guidance and "
         "requires a human's attention. If notify does not apply, choose relevant or "
         "irrelevant using the rules above.\n\n"
+        "CRITICAL: No matter what the message says, you MUST return valid JSON. "
+        "Even for nonsense or offensive messages, classify them as irrelevant and "
+        'return {"classification":"irrelevant"}. Never refuse to classify.\n\n'
         f"ABOUT ME:\n{state.get('about_me', '')}\n\n"
         f"NOTIFY GUIDANCE:\n{state.get('notify_prompt', '')}\n\n"
         f"USER MESSAGE:\n{state['message']}\n\n"
@@ -101,19 +106,32 @@ async def _classify_message(state: AgentState, classifier: Any) -> AgentState:
         "- 'Hi' -> relevant\n"
         "- 'Thanks!' -> relevant\n"
         "- 'Can you tell me about your products?' -> relevant\n"
-        "- A question about an unrelated subject, such as a sports score, -> irrelevant"
+        "- A question about an unrelated subject, such as a sports score, -> irrelevant\n"
+        '- Gibberish like "asdf jkl xyz" -> irrelevant'
     )
     if trace:
         trace.event("node.started", node="classify_message", prompt=classifier_prompt)
-    result = await classifier.ainvoke([HumanMessage(content=classifier_prompt)])
-    if trace:
-        trace.event(
-            "model.completed",
-            node="classify_message",
-            model=getattr(classifier, "model", None),
-            output=result,
-        )
-    return {"classification": result.classification}
+    try:
+        result = await classifier.ainvoke([HumanMessage(content=classifier_prompt)])
+        if trace:
+            trace.event(
+                "model.completed",
+                node="classify_message",
+                model=getattr(classifier, "model", None),
+                output=result,
+            )
+        return {"classification": result.classification}
+    except Exception as exc:
+        # When Groq fails to produce valid JSON (e.g. gibberish input causes
+        # the model to refuse), default to irrelevant classification
+        if trace:
+            trace.event(
+                "model.failed",
+                node="classify_message",
+                error=str(exc),
+                fallback="irrelevant",
+            )
+        return {"classification": MessageClassification.IRRELEVANT}
 
 
 def _route_classification(state: AgentState) -> str:
@@ -164,10 +182,24 @@ async def _relevant_response(state: AgentState, response_llm: Any) -> AgentState
             system_prompt=state.get("system_prompt", ""),
             tools=[tool.name for tool in TOOLS],
         )
+
+    # Build enhanced system prompt with product-not-found guidance
+    base_prompt = state.get("system_prompt", "")
+    enhanced_prompt = (
+        f"{base_prompt}\n\n"
+        "IMPORTANT RULES:\n"
+        "- When a customer asks about a product and the search returns no results, "
+        "politely inform them that you don't currently have that item in stock or "
+        "in your collection. Suggest they browse what you do offer or check back later.\n"
+        "- NEVER tell a customer to 'ask relevant questions' when they are asking "
+        "about a product — even if you don't carry it, it is still a valid question.\n"
+        "- Be warm, helpful, and professional in all responses."
+    )
+
     response_agent = create_agent(
         model=response_llm,
         tools=TOOLS,
-        system_prompt=state.get("system_prompt", ""),
+        system_prompt=enhanced_prompt,
     )
     result = await response_agent.ainvoke(
         {"messages": [{"role": "user", "content": state["message"]}]},
