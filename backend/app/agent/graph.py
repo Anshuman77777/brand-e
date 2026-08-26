@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from app.agent.tools import TOOLS
 from app.agent.trace import AgentTrace, start_trace
+from app.analytics.instagram_users import sync_instagram_user, write_instagram_inbox
 from app.core.config import GROQ_CLASSIFIER_MODEL, GROQ_MODEL
 from app.repositories.instagram_accounts import get_by_business_id
 from app.repositories.prompts import get_by_user_id
@@ -156,8 +157,29 @@ def _irrelevant_response(state: AgentState) -> AgentState:
     return {"response": IRRELEVANT_RESPONSE}
 
 
-def notify_human(notify_prompt: str) -> str:
+def notify_human(
+    notify_prompt: str,
+    message: str,
+    instagram_business_id: str,
+    instagram_user_id: str | None,
+) -> str:
     del notify_prompt
+    if not instagram_user_id:
+        raise ValueError("instagram_user_id is required to notify a human.")
+
+    account = get_by_business_id(instagram_business_id)
+    if not account:
+        raise LookupError("No Instagram account is configured for this business ID.")
+
+    instagram_user_row_id = sync_instagram_user(
+        account.id,
+        instagram_user_id,
+        account.access_token,
+    )
+    if not instagram_user_row_id:
+        raise LookupError("Could not resolve the Instagram user for the inbox message.")
+
+    write_instagram_inbox(account.id, instagram_user_row_id, message)
     return NOTIFY_RESPONSE
 
 
@@ -169,7 +191,12 @@ def _notify_response(state: AgentState) -> AgentState:
             node="notify_response",
             notify_prompt=state.get("notify_prompt", ""),
         )
-    response = notify_human(state.get("notify_prompt", ""))
+    response = notify_human(
+        state.get("notify_prompt", ""),
+        state["message"],
+        state["instagram_business_id"],
+        state.get("instagram_user_id"),
+    )
     if trace:
         trace.event("node.completed", node="notify_response", response=response)
     return {"response": response}
