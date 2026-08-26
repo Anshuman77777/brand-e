@@ -8,6 +8,7 @@ import {
 import BrandHealthCard from '../components/BrandHealthCard'
 import LeadsTable from '../components/LeadsTable'
 import LeadDetail from '../components/LeadDetail'
+import LeadInsightPanel from '../components/LeadInsightPanel'
 
 export default function LeadsPage() {
   const { session } = useAuth()
@@ -378,31 +379,8 @@ export default function LeadsPage() {
         </div>
       )}
 
-      {/* Bottom Insight */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-            ✦
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-slate-900">
-              Lead Insight
-            </h3>
-
-            <p className="text-xs text-slate-500">
-              Based on your current lead activity
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-4 text-sm leading-6 text-slate-600">
-          Keep monitoring incoming conversations and follow up with
-          qualified leads consistently. Your lead activity can help
-          identify which content and interactions are generating the
-          strongest opportunities.
-        </p>
-      </div>
+      {/* Lead Insight Panel — powered by instagram_analytics + instagram_users */}
+      <LeadInsightPanel />
 
     </div>
   )
