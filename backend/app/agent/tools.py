@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
+
 from langchain_core.tools import tool
 
+from app.utils.knowledge import search_knowledge as search_knowledge_query
+from app.utils.products import search_products as search_products_query
 from app.utils.knowledge import (
     search_knowledge as search_knowledge_query,
     search_products as search_products_query,
@@ -10,13 +14,35 @@ from app.utils.knowledge import (
 
 
 @tool
-def search_knowledge(query: str, match_count: int = 5):
+def search_knowledge(query: str, match_count: int = 5) -> str:
     """Search the knowledge base with embeddings and return matching rows."""
-    return search_knowledge_query(query, match_count)
+    result = search_knowledge_query(query, match_count)
+    return json.dumps(result, default=str) if result else "No knowledge found."
 
 @tool
-def search_products(query: str, match_count: int = 5):
+def search_products_A(query: str, match_count: int = 5):
     """Search the product catalogue using embeddings and return matching products."""
     return search_products_query(query, match_count)
+
+@tool
+def search_products(query: str, match_count: int = 5) -> str:
+    """Search the product catalogue for items matching a customer's request.
+
+    Use this tool when a customer asks about products, wants recommendations,
+    or describes what they are looking for. For example: 'red top for summer',
+    'affordable skincare', 'gift for mom'. Returns the most relevant products
+    ranked by semantic similarity.
+    """
+    results = search_products_query(query, match_count=match_count)
+    if not results:
+        return (
+            "No matching products were found in the catalogue for this query. "
+            "The business does not currently carry or sell items matching this request. "
+            "Politely let the customer know that this product is not available in "
+            "the current collection and suggest they check back later or ask about "
+            "other products you do carry."
+        )
+    return json.dumps(results, default=str)
+
 
 TOOLS = [  search_knowledge,search_products]

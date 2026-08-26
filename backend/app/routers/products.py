@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
 from langchain_groq import ChatGroq
@@ -7,10 +8,14 @@ from langchain_groq import ChatGroq
 from app.core.config import GROQ_API_KEY, GROQ_MODEL
 from app.core.auth import get_current_user_id
 from app.schemas.product import (
+    ProductBulkCreateRequest,
     ProductCategoryCreate,
     ProductCategoryResponse,
     ProductCreate,
     ProductResponse,
+    ProductSearchRequest,
+    ProductSearchResult,
+    ProductStockUpdate,
     ProductSuggestionRequest,
     ProductSuggestionResponse,
     ProductUpdate,
@@ -19,6 +24,7 @@ from app.services.embeddings import (
     embed_product,
     get_supabase_admin_client,
 )
+from app.utils.products import search_products as search_products_util
 
 router = APIRouter(prefix="/products", tags=["products"])
 logger = logging.getLogger(__name__)
@@ -29,6 +35,16 @@ def slugify(value: str) -> str:
 
 
 def product_response(row: dict) -> ProductResponse:
+    stock_qty = row.get("stock_quantity")
+    if stock_qty is None:
+        stock_qty = 0
+    low_stock = row.get("low_stock_threshold")
+    if low_stock is None:
+        low_stock = 3
+    in_stock_val = row.get("in_stock")
+    if in_stock_val is None:
+        in_stock_val = stock_qty > 0
+
     return ProductResponse(
         id=str(row["id"]),
         user_id=str(row["user_id"]),
@@ -39,6 +55,9 @@ def product_response(row: dict) -> ProductResponse:
         currency=row.get("currency", "INR"),
         image_url=row.get("image_url"),
         attributes=row.get("attributes", {}) or {},
+        stock_quantity=int(stock_qty),
+        low_stock_threshold=int(low_stock),
+        in_stock=bool(in_stock_val),
         is_active=row.get("is_active", True),
         embedding_status=row.get("embedding_status", "pending"),
         category=(row.get("product_categories") or {}).get("name"),
@@ -50,18 +69,34 @@ def product_response(row: dict) -> ProductResponse:
 @router.get("/catalogue", response_model=dict)
 async def list_product_catalogue(user_id: str = Depends(get_current_user_id)):
     client = get_supabase_admin_client()
-    categories = client.table("product_categories").select("*").eq("user_id", user_id).order("name").execute()
-    products = (
-        client.table("products")
-        .select("*, product_categories(name)")
-        .eq("user_id", user_id)
-        .eq("is_active", True)
-        .order("created_at", desc=True)
-        .execute()
+
+    def fetch_categories():
+        return (
+            client.table("product_categories")
+            .select("*")
+            .eq("user_id", user_id)
+            .order("name")
+            .execute()
+        )
+
+    def fetch_products():
+        return (
+            client.table("products")
+            .select("*, product_categories(name)")
+            .eq("user_id", user_id)
+            .eq("is_active", True)
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+    categories_res, products_res = await asyncio.gather(
+        asyncio.to_thread(fetch_categories),
+        asyncio.to_thread(fetch_products),
     )
+
     return {
-        "categories": [ProductCategoryResponse(**row) for row in categories.data or []],
-        "products": [product_response(row) for row in products.data or []],
+        "categories": [ProductCategoryResponse(**row) for row in categories_res.data or []],
+        "products": [product_response(row) for row in products_res.data or []],
     }
 
 
@@ -98,8 +133,10 @@ async def create_product(
 ):
     try:
         client = get_supabase_admin_client()
+        data = payload.model_dump()
+        data["in_stock"] = data.get("stock_quantity", 0) > 0
         response = client.table("products").insert({
-            **payload.model_dump(),
+            **data,
             "user_id": user_id,
             "embedding_status": "pending",
             "searchable_text": "",
@@ -112,6 +149,36 @@ async def create_product(
     return product_response(response.data[0])
 
 
+@router.post("/bulk", response_model=List[ProductResponse], status_code=201)
+async def bulk_create_products(
+    payload: ProductBulkCreateRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    if not payload.products:
+        raise HTTPException(status_code=400, detail="No products provided for bulk creation")
+
+    try:
+        client = get_supabase_admin_client()
+        rows_to_insert = []
+        for p in payload.products:
+            data = p.model_dump()
+            data["user_id"] = user_id
+            data["in_stock"] = data.get("stock_quantity", 0) > 0
+            data["embedding_status"] = "pending"
+            data["searchable_text"] = ""
+            rows_to_insert.append(data)
+
+        response = client.table("products").insert(rows_to_insert).select("*, product_categories(name)").execute()
+    except Exception as exc:
+        logger.error("Bulk product creation failed", exc_info=exc)
+        raise HTTPException(status_code=400, detail="Bulk product creation failed") from exc
+
+    if not response.data:
+        raise HTTPException(status_code=400, detail="Products could not be created")
+
+    return [product_response(row) for row in response.data]
+
+
 @router.patch("/{product_id}", response_model=ProductResponse)
 async def update_product(
     product_id: str,
@@ -121,12 +188,44 @@ async def update_product(
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(status_code=400, detail="No product fields to update")
+    if "stock_quantity" in updates and "in_stock" not in updates:
+        updates["in_stock"] = updates["stock_quantity"] > 0
     updates["embedding_status"] = "pending"
     try:
         response = get_supabase_admin_client().table("products").update(updates).eq("id", product_id).eq("user_id", user_id).select("*, product_categories(name)").execute()
     except Exception as exc:
         logger.error("Product update failed", exc_info=exc)
         raise HTTPException(status_code=400, detail="Product could not be updated") from exc
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product_response(response.data[0])
+
+
+@router.patch("/{product_id}/stock", response_model=ProductResponse)
+async def update_product_stock(
+    product_id: str,
+    payload: ProductStockUpdate,
+    user_id: str = Depends(get_current_user_id),
+):
+    updates = {
+        "stock_quantity": payload.stock_quantity,
+        "in_stock": payload.stock_quantity > 0,
+    }
+    if payload.low_stock_threshold is not None:
+        updates["low_stock_threshold"] = payload.low_stock_threshold
+    try:
+        response = (
+            get_supabase_admin_client()
+            .table("products")
+            .update(updates)
+            .eq("id", product_id)
+            .eq("user_id", user_id)
+            .select("*, product_categories(name)")
+            .execute()
+        )
+    except Exception as exc:
+        logger.error("Stock update failed", exc_info=exc)
+        raise HTTPException(status_code=400, detail="Product stock could not be updated") from exc
     if not response.data:
         raise HTTPException(status_code=404, detail="Product not found")
     return product_response(response.data[0])
@@ -158,6 +257,26 @@ async def generate_product_embedding(
 
 async def _embed_product(product_id: str, user_id: str):
     return await asyncio.to_thread(embed_product, product_id, user_id)
+
+
+@router.post("/search", response_model=List[ProductSearchResult])
+async def search_products(
+    payload: ProductSearchRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    """Semantic product search — finds the most relevant products for a query."""
+    try:
+        results = await asyncio.to_thread(
+            search_products_util,
+            payload.query,
+            user_id=user_id,
+            match_count=payload.limit,
+        )
+    except Exception as exc:
+        logger.error("Product search failed", exc_info=exc)
+        raise HTTPException(status_code=502, detail="Product search failed") from exc
+
+    return [ProductSearchResult(**r) for r in results]
 
 
 @router.post("/suggest", response_model=ProductSuggestionResponse)

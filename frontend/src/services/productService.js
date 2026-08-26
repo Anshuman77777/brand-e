@@ -1,6 +1,10 @@
 import supabase from './supabaseClient'
 
 function mapProduct(row) {
+  const stockQuantity = Number(row.stock_quantity ?? 0)
+  const lowStockThreshold = Number(row.low_stock_threshold ?? 3)
+  const inStock = row.in_stock !== undefined && row.in_stock !== null ? Boolean(row.in_stock) : stockQuantity > 0
+
   return {
     id: row.id,
     name: row.name,
@@ -11,28 +15,50 @@ function mapProduct(row) {
     description: row.description || '',
     imageUrl: row.image_url || '',
     attributes: row.attributes || {},
+    stockQuantity,
+    lowStockThreshold,
+    inStock,
     isActive: row.is_active,
     embeddingStatus: row.embedding_status,
   }
 }
 
+export function getFriendlyErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  if (!error) return fallback
+  const message = typeof error === 'string' ? error : error.message || ''
+  if (
+    /failed to fetch|network\s?error|load failed|networkrequestfailed|fetch failed|econnrefused|err_connection/i.test(
+      message
+    )
+  ) {
+    return 'Unable to connect to the server. Please check your internet connection and try again.'
+  }
+  return message || fallback
+}
+
 async function backendRequest(path, options = {}) {
   const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
-  if (!backendUrl) throw new Error('VITE_BACKEND_DEV is not configured')
+  if (!backendUrl) throw new Error('Backend service is not configured')
 
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.access_token) throw new Error('Authentication session expired')
+  if (!session?.access_token) throw new Error('Authentication session expired. Please sign in again.')
 
-  const response = await fetch(`${backendUrl}${path}`, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${session.access_token}`,
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-  })
+  let response
+  try {
+    response = await fetch(`${backendUrl}${path}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+    })
+  } catch (networkError) {
+    throw new Error('Unable to connect to the server. Please check your internet connection and try again.', { cause: networkError })
+  }
+
   const body = await response.json().catch(() => null)
-  if (!response.ok) throw new Error(body?.detail || 'Catalogue request failed')
+  if (!response.ok) throw new Error(body?.detail || 'Unable to complete the request. Please try again later.')
   return body
 }
 
@@ -76,27 +102,66 @@ async function uploadProductImage(userId, productId, file) {
   return data.publicUrl
 }
 
-export async function getProductCatalogue() {
+let catalogueCache = null
+const CACHE_TTL_MS = 2 * 60 * 1000 // 2 minutes
+
+export function clearCatalogueCache() {
+  catalogueCache = null
+}
+
+export function getCachedCatalogue() {
+  if (!catalogueCache) return null
+  const isExpired = Date.now() - catalogueCache.timestamp > CACHE_TTL_MS
+  return isExpired ? null : catalogueCache.data
+}
+
+export async function getProductCatalogue({ forceRefresh = false } = {}) {
   try {
+    if (!forceRefresh && catalogueCache) {
+      const isFresh = Date.now() - catalogueCache.timestamp < CACHE_TTL_MS
+      if (isFresh) {
+        return { data: catalogueCache.data, error: null }
+      }
+    }
+
     const data = await backendRequest('/products/catalogue')
+    const mapped = {
+      categories: data.categories || [],
+      products: (data.products || []).map(mapProduct),
+    }
+
+    catalogueCache = {
+      data: mapped,
+      timestamp: Date.now(),
+    }
+
     return {
-      data: {
-        categories: data.categories || [],
-        products: (data.products || []).map(mapProduct),
-      },
+      data: mapped,
       error: null,
     }
   } catch (error) {
+    if (catalogueCache?.data) {
+      return { data: catalogueCache.data, error: null }
+    }
     return { data: null, error }
   }
 }
 
 export async function createProductCategory(name) {
   try {
-    return { data: await backendRequest('/products/categories', {
+    const data = await backendRequest('/products/categories', {
       method: 'POST',
       body: JSON.stringify({ name }),
-    }), error: null }
+    })
+    
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        categories: [...catalogueCache.data.categories, data],
+      }
+    }
+
+    return { data, error: null }
   } catch (error) {
     return { data: null, error }
   }
@@ -105,6 +170,18 @@ export async function createProductCategory(name) {
 export async function deleteProductCategory(categoryId) {
   try {
     await backendRequest(`/products/categories/${encodeURIComponent(categoryId)}`, { method: 'DELETE' })
+
+    if (catalogueCache?.data) {
+      const deletedCat = catalogueCache.data.categories.find((c) => c.id === categoryId)
+      const deletedCatName = deletedCat?.name
+      catalogueCache.data = {
+        categories: catalogueCache.data.categories.filter((c) => c.id !== categoryId),
+        products: deletedCatName
+          ? catalogueCache.data.products.filter((p) => p.category !== deletedCatName && p.categoryId !== categoryId)
+          : catalogueCache.data.products,
+      }
+    }
+
     return { error: null }
   } catch (error) {
     return { error }
@@ -128,6 +205,8 @@ export async function createProduct(userId, product) {
         price: product.price,
         currency: product.currency || 'INR',
         attributes: product.attributes || {},
+        stock_quantity: product.stockQuantity !== undefined ? Number(product.stockQuantity) : 0,
+        low_stock_threshold: product.lowStockThreshold !== undefined ? Number(product.lowStockThreshold) : 3,
       }),
     })
 
@@ -139,7 +218,16 @@ export async function createProduct(userId, product) {
       })
     }
 
-    return { data: mapProduct(data), error: null }
+    const mapped = mapProduct(data)
+
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        products: [mapped, ...catalogueCache.data.products],
+      }
+    }
+
+    return { data: mapped, error: null }
   } catch (error) {
     return { data: null, error }
   }
@@ -164,6 +252,13 @@ export async function updateProduct(productId, userId, product) {
       price: product.price,
     }
 
+    if (product.stockQuantity !== undefined && product.stockQuantity !== null) {
+      updates.stock_quantity = Number(product.stockQuantity)
+    }
+    if (product.lowStockThreshold !== undefined && product.lowStockThreshold !== null) {
+      updates.low_stock_threshold = Number(product.lowStockThreshold)
+    }
+
     if (imageUrl) updates.image_url = imageUrl
 
     const data = await backendRequest(`/products/${encodeURIComponent(productId)}`, {
@@ -171,7 +266,42 @@ export async function updateProduct(productId, userId, product) {
       body: JSON.stringify(updates),
     })
 
-    return { data: mapProduct(data), error: null }
+    const mapped = mapProduct(data)
+
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        products: catalogueCache.data.products.map((p) => (p.id === mapped.id ? mapped : p)),
+      }
+    }
+
+    return { data: mapped, error: null }
+  } catch (error) {
+    return { data: null, error }
+  }
+}
+
+export async function updateProductStock(productId, stockQuantity, lowStockThreshold) {
+  try {
+    const body = { stock_quantity: Number(stockQuantity) }
+    if (lowStockThreshold !== undefined && lowStockThreshold !== null) {
+      body.low_stock_threshold = Number(lowStockThreshold)
+    }
+    const data = await backendRequest(`/products/${encodeURIComponent(productId)}/stock`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    })
+
+    const mapped = mapProduct(data)
+
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        products: catalogueCache.data.products.map((p) => (p.id === mapped.id ? mapped : p)),
+      }
+    }
+
+    return { data: mapped, error: null }
   } catch (error) {
     return { data: null, error }
   }
@@ -180,6 +310,14 @@ export async function updateProduct(productId, userId, product) {
 export async function deleteProduct(productId) {
   try {
     await backendRequest(`/products/${encodeURIComponent(productId)}`, { method: 'DELETE' })
+
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        products: catalogueCache.data.products.filter((p) => p.id !== productId),
+      }
+    }
+
     return { error: null }
   } catch (error) {
     return { error }
@@ -198,27 +336,32 @@ export async function suggestCategoryAndPrice(name, description, categories, exi
   const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
 
   if (!backendUrl) {
-    throw new Error('VITE_BACKEND_DEV is not configured')
+    throw new Error('Backend service is not configured')
   }
 
-  const response = await fetch(`${backendUrl}/products/suggest`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name,
-      description,
-      categories,
-      existing_products: existingProducts.map((product) => ({
-        name: product.name,
-        category: product.category,
-        price: product.price,
-      })),
-    }),
-  })
+  let response
+  try {
+    response = await fetch(`${backendUrl}/products/suggest`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        description,
+        categories,
+        existing_products: existingProducts.map((product) => ({
+          name: product.name,
+          category: product.category,
+          price: product.price,
+        })),
+      }),
+    })
+  } catch (networkError) {
+    throw new Error('Unable to connect to the AI suggestion service. Please check your connection and try again.', { cause: networkError })
+  }
 
   const body = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new Error(body?.detail || 'AI suggestion failed')
+    throw new Error(body?.detail || 'AI suggestion service is temporarily unavailable. Please try again.')
   }
 
   return {
@@ -229,4 +372,85 @@ export async function suggestCategoryAndPrice(name, description, categories, exi
     isProductValid: body.is_product_valid,
     message: body.message,
   }
+}
+
+export async function bulkCreateProducts(productsList) {
+  try {
+    const payload = {
+      products: productsList.map((p) => ({
+        category_id: p.categoryId,
+        name: p.name,
+        description: p.description || '',
+        price: Number(p.price) || 0,
+        currency: p.currency || 'INR',
+        attributes: p.attributes || {},
+        stock_quantity: p.stockQuantity !== undefined ? Number(p.stockQuantity) : 0,
+        low_stock_threshold: p.lowStockThreshold !== undefined ? Number(p.lowStockThreshold) : 3,
+        image_url: p.imageUrl || null,
+      })),
+    }
+
+    const data = await backendRequest('/products/bulk', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+
+    const mapped = (data || []).map(mapProduct)
+
+    if (catalogueCache?.data) {
+      catalogueCache.data = {
+        ...catalogueCache.data,
+        products: [...mapped, ...catalogueCache.data.products],
+      }
+    }
+
+    return { data: mapped, error: null }
+  } catch (error) {
+    return { data: null, error }
+  }
+}
+
+export function exportProductsToCSV(products, filename = 'brand-e-catalogue.csv') {
+  const headers = ['Name', 'Category', 'Price', 'Currency', 'Stock Quantity', 'Low Stock Threshold', 'In Stock', 'Description', 'Image URL']
+  const rows = products.map((p) => [
+    `"${(p.name || '').replace(/"/g, '""')}"`,
+    `"${(p.category || '').replace(/"/g, '""')}"`,
+    p.price ?? 0,
+    p.currency || 'INR',
+    p.stockQuantity ?? 0,
+    p.lowStockThreshold ?? 3,
+    p.inStock ? 'Yes' : 'No',
+    `"${(p.description || '').replace(/"/g, '""')}"`,
+    `"${(p.imageUrl || '').replace(/"/g, '""')}"`,
+  ])
+
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n')
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.setAttribute('href', url)
+  link.setAttribute('download', filename)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+export function downloadSampleCSVTemplate() {
+  const sampleHeaders = ['Name', 'Category', 'Price', 'Stock Quantity', 'Low Stock Threshold', 'Description', 'Image URL']
+  const sampleRows = [
+    ['"Velvet Matte Lipstick (Ruby Red)"', '"Makeup"', 899, 25, 5, '"Long lasting matte lipstick with rich pigment and vitamin E."', '""'],
+    ['"Hydrating Face Cleanser (150ml)"', '"Skincare"', 549, 40, 8, '"Gentle daily foaming cleanser for sensitive skin."', '""'],
+    ['"Classic Oversized Cotton T-Shirt"', '"Clothes"', 1299, 15, 3, '"100% organic cotton oversized crewneck unisex t-shirt."', '""'],
+  ]
+  const csvContent = [sampleHeaders.join(','), ...sampleRows.map((r) => r.join(','))].join('\r\n')
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.setAttribute('href', url)
+  link.setAttribute('download', 'sample-product-catalog-template.csv')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
 }

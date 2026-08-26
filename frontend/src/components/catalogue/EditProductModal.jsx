@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getFriendlyErrorMessage } from '../../services/productService'
 
 export default function EditProductModal({
   product,
@@ -11,6 +12,8 @@ export default function EditProductModal({
   const [price, setPrice] = useState('')
   const [category, setCategory] = useState(categories[0] || 'Makeup')
   const [description, setDescription] = useState('')
+  const [stockQuantity, setStockQuantity] = useState('0')
+  const [lowStockThreshold, setLowStockThreshold] = useState('3')
   const [imageUrl, setImageUrl] = useState('')
   const [imageFile, setImageFile] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -40,6 +43,8 @@ export default function EditProductModal({
     setPrice(product.price || '')
     setCategory(product.category || categories[0] || 'Makeup')
     setDescription(product.description || '')
+    setStockQuantity(product.stockQuantity !== undefined ? product.stockQuantity.toString() : '0')
+    setLowStockThreshold(product.lowStockThreshold !== undefined ? product.lowStockThreshold.toString() : '3')
     setImageUrl(product.imageUrl || '')
     setImageFile(null)
   }, [product, categories])
@@ -66,11 +71,16 @@ export default function EditProductModal({
     setSaveError('')
 
     try {
+      const parsedStock = Math.max(0, parseInt(stockQuantity, 10) || 0)
+      const parsedThreshold = Math.max(0, parseInt(lowStockThreshold, 10) || 3)
+
       const saved = await onSave({
         name: name.trim(),
         price: parseFloat(price) || 0,
         category,
         description: description.trim(),
+        stockQuantity: parsedStock,
+        lowStockThreshold: parsedThreshold,
         imageUrl,
         imageFile,
       })
@@ -79,7 +89,7 @@ export default function EditProductModal({
         setSaveError('Product could not be saved. Check the catalogue error above.')
       }
     } catch (error) {
-      setSaveError(error.message)
+      setSaveError(getFriendlyErrorMessage(error, 'Product could not be updated. Please try again.'))
     } finally {
       setIsSaving(false)
     }
@@ -211,6 +221,63 @@ export default function EditProductModal({
                   </option>
                 ))}
               </select>
+            </div>
+
+          </div>
+
+          {/* Stock & Low Stock Threshold */}
+          <div className="grid gap-4 sm:grid-cols-2">
+
+            <div>
+              <label
+                htmlFor="edit-product-stock"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Stock Quantity (Units)
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStockQuantity((prev) => Math.max(0, (parseInt(prev, 10) || 0) - 1).toString())}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100"
+                >
+                  -
+                </button>
+                <input
+                  id="edit-product-stock"
+                  type="number"
+                  min="0"
+                  value={stockQuantity}
+                  onChange={(e) => setStockQuantity(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 text-center outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStockQuantity((prev) => ((parseInt(prev, 10) || 0) + 1).toString())}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-product-low-stock"
+                className="mb-2 block text-sm font-medium text-slate-700"
+              >
+                Low Stock Threshold
+              </label>
+
+              <input
+                id="edit-product-low-stock"
+                type="number"
+                min="0"
+                value={lowStockThreshold}
+                onChange={(e) => setLowStockThreshold(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              />
             </div>
 
           </div>
