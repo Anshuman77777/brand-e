@@ -27,7 +27,27 @@ create table public.instagram_users (
 
 create index if not exists instagram_users_account_idx
 	on public.instagram_users using btree (instagram_account_id);
+
+create table public.instagram_analytics (
+  id uuid not null default gen_random_uuid (),
+  instagram_account_id uuid not null,
+  instagram_user_id uuid null,
+  event_type text not null,
+  direction text null,
+  content text null,
+  sentiment text null,
+  sentiment_confidence numeric null,
+  raw_data jsonb not null,
+  created_at timestamp with time zone not null default now(),
+  intent text null,
+  constraint instagram_analytics_pkey primary key (id),
+  constraint instagram_analytics_instagram_account_id_fkey foreign KEY (instagram_account_id) references instagram_accounts (id) on delete CASCADE,
+  constraint instagram_analytics_instagram_user_id_fkey foreign KEY (instagram_user_id) references instagram_users (id) on delete set null
+) TABLESPACE pg_default;
 ```
 
+The backend Supabase key must be allowed to read and write this table. Existing
+usernames are preserved; the worker only calls the Instagram Graph API when a
+matching row has no username.
 
-curl.exe "http://localhost:8000/agent/?prompt=i+have+my+brothers+marriage+and+i+need+sex&instagram_business_id=17841412480626462"  
+Use `instagram_analytics` as an immutable event timeline: each incoming or outgoing DM/comment gets its raw webhook payload, normalized type/direction/content, and (when text is present) an LLM-derived sentiment, confidence, and intent. Query by `instagram_account_id` and `created_at` for dashboards and trends, use high-confidence complaint/support/purchase-intent rows to trigger follow-up workflows, and retain `raw_data` so events can be audited or reclassified later. Sentiment values are `positive`, `neutral`, or `negative`; intent is one of `inquiry`, `purchase_intent`, `pricing`, `product_question`, `availability`, `support`, `complaint`, `feedback`, `greeting`, or `other`; confidence is always from 0.0 through 1.0.

@@ -7,6 +7,8 @@ from typing import Any
 import requests
 from supabase import Client, create_client
 
+from app.analytics.instagram_analytics import classify_instagram_content
+
 logger = logging.getLogger(__name__)
 
 GRAPH_API_BASE = "https://graph.instagram.com/v23.0"
@@ -58,7 +60,7 @@ def sync_instagram_user(
     instagram_account_id: str,
     instagram_user_id: str,
     access_token: str,
-) -> None:
+) -> str | None:
     """Maintain one Instagram user row without affecting webhook processing."""
     client = _get_client()
     response = (
@@ -89,7 +91,15 @@ def sync_instagram_user(
             instagram_account_id,
             instagram_user_id,
         )
-        return
+        created = (
+            client.table("instagram_users")
+            .select("id")
+            .eq("instagram_account_id", instagram_account_id)
+            .eq("instagram_user_id", instagram_user_id)
+            .limit(1)
+            .execute()
+        )
+        return str(created.data[0]["id"]) if created.data else None
 
     if isinstance(row.get("username"), str) and row["username"].strip():
         logger.warning(
@@ -98,7 +108,7 @@ def sync_instagram_user(
             instagram_user_id,
             row["username"],
         )
-        return
+        return str(row["id"])
 
     logger.warning(
         "Instagram user row has no username; fetching from Graph API: account_id=%s user_id=%s",
@@ -122,30 +132,82 @@ def sync_instagram_user(
             instagram_account_id,
             instagram_user_id,
         )
+    return str(row["id"])
 
 
-def run_instagram_user_analytics(account: Any, event: dict) -> None:
-    """Resolve the participant from a webhook event and sync it."""
+def _event_content(event: dict) -> str | None:
+    message = event.get("message")
+    if isinstance(message, dict) and isinstance(message.get("text"), str):
+        return message["text"].strip() or None
+    for field in ("message", "text", "comment_text"):
+        value = event.get(field)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
+
+
+def _event_type(event: dict) -> str:
+    return "dm" if isinstance(event.get("message"), dict) else "comment"
+
+
+def _event_participant(account: Any, event: dict) -> tuple[str | None, str | None]:
+    """Return the external Instagram ID and normalized event direction."""
     sender_id = event.get("sender", {}).get("id")
     recipient_id = event.get("recipient", {}).get("id")
-
     if not sender_id or not recipient_id:
         sender_id = sender_id or event.get("from", {}).get("id")
         recipient_id = recipient_id or event.get("to", {}).get("id")
 
-    if not sender_id or not recipient_id:
-        logger.debug("Skipping Instagram analytics event without both participant IDs")
-        return
+    business_id = str(account.instagram_business_id)
+    if sender_id and str(sender_id) == business_id:
+        return (str(recipient_id) if recipient_id else None), "outgoing"
+    if recipient_id and str(recipient_id) == business_id:
+        return str(sender_id), "incoming"
 
-    if str(recipient_id) == account.instagram_business_id:
-        instagram_user_id = str(sender_id)
-    elif str(sender_id) == account.instagram_business_id:
-        instagram_user_id = str(recipient_id)
-    else:
-        logger.debug("Skipping Instagram analytics event for a different account")
-        return
+    # Instagram comment webhook values generally include `from`, but no recipient.
+    if _event_type(event) == "comment" and sender_id:
+        return str(sender_id), "incoming"
+    return None, None
 
-    sync_instagram_user(account.id, instagram_user_id, account.access_token)
+
+def write_instagram_analytics(
+    account: Any,
+    event: dict,
+    instagram_user_row_id: str | None,
+    direction: str | None,
+) -> None:
+    """Persist an immutable event row; classification failures leave AI fields null."""
+    content = _event_content(event)
+    classification = None
+    if content:
+        try:
+            classification = classify_instagram_content(content)
+        except Exception:
+            logger.exception("Instagram analytics classification failed")
+
+    payload = {
+        "instagram_account_id": account.id,
+        "instagram_user_id": instagram_user_row_id,
+        "event_type": _event_type(event),
+        "direction": direction,
+        "content": content,
+        "sentiment": classification.sentiment.value if classification else None,
+        "sentiment_confidence": classification.sentiment_confidence if classification else None,
+        "intent": classification.intent.value if classification else None,
+        "raw_data": event,
+    }
+    _get_client().table("instagram_analytics").insert(payload).execute()
+
+
+def run_instagram_user_analytics(account: Any, event: dict) -> None:
+    """Sync the participant and store one analytics event without changing webhook flow."""
+    instagram_user_id, direction = _event_participant(account, event)
+    instagram_user_row_id = None
+    if instagram_user_id:
+        instagram_user_row_id = sync_instagram_user(
+            account.id, instagram_user_id, account.access_token
+        )
+    write_instagram_analytics(account, event, instagram_user_row_id, direction)
 
 
 def run_instagram_user_analytics_safely(account: Any, event: dict) -> None:

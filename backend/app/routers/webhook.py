@@ -39,6 +39,14 @@ async def _process_comment_analytics(event: dict, instagram_business_id: str) ->
         print("Instagram comment analytics failed")
 
 
+def _schedule_instagram_analytics_for_business(
+    event: dict, instagram_business_id: str
+) -> None:
+    task = asyncio.create_task(_process_comment_analytics(event, instagram_business_id))
+    _analytics_tasks.add(task)
+    task.add_done_callback(_analytics_tasks.discard)
+
+
 def _is_duplicate_message(event: dict) -> bool:
     message_id = event.get("message", {}).get("mid")
     if not message_id:
@@ -101,6 +109,7 @@ async def dispatch_webhook_event(body: dict):
             if "messaging" in entry_item and isinstance(entry_item["messaging"], list):
                 event = entry_item["messaging"][0]
                 if event.get("message", {}).get("is_echo"):
+                    _schedule_instagram_analytics_for_business(event, instagram_business_id)
                     print("Ignoring Instagram echo event")
                     continue
                 if "text" not in event.get("message", {}):
@@ -146,6 +155,7 @@ async def handle_dm(event: dict, instagram_business_id: str):
         response = await provider.generate(
             text,
             instagram_business_id=account.instagram_business_id,
+            instagram_user_id=sender_id,
         )
     except Exception as exc:
         print("Agent error:", exc)
@@ -174,11 +184,7 @@ async def handle_dm(event: dict, instagram_business_id: str):
 
 async def handle_comment(event: dict, instagram_business_id: str):
     print("Comment event:", event)
-    analytics_task = asyncio.create_task(
-        _process_comment_analytics(event, instagram_business_id)
-    )
-    _analytics_tasks.add(analytics_task)
-    analytics_task.add_done_callback(_analytics_tasks.discard)
+    _schedule_instagram_analytics_for_business(event, instagram_business_id)
     asyncio.create_task(process_comment_moderation_and_delete(event, instagram_business_id))
 
     return {"status": "ok"}
