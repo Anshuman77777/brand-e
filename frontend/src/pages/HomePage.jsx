@@ -5,6 +5,7 @@ import {
   deleteDocument,
   getUserDocuments,
 } from '../services/knowledgeService'
+import { supabase } from '../services/supabaseClient'
 
 function FileIcon() {
   return (
@@ -98,6 +99,15 @@ function SearchIcon() {
   )
 }
 
+function SparklesIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="m12 3-1.4 5.6L5 10l5.6 1.4L12 17l1.4-5.6L19 10l-5.6-1.4L12 3Z" />
+      <path d="m19 16-.7 2.3L16 19l2.3.7L19 22l.7-2.3L22 19l-2.3-.7L19 16Z" />
+    </svg>
+  )
+}
+
 export default function HomePage() {
   const { session } = useAuth()
   const userId = session?.user?.id
@@ -113,9 +123,24 @@ export default function HomePage() {
   const [inboxOpen, setInboxOpen] = useState(false)
   const [inboxSearch, setInboxSearch] = useState('')
   const [inboxFilter, setInboxFilter] = useState('latest')
+  const [inboxStartDate, setInboxStartDate] = useState('')
+  const [inboxEndDate, setInboxEndDate] = useState('')
+  const [inboxMessages, setInboxMessages] = useState([])
+  const [inboxLoading, setInboxLoading] = useState(false)
+  const [inboxError, setInboxError] = useState('')
+  const [deletingInboxId, setDeletingInboxId] = useState(null)
   const [documentSort, setDocumentSort] = useState('newest')
   const [documentLimit, setDocumentLimit] = useState('all')
+  const [documentComposerOpen, setDocumentComposerOpen] = useState(false)
   const recognitionRef = useRef(null)
+  const [activeTab, setActiveTab] = useState('workspace')
+  const [agentPrompt, setAgentPrompt] = useState('')
+  const [instagramBusinessId, setInstagramBusinessId] = useState('')
+  const [agentMessages, setAgentMessages] = useState([])
+  const [agentThinking, setAgentThinking] = useState(false)
+  const [agentError, setAgentError] = useState('')
+  const agentChatRef = useRef(null)
+  const agentAnimationRef = useRef(null)
 
   const loadDocuments = async () => {
     if (!userId) return
@@ -137,6 +162,112 @@ export default function HomePage() {
   useEffect(() => {
     loadDocuments()
   }, [userId])
+
+  useEffect(() => {
+    if (!inboxOpen || !userId) return undefined
+
+    let isCurrent = true
+
+    const loadInboxMessages = async () => {
+      setInboxLoading(true)
+      setInboxError('')
+
+      let query = supabase
+        .from('instagram_inbox')
+        .select(`
+          id,
+          text,
+          created_at,
+          instagram_users (
+            username,
+            instagram_user_id
+          ),
+          instagram_accounts!inner (
+            user_id
+          )
+        `)
+        .eq('instagram_accounts.user_id', userId)
+        .order('created_at', { ascending: false })
+
+      if (inboxStartDate) {
+        query = query.gte('created_at', `${inboxStartDate}T00:00:00`)
+      }
+      if (inboxEndDate) {
+        const endDate = new Date(`${inboxEndDate}T00:00:00`)
+        endDate.setDate(endDate.getDate() + 1)
+        query = query.lt('created_at', endDate.toISOString())
+      }
+
+      const { data, error: fetchError } = await query
+      if (!isCurrent) return
+
+      if (fetchError) {
+        setInboxError(fetchError.message)
+        setInboxMessages([])
+      } else {
+        setInboxMessages((data || []).map((message) => {
+          const instagramUser = Array.isArray(message.instagram_users)
+            ? message.instagram_users[0]
+            : message.instagram_users
+          return {
+            ...message,
+            username: instagramUser?.username || instagramUser?.instagram_user_id || 'Unknown customer',
+          }
+        }))
+      }
+      setInboxLoading(false)
+    }
+
+    loadInboxMessages()
+    return () => { isCurrent = false }
+  }, [inboxEndDate, inboxOpen, inboxStartDate, userId])
+
+  useEffect(() => () => window.clearInterval(agentAnimationRef.current), [])
+
+  useEffect(() => {
+    agentChatRef.current?.scrollTo({ top: agentChatRef.current.scrollHeight, behavior: 'smooth' })
+  }, [agentMessages, agentThinking])
+
+  const handleAgentSubmit = async (event) => {
+    event.preventDefault()
+    const prompt = agentPrompt.trim()
+    if (!prompt || agentThinking) return
+    if (!instagramBusinessId.trim()) {
+      setAgentError('Enter an Instagram business ID before testing the agent.')
+      return
+    }
+
+    const userMessage = { id: crypto.randomUUID(), role: 'user', content: prompt }
+    setAgentMessages((current) => [...current, userMessage])
+    setAgentPrompt('')
+    setAgentError('')
+    setAgentThinking(true)
+
+    try {
+      const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
+      if (!backendUrl) throw new Error('VITE_BACKEND_DEV is not configured')
+      const params = new URLSearchParams({ prompt, instagram_business_id: instagramBusinessId.trim() })
+      const response = await fetch(`${backendUrl}/agent/?${params}`)
+      const body = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(body?.detail || 'The agent could not generate a response.')
+
+      const fullResponse = typeof body?.response === 'string' ? body.response : JSON.stringify(body?.response ?? '')
+      const responseId = crypto.randomUUID()
+      setAgentMessages((current) => [...current, { id: responseId, role: 'assistant', content: '' }])
+      setAgentThinking(false)
+      let index = 0
+      window.clearInterval(agentAnimationRef.current)
+      agentAnimationRef.current = window.setInterval(() => {
+        index = Math.min(index + 4, fullResponse.length)
+        const content = fullResponse.slice(0, index)
+        setAgentMessages((current) => current.map((message) => message.id === responseId ? { ...message, content } : message))
+        if (index === fullResponse.length) window.clearInterval(agentAnimationRef.current)
+      }, 18)
+    } catch (requestError) {
+      setAgentError(requestError.message || 'Unable to reach the agent.')
+      setAgentThinking(false)
+    }
+  }
 
   const handleDictation = (field) => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -217,6 +348,7 @@ export default function HomePage() {
     setTitle('')
     setContent('')
     setAttachments([])
+    setDocumentComposerOpen(false)
     setLoading(false)
   }
 
@@ -242,6 +374,24 @@ export default function HomePage() {
     )
 
     setLoading(false)
+  }
+
+  const handleInboxDelete = async (messageId) => {
+    if (!window.confirm('Delete this inbox message?')) return
+
+    setDeletingInboxId(messageId)
+    setInboxError('')
+    const { error: deleteError } = await supabase
+      .from('instagram_inbox')
+      .delete()
+      .eq('id', messageId)
+
+    if (deleteError) {
+      setInboxError(deleteError.message)
+    } else {
+      setInboxMessages((current) => current.filter((message) => message.id !== messageId))
+    }
+    setDeletingInboxId(null)
   }
 
   const sortedDocuments = useMemo(
@@ -277,28 +427,27 @@ export default function HomePage() {
   const userName =
     session?.user?.email?.split('@')[0] || 'there'
 
-  const inboxMessages = useMemo(() => {
-    const messages = [
-      { id: 'query-1', name: 'Maya Rodriguez', initials: 'MR', query: 'What is the cost of the starter package?', time: '2 min ago', priority: 'high' },
-      { id: 'query-2', name: 'Jordan Lee', initials: 'JL', query: 'I want to order 10 of the blue bottles. Can you help?', time: '18 min ago', priority: 'high' },
-      { id: 'query-3', name: 'Avery Patel', initials: 'AP', query: 'Which products are best for sensitive skin?', time: '42 min ago', priority: 'normal' },
-      { id: 'query-4', name: 'Noah Williams', initials: 'NW', query: 'Do you deliver to my area, and how long does shipping take?', time: '1 hr ago', priority: 'low' },
-    ]
+  const visibleInboxMessages = useMemo(() => {
     const query = inboxSearch.trim().toLowerCase()
     const matching = query
-      ? messages.filter((message) => `${message.name} ${message.query}`.toLowerCase().includes(query))
-      : messages
+      ? inboxMessages.filter((message) => `${message.username} ${message.text || ''}`.toLowerCase().includes(query))
+      : inboxMessages
 
-    if (inboxFilter === 'priority') {
-      const priorityOrder = { high: 0, normal: 1, low: 2 }
-      return [...matching].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-    }
-
-    return inboxFilter === 'oldest' ? [...matching].reverse() : matching
-  }, [inboxFilter, inboxSearch])
+    return [...matching].sort((a, b) => {
+      const difference = new Date(a.created_at) - new Date(b.created_at)
+      return inboxFilter === 'oldest' ? difference : -difference
+    })
+  }, [inboxFilter, inboxMessages, inboxSearch])
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex w-fit rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <button type="button" onClick={() => setActiveTab('workspace')} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'workspace' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}>Workspace</button>
+        <button type="button" onClick={() => setActiveTab('agent')} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === 'agent' ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'}`}><SparklesIcon />Test Agent</button>
+        <button type="button" onClick={() => setInboxOpen(true)} className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"><InboxIcon />Inbox</button>
+      </div>
+
+      {activeTab === 'workspace' ? <>
 
       {/* ================= WELCOME ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -319,18 +468,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setInboxOpen(true)}
-              className="flex h-11 items-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md"
-            >
-              <InboxIcon />
-              Inbox
-            </button>
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-              <FileIcon />
-            </div>
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+            <FileIcon />
           </div>
         </div>
       </section>
@@ -339,27 +478,28 @@ export default function HomePage() {
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">AI performance</p>
-            <h3 className="mt-1 font-semibold text-slate-900">System health overview</h3>
-            <p className="mt-1 text-sm text-slate-500">Understand whether users are receiving relevant, well-supported answers.</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Customer answer quality</p>
+            <h3 className="mt-1 font-semibold text-slate-900">How well your assistant is helping customers</h3>
+            <p className="mt-1 text-sm text-slate-500">A simple view of how often customers receive useful, accurate answers from your brand information.</p>
           </div>
           <span className="flex items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" />Healthy</span>
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl bg-violet-50 p-3"><dt className="text-xs text-violet-600">Queries processed</dt><dd className="mt-2 text-xl font-bold text-slate-900">1,284</dd><p className="mt-1 text-[11px] text-slate-500">This month</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Relevant context</dt><dd className="mt-2 text-xl font-bold text-slate-900">94.2%</dd><p className="mt-1 text-[11px] text-emerald-600">+3.8% vs. last month</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Supported answers</dt><dd className="mt-2 text-xl font-bold text-slate-900">91.7%</dd><p className="mt-1 text-[11px] text-emerald-600">Strong coverage</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Average confidence</dt><dd className="mt-2 text-xl font-bold text-slate-900">0.87</dd><p className="mt-1 text-[11px] text-slate-500">Across all answers</p></div>
-          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Avg. context items</dt><dd className="mt-2 text-xl font-bold text-slate-900">5.4</dd><p className="mt-1 text-[11px] text-slate-500">Per query</p></div>
-          <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-700">Needs review</dt><dd className="mt-2 text-xl font-bold text-slate-900">6.1%</dd><p className="mt-1 text-[11px] text-amber-700">Low-confidence queries</p></div>
+          <div className="rounded-xl bg-violet-50 p-3"><dt className="text-xs text-violet-600">Customer questions answered</dt><dd className="mt-2 text-xl font-bold text-slate-900">1,284</dd><p className="mt-1 text-[11px] text-slate-500">This month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answers using the right information</dt><dd className="mt-2 text-xl font-bold text-slate-900">94.2%</dd><p className="mt-1 text-[11px] text-emerald-600">+3.8% vs. last month</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answers backed by your content</dt><dd className="mt-2 text-xl font-bold text-slate-900">91.7%</dd><p className="mt-1 text-[11px] text-emerald-600">Strong coverage</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Answer quality score</dt><dd className="mt-2 text-xl font-bold text-slate-900">0.87</dd><p className="mt-1 text-[11px] text-slate-500">Higher is better</p></div>
+          <div className="rounded-xl bg-slate-50 p-3"><dt className="text-xs text-slate-500">Brand details used per answer</dt><dd className="mt-2 text-xl font-bold text-slate-900">5.4</dd><p className="mt-1 text-[11px] text-slate-500">On average</p></div>
+          <div className="rounded-xl bg-amber-50 p-3"><dt className="text-xs text-amber-700">Answers to improve</dt><dd className="mt-2 text-xl font-bold text-slate-900">6.1%</dd><p className="mt-1 text-[11px] text-amber-700">May need more brand details</p></div>
         </dl>
       </section>
 
       {/* ================= CREATE DOCUMENT ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
-          <div className="flex items-center gap-3">
+        <div className="px-6 py-4 sm:px-7">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
               <PlusIcon />
             </div>
@@ -373,12 +513,17 @@ export default function HomePage() {
                 Add knowledge or content to your workspace.
               </p>
             </div>
+            </div>
+            <button type="button" onClick={() => setDocumentComposerOpen((current) => !current)} className="shrink-0 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
+              {documentComposerOpen ? 'Close' : 'New document'}
+            </button>
           </div>
         </div>
 
+        {documentComposerOpen && (
         <form
           onSubmit={handleCreate}
-          className="space-y-5 p-6 sm:p-7"
+          className="space-y-5 border-t border-slate-100 p-6 sm:p-7"
         >
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -463,6 +608,7 @@ export default function HomePage() {
             </button>
           </div>
         </form>
+        )}
       </section>
 
       {/* ================= DOCUMENTS ================= */}
@@ -617,39 +763,94 @@ export default function HomePage() {
               <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:max-w-sm">
                 <span className="text-slate-400"><SearchIcon /></span>
                 <span className="sr-only">Search inbox</span>
-                <input value={inboxSearch} onChange={(event) => setInboxSearch(event.target.value)} placeholder="Search people or queries" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
+                <input value={inboxSearch} onChange={(event) => setInboxSearch(event.target.value)} placeholder="Search people or messages" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
               </label>
               <select value={inboxFilter} onChange={(event) => setInboxFilter(event.target.value)} aria-label="Filter inbox" className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm outline-none transition hover:border-violet-300 focus:border-violet-400 focus:ring-4 focus:ring-violet-100">
                 <option value="latest">Latest</option>
                 <option value="oldest">Oldest</option>
-                <option value="priority">Priority</option>
               </select>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-slate-600">From
+                <input type="date" value={inboxStartDate} max={inboxEndDate || undefined} onChange={(event) => setInboxStartDate(event.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+              </label>
+              <label className="text-xs font-semibold text-slate-600">To
+                <input type="date" value={inboxEndDate} min={inboxStartDate || undefined} onChange={(event) => setInboxEndDate(event.target.value)} className="mt-1 block min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-700 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100" />
+              </label>
             </div>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50/70 p-6">
-            {inboxMessages.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No customer queries yet.</div>
-            ) : inboxMessages.map((message) => {
+            {inboxLoading ? (
+              <div className="flex justify-center py-12"><span className="loading loading-spinner loading-md text-violet-600" /></div>
+            ) : inboxError ? (
+              <div className="rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">{inboxError}</div>
+            ) : visibleInboxMessages.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No inbox messages match these filters.</div>
+            ) : visibleInboxMessages.map((message) => {
+              const initials = message.username.slice(0, 2).toUpperCase()
               return (
                 <article key={message.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-violet-200">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{message.initials}</div>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{initials}</div>
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-slate-900">{message.name}</h3>
-                        <p className="mt-1 text-xs text-slate-400">{message.time}</p>
+                        <h3 className="truncate text-sm font-bold text-slate-900">{message.username}</h3>
+                        <p className="mt-1 text-xs text-slate-400">{new Date(message.created_at).toLocaleString()}</p>
                       </div>
                     </div>
-                    <span className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-bold uppercase ${message.priority === 'high' ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>{message.priority}</span>
+                    <button type="button" onClick={() => handleInboxDelete(message.id)} disabled={deletingInboxId === message.id} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Delete message from ${message.username}`} title="Delete message">
+                      <TrashIcon />
+                    </button>
                   </div>
-                  <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">{message.query}</p>
+                  <p className="mt-4 whitespace-pre-wrap border-t border-slate-100 pt-4 text-sm leading-6 text-slate-700">{message.text || 'No message text provided.'}</p>
                 </article>
               )
             })}
           </div>
         </aside>
       </div>
+      </> : (
+        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><SparklesIcon /></div>
+              <div>
+                <h2 className="font-semibold text-slate-900">Test Agent</h2>
+                <p className="mt-1 text-sm text-slate-500">Ask the agent a one-off question using your connected Instagram business context.</p>
+              </div>
+            </div>
+            <p className="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">Test chats are not stored. Each message is sent independently, so the agent does not receive earlier chat messages.</p>
+          </div>
+
+          <div ref={agentChatRef} className="h-[28rem] space-y-4 overflow-y-auto bg-slate-50 p-5 sm:p-7">
+            {agentMessages.length === 0 && !agentThinking && (
+              <div className="flex h-full flex-col items-center justify-center text-center">
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-600"><SparklesIcon /></div>
+                <p className="font-semibold text-slate-800">Start a test conversation</p>
+                <p className="mt-1 max-w-sm text-sm text-slate-500">Responses will appear here, with a simulated streaming effect.</p>
+              </div>
+            )}
+            {agentMessages.map((message) => (
+              <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${message.role === 'user' ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700'}`}>
+                  {message.content || <span className="inline-flex gap-1 px-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.3s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400" /></span>}
+                </div>
+              </div>
+            ))}
+            {agentThinking && <div className="flex items-center gap-2 text-sm font-medium text-violet-700"><span className="h-2 w-2 animate-pulse rounded-full bg-violet-500" />Thinking…</div>}
+          </div>
+
+          <form onSubmit={handleAgentSubmit} className="space-y-3 border-t border-slate-100 p-5 sm:p-7">
+            <label className="block text-xs font-semibold text-slate-600">Instagram business ID<input value={instagramBusinessId} onChange={(event) => setInstagramBusinessId(event.target.value)} placeholder="Required by the agent endpoint" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" /></label>
+            {agentError && <p className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">{agentError}</p>}
+            <div className="flex gap-3">
+              <textarea value={agentPrompt} onChange={(event) => setAgentPrompt(event.target.value)} rows={2} placeholder="Ask the agent anything…" className="min-w-0 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" />
+              <button type="submit" disabled={!agentPrompt.trim() || agentThinking} className="self-end rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50">{agentThinking ? 'Thinking…' : 'Send'}</button>
+            </div>
+          </form>
+        </section>
+      )}
     </div>
   )
 }

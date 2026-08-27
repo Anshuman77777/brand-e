@@ -1,129 +1,56 @@
-const mockLeads = [
-  {
-    id: 'lead-1',
-    user_id: 'mock-user',
-    platform_user_id: '17841400000000001',
-    platform_username: 'ava.codes',
-    source: 'dm',
-    message_text: 'Hi! I love your products, how much is shipping to NYC?',
-    sentiment: 'positive',
-    interest_level: 'high',
-    interest_score: 92,
-    extracted_interests: ['shipping', 'pricing'],
-    status: 'new',
-    raw: {},
-    created_at: '2026-08-12T09:30:00Z',
-    updated_at: '2026-08-12T09:30:00Z',
-  },
-  {
-    id: 'lead-2',
-    user_id: 'mock-user',
-    platform_user_id: '17841400000000002',
-    platform_username: 'maya.crafts',
-    source: 'comment',
-    message_text: 'Is the starter pack still available? Looks great!',
-    sentiment: 'positive',
-    interest_level: 'medium',
-    interest_score: 64,
-    extracted_interests: ['starter pack', 'availability'],
-    status: 'new',
-    raw: {},
-    created_at: '2026-08-11T14:20:00Z',
-    updated_at: '2026-08-11T14:20:00Z',
-  },
-  {
-    id: 'lead-3',
-    user_id: 'mock-user',
-    platform_user_id: '17841400000000003',
-    platform_username: 'noah.design',
-    source: 'dm',
-    message_text: 'Saw your ad, not for me. Thanks anyway.',
-    sentiment: 'neutral',
-    interest_level: 'none',
-    interest_score: 20,
-    extracted_interests: [],
-    status: 'new',
-    raw: {},
-    created_at: '2026-08-10T18:05:00Z',
-    updated_at: '2026-08-10T18:05:00Z',
-  },
-]
+// Leads service — removed static/mock data
+// The app now sources real insight data from the Lead Insight panel and
+// Supabase-backed services. These helper functions provide a minimal
+// runtime-safe implementation that calls a backend if VITE_BACKEND_DEV is
+// configured, otherwise returns empty datasets so the UI renders without
+// placeholder/mock content.
 
-const mockInteractions = {
-  'lead-1': [
-    {
-      id: 'int-1-1',
-      lead_id: 'lead-1',
-      platform_user_id: '17841400000000001',
-      content: 'Do you ship internationally?',
-      source: 'dm',
-      sentiment: 'neutral',
-      interest_score: 40,
-      raw: {},
-      created_at: '2026-08-12T08:45:00Z',
-    },
-    {
-      id: 'int-1-2',
-      lead_id: 'lead-1',
-      platform_user_id: '17841400000000001',
-      content: 'Hi! I love your products, how much is shipping to NYC?',
-      source: 'dm',
-      sentiment: 'positive',
-      interest_score: 92,
-      raw: {},
-      created_at: '2026-08-12T09:30:00Z',
-    },
-  ],
-  'lead-2': [
-    {
-      id: 'int-2-1',
-      lead_id: 'lead-2',
-      platform_user_id: '17841400000000002',
-      content: 'Is the starter pack still available? Looks great!',
-      source: 'comment',
-      sentiment: 'positive',
-      interest_score: 64,
-      raw: {},
-      created_at: '2026-08-11T14:20:00Z',
-    },
-  ],
-}
+const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '') || null
 
-const mockSnapshots = [
-  {
-    id: 'health-1',
-    user_id: 'mock-user',
-    brand_health_score: 83,
-    total_interactions: 3,
-    positive_count: 2,
-    neutral_count: 1,
-    negative_count: 0,
-    window_start: '2026-08-06T00:00:00Z',
-    window_end: '2026-08-13T00:00:00Z',
-    created_at: '2026-08-13T00:00:00Z',
-  },
-]
-
-function delay(milliseconds = 300) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds))
+async function safeFetchJson(url, opts) {
+  try {
+    if (!backendUrl) return { ok: false }
+    const resp = await fetch(url, opts)
+    if (!resp.ok) return { ok: false }
+    const json = await resp.json()
+    return { ok: true, json }
+  } catch (err) {
+    return { ok: false }
+  }
 }
 
 export async function getLeads() {
-  await delay()
-  return { data: mockLeads, error: null }
+  // Try backend endpoint if configured; otherwise return empty list
+  if (!backendUrl) return { data: [], error: null }
+
+  const url = `${backendUrl}/leads`
+  const { ok, json } = await safeFetchJson(url)
+  return { data: ok ? json : [], error: null }
 }
 
 export async function getLead(leadId) {
-  await delay()
-  return { data: mockLeads.find((lead) => lead.id === leadId) || null, error: null }
+  if (!leadId) return { data: null, error: new Error('Missing lead id') }
+  if (!backendUrl) return { data: null, error: null }
+
+  const url = `${backendUrl}/leads/${encodeURIComponent(leadId)}`
+  const { ok, json } = await safeFetchJson(url)
+  return { data: ok ? json : null, error: null }
 }
 
 export async function getLeadInteractions(leadId) {
-  await delay()
-  return { data: mockInteractions[leadId] || [], error: null }
+  if (!leadId) return { data: [], error: new Error('Missing lead id') }
+  if (!backendUrl) return { data: [], error: null }
+
+  const url = `${backendUrl}/leads/${encodeURIComponent(leadId)}/interactions`
+  const { ok, json } = await safeFetchJson(url)
+  return { data: ok ? json : [], error: null }
 }
 
 export async function getBrandHealth() {
-  await delay()
-  return { data: mockSnapshots, error: null }
+  // Try backend endpoint for brand health snapshots; return empty if not available
+  if (!backendUrl) return { data: [], error: null }
+
+  const url = `${backendUrl}/brand-health`
+  const { ok, json } = await safeFetchJson(url)
+  return { data: ok ? json : [], error: null }
 }
