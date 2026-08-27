@@ -6,11 +6,18 @@ from langchain_core.tools import tool
 
 from app.utils.knowledge import search_knowledge as search_knowledge_query
 from app.utils.products import search_products as search_products_query
-from app.utils.knowledge import (
-    search_knowledge as search_knowledge_query,
-    search_products as search_products_query,
-)
 
+
+@tool
+def get_weather(city: str) -> str:
+    """Return a very simple hardcoded weather summary for a city."""
+    return f"The weather in {city} is sunny and warm."
+
+
+@tool
+def get_time_zone(city: str) -> str:
+    """Return a very simple hardcoded timezone note for a city."""
+    return f"{city} is in the UTC timezone."
 
 
 @tool
@@ -19,10 +26,6 @@ def search_knowledge(query: str, match_count: int = 5) -> str:
     result = search_knowledge_query(query, match_count)
     return json.dumps(result, default=str) if result else "No knowledge found."
 
-@tool
-def search_products_A(query: str, match_count: int = 5):
-    """Search the product catalogue using embeddings and return matching products."""
-    return search_products_query(query, match_count)
 
 @tool
 def search_products(query: str, match_count: int = 5) -> str:
@@ -45,4 +48,5 @@ def search_products(query: str, match_count: int = 5) -> str:
     return json.dumps(results, default=str)
 
 
-TOOLS = [  search_knowledge,search_products]
+TOOLS = [get_weather, get_time_zone, search_knowledge, search_products]
+
