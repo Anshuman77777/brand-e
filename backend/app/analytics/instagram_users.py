@@ -199,6 +199,21 @@ def write_instagram_analytics(
     _get_client().table("instagram_analytics").insert(payload).execute()
 
 
+def write_instagram_inbox(
+    instagram_account_id: str,
+    instagram_user_row_id: str,
+    text: str,
+) -> None:
+    """Store a human-escalation message using the internal foreign-key UUIDs."""
+    _get_client().table("instagram_inbox").insert(
+        {
+            "instagram_account_id": instagram_account_id,
+            "instagram_user_id": instagram_user_row_id,
+            "text": text,
+        }
+    ).execute()
+
+
 def run_instagram_user_analytics(account: Any, event: dict) -> None:
     """Sync the participant and store one analytics event without changing webhook flow."""
     instagram_user_id, direction = _event_participant(account, event)

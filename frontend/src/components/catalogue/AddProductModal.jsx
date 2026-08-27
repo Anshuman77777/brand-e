@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { suggestCategoryAndPrice } from '../../services/productService'
+import { getFriendlyErrorMessage, suggestCategoryAndPrice } from '../../services/productService'
 
 export default function AddProductModal({
   isOpen,
@@ -13,6 +13,8 @@ export default function AddProductModal({
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState(categories[0] || 'Makeup')
   const [price, setPrice] = useState('')
+  const [stockQuantity, setStockQuantity] = useState('0')
+  const [lowStockThreshold, setLowStockThreshold] = useState('3')
 
   const [selectedFile, setSelectedFile] = useState(null)
   const [imagePreviewUrl, setImagePreviewUrl] = useState('')
@@ -21,6 +23,7 @@ export default function AddProductModal({
   const [aiResult, setAiResult] = useState(null)
   const [isAiLoading, setIsAiLoading] = useState(false)
   const [aiError, setAiError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const formRef = useRef(null)
 
   useEffect(() => {
@@ -45,12 +48,15 @@ export default function AddProductModal({
     setDescription('')
     setCategory(categories[0] || 'Makeup')
     setPrice('')
+    setStockQuantity('0')
+    setLowStockThreshold('3')
     setSelectedFile(null)
     setImagePreviewUrl('')
     setPricingMode(null)
     setAiResult(null)
     setIsAiLoading(false)
     setAiError('')
+    setIsSubmitting(false)
     onClose()
   }
 
@@ -91,7 +97,7 @@ export default function AddProductModal({
       setAiResult(result)
       setPricingMode('AI_SUGGESTED')
     } catch (error) {
-      setAiError(error.message)
+      setAiError(getFriendlyErrorMessage(error, 'Unable to generate AI suggestion. You can enter details manually.'))
       setPricingMode(null)
     } finally {
       setIsAiLoading(false)
@@ -135,20 +141,31 @@ export default function AddProductModal({
 
     if (!name.trim()) return
     if (!price || parseFloat(price) <= 0) return
+    if (isSubmitting) return
 
-    const newProduct = {
-      id: `prod-${Date.now()}`,
-      name: name.trim(),
-      category: category || categories[0] || 'Makeup',
-      price: parseFloat(price) || 0,
-      description: description.trim(),
-      imageUrl: imagePreviewUrl,
-      imageFile: selectedFile,
-    }
+    setIsSubmitting(true)
+    try {
+      const parsedStock = Math.max(0, parseInt(stockQuantity, 10) || 0)
+      const parsedThreshold = Math.max(0, parseInt(lowStockThreshold, 10) || 3)
 
-    const wasAdded = await onAddProduct(newProduct)
-    if (wasAdded !== false) {
-      handleClose()
+      const newProduct = {
+        id: `prod-${Date.now()}`,
+        name: name.trim(),
+        category: category || categories[0] || 'Makeup',
+        price: parseFloat(price) || 0,
+        stockQuantity: parsedStock,
+        lowStockThreshold: parsedThreshold,
+        description: description.trim(),
+        imageUrl: imagePreviewUrl,
+        imageFile: selectedFile,
+      }
+
+      const wasAdded = await onAddProduct(newProduct)
+      if (wasAdded !== false) {
+        handleClose()
+      }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -627,6 +644,75 @@ export default function AddProductModal({
             )}
           </div>
 
+          {/* Inventory & Stock */}
+          <div className="border-t border-slate-100 pt-5">
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Inventory & Stock
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Track available units and set alerts for low stock.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="product-stock"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Stock Quantity (Units)
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockQuantity((prev) => Math.max(0, (parseInt(prev, 10) || 0) - 1).toString())}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100"
+                  >
+                    -
+                  </button>
+                  <input
+                    id="product-stock"
+                    type="number"
+                    min="0"
+                    placeholder="0"
+                    value={stockQuantity}
+                    onChange={(e) => setStockQuantity(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-900 text-center outline-none focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockQuantity((prev) => ((parseInt(prev, 10) || 0) + 1).toString())}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="product-low-stock"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Low Stock Threshold
+                </label>
+                <input
+                  id="product-low-stock"
+                  type="number"
+                  min="0"
+                  placeholder="3"
+                  value={lowStockThreshold}
+                  onChange={(e) => setLowStockThreshold(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                />
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Alerts when inventory is at or below this number.
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Footer */}
           <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
 
@@ -640,10 +726,17 @@ export default function AddProductModal({
 
             <button
               type="submit"
-              disabled={!canSubmit}
-              className="w-full rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
+              disabled={!canSubmit || isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
             >
-              Add Product
+              {isSubmitting ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  <span>Adding...</span>
+                </>
+              ) : (
+                'Add Product'
+              )}
             </button>
 
           </div>

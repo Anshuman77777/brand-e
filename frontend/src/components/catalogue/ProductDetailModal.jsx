@@ -6,8 +6,11 @@ export default function ProductDetailModal({
   onEdit,
   onDelete,
   onBack,
+  onUpdateStock,
 }) {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
+  const [isUpdatingStock, setIsUpdatingStock] = useState(false)
+
   // Lock background scrolling while modal is open
   useEffect(() => {
     if (!product) return
@@ -25,6 +28,21 @@ export default function ProductDetailModal({
   }, [product])
 
   if (!product) return null
+
+  const stockQty = product.stockQuantity !== undefined ? product.stockQuantity : 0
+  const threshold = product.lowStockThreshold !== undefined ? product.lowStockThreshold : 3
+  const isOutOfStock = stockQty <= 0
+  const isLowStock = !isOutOfStock && stockQty <= threshold
+
+  const handleStockChange = async (newStock) => {
+    if (newStock < 0 || !onUpdateStock || isUpdatingStock) return
+    setIsUpdatingStock(true)
+    try {
+      await onUpdateStock(product.id, newStock)
+    } finally {
+      setIsUpdatingStock(false)
+    }
+  }
 
   return (
     <div
@@ -94,7 +112,7 @@ export default function ProductDetailModal({
         <div className="overflow-y-auto p-6">
 
           {/* Product Image */}
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             {product.imageUrl ? (
               <img
                 src={product.imageUrl}
@@ -106,6 +124,26 @@ export default function ProductDetailModal({
                 No Image Available
               </div>
             )}
+
+            {/* Floating Stock Badge on Image */}
+            <div className="absolute left-3 top-3">
+              {isOutOfStock ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-3 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  Out of Stock
+                </span>
+              ) : isLowStock ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/90 px-3 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                  Low Stock ({stockQty} left)
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/90 px-3 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  In Stock ({stockQty})
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Product Information */}
@@ -134,14 +172,49 @@ export default function ProductDetailModal({
               </div>
             </div>
 
-            {/* Category */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Category
-              </p>
+            {/* Category & Stock Status Row */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Category
+                </p>
 
-              <div className="mt-2 inline-flex items-center rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-600">
-                {product.category}
+                <div className="mt-2 inline-flex items-center rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-600">
+                  {product.category}
+                </div>
+              </div>
+
+              {/* Quick Stock Controls */}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  Stock Level
+                </p>
+
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleStockChange(stockQty - 1)}
+                    disabled={stockQty <= 0 || isUpdatingStock}
+                    aria-label="Decrease stock"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
+                  >
+                    -
+                  </button>
+
+                  <span className="min-w-[2.5rem] text-center text-sm font-bold text-slate-900">
+                    {isUpdatingStock ? '...' : stockQty}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleStockChange(stockQty + 1)}
+                    disabled={isUpdatingStock}
+                    aria-label="Increase stock"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 

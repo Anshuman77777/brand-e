@@ -149,6 +149,23 @@ def test_writes_dm_analytics_with_structured_classification(monkeypatch):
     }
 
 
+def test_writes_human_escalation_message_to_inbox(monkeypatch):
+    client = FakeClient([])
+    monkeypatch.setattr(instagram_users, "_get_client", lambda: client)
+
+    instagram_users.write_instagram_inbox(
+        "account-uuid",
+        "user-row-uuid",
+        "Please have someone call me.",
+    )
+
+    assert client.insert_payload == {
+        "instagram_account_id": "account-uuid",
+        "instagram_user_id": "user-row-uuid",
+        "text": "Please have someone call me.",
+    }
+
+
 def test_missing_content_skips_classifier_and_stores_null_labels(monkeypatch):
     client = FakeClient([])
     account = SimpleNamespace(id="account-uuid")

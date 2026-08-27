@@ -164,162 +164,177 @@ function Icon({ type }) {
   )
 }
 
-export default function Sidebar({ user, onLogout }) {
+export default function Sidebar({ user, onLogout, isExpanded = false }) {
   return (
-    <aside className="brand-sidebar">
+    <div className="brand-sidebar flex h-screen flex-col justify-between overflow-hidden">
 
-      {/* ================= LOGO ================= */}
+      {/* ================= TOP SECTION (LOGO & NAVIGATION) ================= */}
+      <div className="flex flex-1 flex-col overflow-hidden min-h-0">
 
-      <div className="brand-logo">
-
-        <div className="brand-logo-mark">
-          ✦
-        </div>
-
-        <div>
-          <div className="brand-name">
-            Brand-E
+        {/* Logo */}
+        <div className="brand-logo flex items-center gap-3 overflow-hidden px-1 shrink-0">
+          <div className="brand-logo-mark shrink-0">
+            ✦
           </div>
-
-          <div className="brand-subtitle">
-            AI Marketing Platform
-          </div>
-        </div>
-
-      </div>
-
-      {/* ================= NAVIGATION ================= */}
-
-      <nav className="flex-1">
-
-        {navigation.map((section) => (
 
           <div
-            key={section.label}
-            className="nav-section"
+            className={`min-w-0 flex-1 transition-all duration-300 ease-in-out ${
+              isExpanded
+                ? 'opacity-100 w-auto translate-x-0'
+                : 'opacity-0 w-0 -translate-x-4 pointer-events-none hidden'
+            }`}
           >
+            <div className="brand-name whitespace-nowrap">
+              Brand-E
+            </div>
 
-            <p className="nav-section-title">
-              {section.label}
+            <div className="brand-subtitle whitespace-nowrap">
+              AI Marketing Platform
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Navigation */}
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden pr-0.5">
+          {navigation.map((section) => (
+            <div key={section.label} className="nav-section mb-4">
+              <p
+                className={`nav-section-title whitespace-nowrap transition-all duration-200 ${
+                  isExpanded ? 'opacity-100 h-auto mb-1.5' : 'opacity-0 h-0 mb-0 overflow-hidden'
+                }`}
+              >
+                {section.label}
+              </p>
+
+              <div className="space-y-1">
+                {section.items.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === '/'}
+                    className={({ isActive }) =>
+                      `nav-link ${
+                        isActive ? 'nav-link-active' : ''
+                      } ${!isExpanded ? 'justify-center px-0' : ''}`
+                    }
+                    title={item.name}
+                  >
+                    <Icon type={item.icon} />
+
+                    <span
+                      className={`whitespace-nowrap transition-all duration-300 ease-in-out ${
+                        isExpanded
+                          ? 'opacity-100 w-auto translate-x-0'
+                          : 'opacity-0 w-0 -translate-x-2 pointer-events-none hidden'
+                      }`}
+                    >
+                      {item.name}
+                    </span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Settings Section */}
+          <div className="nav-section mb-3">
+            <p
+              className={`nav-section-title whitespace-nowrap transition-all duration-200 ${
+                isExpanded ? 'opacity-100 h-auto mb-1.5' : 'opacity-0 h-0 mb-0 overflow-hidden'
+              }`}
+            >
+              System
             </p>
 
             <div className="space-y-1">
-
-              {section.items.map((item) => (
-
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === '/'}
-                  className={({ isActive }) =>
-                    `nav-link ${
-                      isActive
-                        ? 'nav-link-active'
-                        : ''
-                    }`
-                  }
-                  title={item.name}
+              <NavLink
+                to="/settings"
+                className={({ isActive }) =>
+                  `nav-link ${
+                    isActive ? 'nav-link-active' : ''
+                  } ${!isExpanded ? 'justify-center px-0' : ''}`
+                }
+                title="Settings"
+              >
+                <Icon type="settings" />
+                <span
+                  className={`whitespace-nowrap transition-all duration-300 ease-in-out ${
+                    isExpanded
+                      ? 'opacity-100 w-auto translate-x-0'
+                      : 'opacity-0 w-0 -translate-x-2 pointer-events-none hidden'
+                  }`}
                 >
+                  Settings
+                </span>
+              </NavLink>
 
-                  <Icon type={item.icon} />
-
-                  <span>
-                    {item.name}
-                  </span>
-
-                </NavLink>
-
-              ))}
-
+              <NavLink
+                to="/help"
+                className={({ isActive }) =>
+                  `nav-link ${
+                    isActive ? 'nav-link-active' : ''
+                  } ${!isExpanded ? 'justify-center px-0' : ''}`
+                }
+                title="Help Center"
+              >
+                <Icon type="help" />
+                <span
+                  className={`whitespace-nowrap transition-all duration-300 ease-in-out ${
+                    isExpanded
+                      ? 'opacity-100 w-auto translate-x-0'
+                      : 'opacity-0 w-0 -translate-x-2 pointer-events-none hidden'
+                  }`}
+                >
+                  Help Center
+                </span>
+              </NavLink>
             </div>
-
           </div>
-
-        ))}
-
-        {/* ================= SETTINGS ================= */}
-
-        <div className="nav-section">
-
-          <p className="nav-section-title">
-            System
-          </p>
-
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `nav-link ${
-                isActive
-                  ? 'nav-link-active'
-                  : ''
-              }`
-            }
-            title="Settings"
-          >
-
-            <Icon type="settings" />
-
-            <span>
-              Settings
-            </span>
-
-          </NavLink>
-
-          <NavLink
-            to="/help"
-            className={({ isActive }) =>
-              `nav-link ${isActive ? 'nav-link-active' : ''}`
-            }
-            title="Help Center"
-          >
-            <Icon type="help" />
-            <span>Help Center</span>
-          </NavLink>
-        </div>
-
-      </nav>
-
-      {/* ================= USER ================= */}
-
-      <div className="sidebar-user">
-
-        <div className="user-avatar">
-          {(user?.email?.[0] || 'U').toUpperCase()}
-        </div>
-
-        <div className="user-info">
-
-          <p className="user-name">
-            {user?.email?.split('@')[0] || 'User'}
-          </p>
-
-          <p className="user-email">
-            {user?.email || 'Account'}
-          </p>
-
-        </div>
-
-        <button
-          onClick={onLogout}
-          className="logout-button"
-          title="Logout"
-        >
-
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <path d="M10 17l5-5-5-5" />
-            <path d="M15 12H3" />
-            <path d="M21 3v18" />
-          </svg>
-
-        </button>
+        </nav>
 
       </div>
 
-    </aside>
+      {/* ================= USER FOOTER (PINNED TO BOTTOM) ================= */}
+      <div className={`sidebar-user shrink-0 overflow-hidden ${!isExpanded ? 'justify-center px-0' : ''}`}>
+        <div className="user-avatar shrink-0">
+          {(user?.email?.[0] || 'U').toUpperCase()}
+        </div>
+
+        <div
+          className={`min-w-0 flex-1 transition-all duration-300 ease-in-out ${
+            isExpanded
+              ? 'opacity-100 w-auto translate-x-0'
+              : 'opacity-0 w-0 -translate-x-2 pointer-events-none hidden'
+          }`}
+        >
+          <p className="user-name whitespace-nowrap truncate">
+            {user?.email?.split('@')[0] || 'User'}
+          </p>
+          <p className="user-email whitespace-nowrap truncate">
+            {user?.email || 'Account'}
+          </p>
+        </div>
+
+        {isExpanded && (
+          <button
+            onClick={onLogout}
+            className="logout-button shrink-0"
+            title="Logout"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path d="M10 17l5-5-5-5" />
+              <path d="M15 12H3" />
+              <path d="M21 3v18" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+    </div>
   )
 }

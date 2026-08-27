@@ -124,6 +124,8 @@ export default function CategoryViewModal({
                       <img
                         src={prod.imageUrl}
                         alt={prod.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : (
@@ -131,6 +133,23 @@ export default function CategoryViewModal({
                         No Image
                       </div>
                     )}
+
+                    {/* Stock Status Badge */}
+                    <div className="absolute left-2.5 top-2.5 z-10">
+                      {prod.stockQuantity !== undefined && prod.stockQuantity <= 0 ? (
+                        <span className="rounded-full bg-red-600/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm">
+                          Out of Stock
+                        </span>
+                      ) : prod.stockQuantity !== undefined && prod.stockQuantity <= (prod.lowStockThreshold || 3) ? (
+                        <span className="rounded-full bg-amber-500/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-sm">
+                          Low Stock ({prod.stockQuantity})
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-emerald-600/90 px-2 py-0.5 text-[10px] font-medium text-white shadow-sm backdrop-blur-sm">
+                          {prod.stockQuantity} in stock
+                        </span>
+                      )}
+                    </div>
 
                     {/* Hover Overlay */}
                     <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity group-hover:opacity-100">
@@ -153,16 +172,9 @@ export default function CategoryViewModal({
                         ₹{prod.price}
                       </p>
 
-                      <svg
-                        className="h-4 w-4 text-slate-300 transition group-hover:text-violet-500"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m13 6 6 6-6 6" />
-                      </svg>
+                      <span className="text-xs font-medium text-slate-400">
+                        Qty: {prod.stockQuantity ?? 0}
+                      </span>
                     </div>
                   </div>
                 </button>
