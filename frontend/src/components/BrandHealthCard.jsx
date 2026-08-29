@@ -1,114 +1,129 @@
-export default function BrandHealthCard({ snapshot }) {
-  if (!snapshot) {
+function Skeleton({ className = '' }) {
+  return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
+}
+
+function getScoreStyle(score) {
+  if (score >= 75) {
+    return {
+      label: 'Excellent',
+      color: '#10b981',
+      bg: 'from-emerald-50 to-teal-50',
+      border: 'border-emerald-100',
+      text: 'text-emerald-600',
+      badge: 'bg-emerald-100 text-emerald-700',
+    }
+  }
+
+  if (score >= 55) {
+    return {
+      label: 'Good',
+      color: '#6366f1',
+      bg: 'from-violet-50 to-indigo-50',
+      border: 'border-violet-100',
+      text: 'text-violet-600',
+      badge: 'bg-violet-100 text-violet-700',
+    }
+  }
+
+  if (score >= 35) {
+    return {
+      label: 'Fair',
+      color: '#f59e0b',
+      bg: 'from-amber-50 to-yellow-50',
+      border: 'border-amber-100',
+      text: 'text-amber-600',
+      badge: 'bg-amber-100 text-amber-700',
+    }
+  }
+
+  return {
+    label: 'Needs Work',
+    color: '#f43f5e',
+    bg: 'from-rose-50 to-pink-50',
+    border: 'border-rose-100',
+    text: 'text-rose-600',
+    badge: 'bg-rose-100 text-rose-700',
+  }
+}
+
+export default function BrandHealthCard({ score, summary, loading }) {
+  if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-            ✦
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-slate-900">
-              Brand Health
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              No brand health data available yet.
-            </p>
-          </div>
+      <div className="flex items-center gap-5 rounded-2xl border border-slate-100 bg-gradient-to-br from-violet-50 to-slate-50 p-5">
+        <Skeleton className="h-20 w-20 rounded-full" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-2 w-full" />
         </div>
       </div>
     )
   }
 
-  const score = Number(snapshot.brand_health_score || 0)
-
-  const getScoreStyle = () => {
-    if (score >= 80) {
-      return {
-        text: 'text-emerald-600',
-        bg: 'bg-emerald-50',
-        label: 'Healthy',
-      }
-    }
-
-    if (score >= 50) {
-      return {
-        text: 'text-amber-600',
-        bg: 'bg-amber-50',
-        label: 'Moderate',
-      }
-    }
-
-    return {
-      text: 'text-red-600',
-      bg: 'bg-red-50',
-      label: 'Needs Attention',
-    }
+  if (score === null || score === undefined) {
+    return (
+      <div className="flex items-center gap-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 text-2xl font-bold text-slate-300">
+          —
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-slate-500">Brand Health Score</p>
+          <p className="mt-0.5 text-xs text-slate-400">Not enough data yet to compute a score.</p>
+        </div>
+      </div>
+    )
   }
 
-  const scoreStyle = getScoreStyle()
+  const style = getScoreStyle(score)
+  const circumference = 2 * Math.PI * 30
+  const offset = circumference - (score / 100) * circumference
 
   return (
-    <div className="space-y-5">
-
-      {/* Score Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            >
-              <path d="M12 3l2.8 5.7L21 9.6l-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z" />
-            </svg>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-slate-900">
-              Brand Health Score
-            </h3>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Last 7 days · {snapshot.total_interactions || 0} interactions
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span
-            className={`rounded-full px-3 py-1.5 text-xs font-medium ${scoreStyle.bg} ${scoreStyle.text}`}
-          >
-            {scoreStyle.label}
-          </span>
-
-          <div className="text-3xl font-bold text-slate-900">
-            {score}
-          </div>
+    <div className={`flex items-center gap-5 rounded-2xl border ${style.border} bg-gradient-to-br ${style.bg} p-5`}>
+      <div className="relative shrink-0">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="7" />
+          <circle
+            cx="40"
+            cy="40"
+            r="30"
+            fill="none"
+            stroke={style.color}
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            transform="rotate(-90 40 40)"
+            style={{ transition: 'stroke-dashoffset 1s ease' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className={`text-xl font-bold ${style.text}`}>{score}</span>
         </div>
       </div>
 
-      {/* Progress */}
-      <div>
-        <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
-          <span>Overall health</span>
-          <span>{score}/100</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-semibold text-slate-700">Brand Health Score</p>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${style.badge}`}>
+            {style.label}
+          </span>
         </div>
-
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+        <p className="mt-0.5 text-xs text-slate-400">
+          Based on {summary?.totalEvents ?? 0} events · {summary?.uniqueUsers ?? 0} unique users
+        </p>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
           <div
-            className="h-full rounded-full bg-violet-500 transition-all duration-500"
-            style={{
-              width: `${Math.min(Math.max(score, 0), 100)}%`,
-            }}
+            className="h-full rounded-full transition-all duration-1000"
+            style={{ width: `${score}%`, background: style.color }}
           />
         </div>
+        <div className="mt-1.5 flex justify-between text-xs text-slate-400">
+          <span>0</span>
+          <span className={style.text}>{score}/100</span>
+          <span>100</span>
+        </div>
       </div>
-
     </div>
   )
 }

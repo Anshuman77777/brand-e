@@ -200,8 +200,8 @@ export async function getDailyEventVolume(accountId) {
  * @param {string} accountId
  * @returns {{ data: Array<{ username, content, sentiment, sentiment_confidence, intent, created_at }>, error }}
  */
-export async function getHotLeads(accountId) {
-  // First try: high-intent events with decent confidence
+export async function getLatestLeadActivity(accountId) {
+  // Latest inbound activity — no intent/confidence filtering
   const { data, error } = await supabase
     .from('instagram_analytics')
     .select(`
@@ -209,6 +209,7 @@ export async function getHotLeads(accountId) {
       sentiment,
       sentiment_confidence,
       intent,
+      direction,
       created_at,
       instagram_users (
         username,
@@ -216,14 +217,14 @@ export async function getHotLeads(accountId) {
       )
     `)
     .eq('instagram_account_id', accountId)
-    .in('intent', ['purchase_intent', 'pricing', 'availability', 'inquiry', 'product_question', 'feedback'])
-    .gte('sentiment_confidence', 0.5)
+    .eq('direction', 'incoming')
     .order('created_at', { ascending: false })
-    .limit(5)
+    .limit(5);
+
 
   if (error) return { data: null, error }
 
-  // Fallback: if no matching rows, return 5 most recent events regardless of intent
+  // Fallback: if no high-intent rows, return 10 most recent INCOMING events
   if (!data || data.length === 0) {
     const { data: fallback, error: fallbackError } = await supabase
       .from('instagram_analytics')
@@ -232,6 +233,7 @@ export async function getHotLeads(accountId) {
         sentiment,
         sentiment_confidence,
         intent,
+        direction,
         created_at,
         instagram_users (
           username,
@@ -239,8 +241,9 @@ export async function getHotLeads(accountId) {
         )
       `)
       .eq('instagram_account_id', accountId)
+      .eq('direction', 'incoming')
       .order('created_at', { ascending: false })
-      .limit(5)
+      .limit(10)
 
     if (fallbackError) return { data: null, error: fallbackError }
 
@@ -250,6 +253,7 @@ export async function getHotLeads(accountId) {
       sentiment: row.sentiment,
       sentiment_confidence: row.sentiment_confidence,
       intent: row.intent,
+      direction: row.direction,
       created_at: row.created_at,
     }))
 
@@ -262,6 +266,7 @@ export async function getHotLeads(accountId) {
     sentiment: row.sentiment,
     sentiment_confidence: row.sentiment_confidence,
     intent: row.intent,
+    direction: row.direction,
     created_at: row.created_at,
   }))
 
@@ -326,7 +331,7 @@ export async function loadLeadInsights() {
       getSentimentBreakdown(accountId),
       getIntentBreakdown(accountId),
       getDailyEventVolume(accountId),
-      getHotLeads(accountId),
+      getLatestLeadActivity(accountId),
       getEngagementSummary(accountId),
     ])
 
@@ -346,4 +351,65 @@ export async function loadLeadInsights() {
     accountLinked: true,
     error: errors.length > 0 ? errors[0] : null,
   }
+}
+
+// ---------------------------------------------------------------------------
+// Drill-down query — messages for a selected intent or sentiment
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetches all messages for a specific intent or sentiment value.
+ * Used when the user clicks an intent row or sentiment bar.
+ *
+ * Equivalent SQL (intent example):
+ *   SELECT iu.username, ia.content, ia.sentiment, ia.sentiment_confidence,
+ *          ia.intent, ia.created_at
+ *   FROM instagram_analytics ia
+ *   LEFT JOIN instagram_users iu ON ia.instagram_user_id = iu.id
+ *   WHERE ia.instagram_account_id = $1
+ *     AND ia.intent = $2          -- or sentiment = $2
+ *   ORDER BY ia.created_at DESC
+ *   LIMIT 50
+ *
+ * @param {string} accountId
+ * @param {'intent'|'sentiment'} filterType
+ * @param {string} filterValue  e.g. 'greeting', 'positive'
+ * @returns {{ data: Array<{ username, content, sentiment, sentiment_confidence, intent, created_at }>, error }}
+ */
+export async function getMessagesByFilter(accountId, filterType, filterValue) {
+  const { data, error } = await supabase
+    .from('instagram_analytics')
+    .select(`
+      content,
+      sentiment,
+      sentiment_confidence,
+      intent,
+      direction,
+      created_at,
+      instagram_users (
+        username,
+        instagram_user_id
+      )
+    `)
+    .eq('instagram_account_id', accountId)
+    .eq(filterType, filterValue)
+    .order('created_at', { ascending: false })
+    .limit(50)
+
+  if (error) return { data: null, error }
+
+  const result = (data ?? []).map((row) => ({
+    username:
+      row.instagram_users?.username ||
+      row.instagram_users?.instagram_user_id ||
+      'Unknown user',
+    content: row.content,
+    sentiment: row.sentiment,
+    sentiment_confidence: row.sentiment_confidence,
+    intent: row.intent,
+    direction: row.direction,
+    created_at: row.created_at,
+  }))
+
+  return { data: result, error: null }
 }
