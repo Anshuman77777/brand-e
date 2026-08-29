@@ -10,6 +10,7 @@ export default function ProductDetailModal({
 }) {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
   const [isUpdatingStock, setIsUpdatingStock] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   // Lock background scrolling while modal is open
   useEffect(() => {
@@ -295,16 +296,26 @@ export default function ProductDetailModal({
                 <button
                   type="button"
                   onClick={() => setIsDeleteConfirmOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                  disabled={isDeleting}
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDelete(product.id)}
-                  className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
+                  disabled={isDeleting}
+                  onClick={async () => {
+                    if (isDeleting) return
+                    setIsDeleting(true)
+                    try {
+                      await onDelete(product.id)
+                    } finally {
+                      setIsDeleting(false)
+                    }
+                  }}
+                  className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                 >
-                  Delete product
+                  {isDeleting ? 'Deleting...' : 'Delete product'}
                 </button>
               </div>
             </div>

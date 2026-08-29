@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { downloadSampleCSVTemplate } from '../../services/productService'
+import { downloadSampleCSVTemplate, normalizeProductImageUrl } from '../../services/productService'
 
 /**
  * Robust RFC 4180 CSV line parser supporting quoted cells and commas within quotes
@@ -52,38 +52,79 @@ function parseCSV(text) {
 /**
  * Helper to suggest a matching existing category based on name or common synonyms
  */
-function findBestMatchingCategory(csvCategoryName, existingCategories) {
+function findBestMatchingCategory(csvCategoryName, existingCategories = []) {
+  if (!csvCategoryName || !existingCategories?.length) return '__CREATE_NEW__'
+
+  const categoryNames = existingCategories
+    .map((c) => (typeof c === 'string' ? c : c?.name || ''))
+    .filter(Boolean)
+
+  if (!categoryNames.length) return '__CREATE_NEW__'
+
   const norm = csvCategoryName.toLowerCase().trim()
+  const cleanNorm = norm.replace(/[^a-z0-9]/g, '')
   
-  // 1. Direct exact or lowercase match
-  const exact = existingCategories.find((c) => c.toLowerCase().trim() === norm)
+  // 1. Direct exact or alphanumeric-normalized match (e.g., "Skin Care" -> "Skincare")
+  const exact = categoryNames.find((name) => {
+    const cNorm = name.toLowerCase().trim()
+    return cNorm === norm || cNorm.replace(/[^a-z0-9]/g, '') === cleanNorm
+  })
   if (exact) return exact
 
-  // 2. Common synonyms & semantic groups
+  // 2. Comprehensive synonyms & semantic category groups
   const synonymGroups = [
-    ['cloth', 'clothes', 'clothing', 'apparel', 'apparels', 'garment', 'garments', 'wear', 'fashion', 'outfit', 'attire', 'dresses', 'shirts'],
-    ['makeup', 'cosmetic', 'cosmetics', 'beauty', 'lipstick', 'lipsticks', 'skincare', 'face', 'glam'],
-    ['jewel', 'jewelry', 'jewellery', 'ornament', 'ornaments', 'accessories', 'accessory', 'necklace', 'ring'],
-    ['electronic', 'electronics', 'gadget', 'gadgets', 'tech', 'device', 'devices', 'hardware'],
-    ['skin', 'skincare', 'derma', 'body', 'lotion', 'cream', 'serum'],
+    // Makeup / Cosmetics / Beauty / Lip / Eye
+    [
+      'makeup', 'cosmetic', 'cosmetics', 'beauty', 'glam', 'lipstick', 'lipsticks',
+      'lip', 'lips', 'eyeliner', 'mascara', 'eyeshadow', 'eye', 'eyes', 'blush',
+      'foundation', 'highlighter', 'powder', 'concealer', 'tint', 'stain', 'gloss'
+    ],
+    // Skincare / Derma / Face care
+    [
+      'skincare', 'skin', 'derma', 'dermatology', 'face', 'facial', 'cleanser',
+      'toner', 'serum', 'moisturizer', 'lotion', 'cream', 'sunscreen', 'sun',
+      'spf', 'cica', 'bha', 'aha', 'barrier', 'mask', 'exfoliant'
+    ],
+    // Haircare
+    ['hair', 'haircare', 'shampoo', 'conditioner', 'scalp', 'oil'],
+    // Fragrances
+    ['fragrance', 'fragrances', 'perfume', 'perfumes', 'scent', 'scents', 'cologne', 'mist', 'attar', 'oud'],
+    // Body care / Bath
+    ['body', 'bodycare', 'bath', 'scrub', 'shower', 'wash', 'soap'],
+    // Clothes / Apparel
+    [
+      'cloth', 'clothes', 'clothing', 'apparel', 'apparels', 'garment', 'garments',
+      'wear', 'fashion', 'outfit', 'attire', 'dresses', 'dress', 'shirt', 'shirts',
+      'tshirt', 'tshirts', 'pants', 'trousers', 'denim', 'jacket', 'hoodie'
+    ],
+    // Jewelry / Accessories
+    [
+      'jewel', 'jewelry', 'jewellery', 'ornament', 'ornaments', 'accessories',
+      'accessory', 'necklace', 'ring', 'earring', 'earrings', 'bracelet', 'chain'
+    ],
+    // Electronics
+    ['electronic', 'electronics', 'gadget', 'gadgets', 'tech', 'device', 'devices', 'hardware', 'audio', 'earbuds', 'charger', 'cable'],
+    // Footwear
     ['footwear', 'shoes', 'sneakers', 'sandals', 'heels', 'boots'],
+    // Food / Nutrition
     ['food', 'snack', 'snacks', 'grocery', 'groceries', 'beverage', 'drinks', 'organic'],
   ]
 
   for (const group of synonymGroups) {
-    const csvMatchesGroup = group.some((word) => norm.includes(word))
+    const csvMatchesGroup = group.some((word) => norm.includes(word) || cleanNorm.includes(word))
     if (csvMatchesGroup) {
-      const match = existingCategories.find((cat) => {
-        const catNorm = cat.toLowerCase().trim()
-        return group.some((word) => catNorm.includes(word))
+      const match = categoryNames.find((name) => {
+        const catNorm = name.toLowerCase().trim()
+        const catClean = catNorm.replace(/[^a-z0-9]/g, '')
+        return group.some((word) => catNorm.includes(word) || catClean.includes(word))
       })
       if (match) return match
     }
   }
 
   // 3. Substring match
-  const subMatch = existingCategories.find((cat) => {
-    const catNorm = cat.toLowerCase().trim()
+  const subMatch = categoryNames.find((name) => {
+    const catNorm = name.toLowerCase().trim()
     return norm.includes(catNorm) || catNorm.includes(norm)
   })
   if (subMatch) return subMatch
@@ -104,6 +145,7 @@ export default function BulkImportModal({
   const [isProcessing, setIsProcessing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [isDragging, setIsDragging] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return
@@ -126,6 +168,7 @@ export default function BulkImportModal({
     setCategoryMappings({})
     setIsProcessing(false)
     setIsSubmitting(false)
+    setIsDragging(false)
     setErrorMessage('')
     onClose()
   }
@@ -185,7 +228,7 @@ export default function BulkImportModal({
           const stockQuantity = Math.max(0, parseInt(rawStock.replace(/[^0-9]/g, ''), 10) || 0)
           const lowStockThreshold = Math.max(0, parseInt(rawThreshold.replace(/[^0-9]/g, ''), 10) || 3)
           const description = rawDesc.trim()
-          const imageUrl = rawImg.trim().startsWith('http') ? rawImg.trim() : ''
+          const imageUrl = normalizeProductImageUrl(rawImg)
 
           rawCsvCategoriesFound.add(rawCategory)
 
@@ -208,7 +251,8 @@ export default function BulkImportModal({
         })
 
         // Build default smart mappings for all unique CSV categories
-        rawCsvCategoriesFound.forEach((cat) => {
+        const uniqueCsvCategories = Array.from(rawCsvCategoriesFound)
+        uniqueCsvCategories.forEach((cat) => {
           initialMappings[cat] = findBestMatchingCategory(cat, categories)
         })
 
@@ -326,14 +370,42 @@ export default function BulkImportModal({
           {!file && (
             <div className="space-y-4">
               <div
-                onDragOver={(e) => e.preventDefault()}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  if (!isDragging) setIsDragging(true)
+                }}
+                onDragEnter={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setIsDragging(true)
+                }}
+                onDragLeave={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  // Only reset if leaving the container itself
+                  if (e.currentTarget.contains(e.relatedTarget)) return
+                  setIsDragging(false)
+                }}
                 onDrop={(e) => {
                   e.preventDefault()
+                  e.stopPropagation()
+                  setIsDragging(false)
                   handleFile(e.dataTransfer.files?.[0])
                 }}
-                className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-8 text-center transition hover:border-violet-300 hover:bg-violet-50/30"
+                className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
+                  isDragging
+                    ? 'border-violet-500 bg-violet-100/80 ring-4 ring-violet-200/80 scale-[1.01] shadow-lg'
+                    : 'border-slate-200 bg-slate-50/70 hover:border-violet-300 hover:bg-violet-50/30'
+                }`}
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-600">
+                <div
+                  className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-200 ${
+                    isDragging
+                      ? 'bg-violet-600 text-white scale-110 shadow-md animate-bounce'
+                      : 'bg-violet-100 text-violet-600'
+                  }`}
+                >
                   <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
@@ -342,11 +414,11 @@ export default function BulkImportModal({
                   </svg>
                 </div>
 
-                <p className="mt-4 text-sm font-bold text-slate-800">
-                  Drag and drop your product CSV file here
+                <p className={`mt-4 text-sm font-bold transition-colors ${isDragging ? 'text-violet-700 font-extrabold text-base' : 'text-slate-800'}`}>
+                  {isDragging ? 'Drop your CSV file here!' : 'Drag and drop your product CSV file here'}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
-                  Supports standard comma-separated (.csv) files
+                  {isDragging ? 'Release the file to start importing products' : 'Supports standard comma-separated (.csv) files'}
                 </p>
 
                 <label className="mt-5 cursor-pointer rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">

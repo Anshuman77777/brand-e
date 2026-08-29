@@ -1,5 +1,7 @@
 import asyncio
+import json
 import logging
+import re
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -121,9 +123,17 @@ async def delete_product_category(
     category_id: str,
     user_id: str = Depends(get_current_user_id),
 ):
-    response = get_supabase_admin_client().table("product_categories").delete().eq("id", category_id).eq("user_id", user_id).execute()
-    if not response.data:
-        raise HTTPException(status_code=404, detail="Category not found")
+    client = get_supabase_admin_client()
+    try:
+        client.table("products").delete().eq("category_id", category_id).eq("user_id", user_id).execute()
+    except Exception as exc:
+        logger.warning("Error deleting child products for category %s: %s", category_id, exc)
+
+    try:
+        client.table("product_categories").delete().eq("id", category_id).eq("user_id", user_id).execute()
+    except Exception as exc:
+        logger.error("Category deletion failed", exc_info=exc)
+        raise HTTPException(status_code=400, detail="Category could not be deleted") from exc
 
 
 @router.post("", response_model=ProductResponse, status_code=201)
@@ -236,9 +246,11 @@ async def delete_product(
     product_id: str,
     user_id: str = Depends(get_current_user_id),
 ):
-    response = get_supabase_admin_client().table("products").delete().eq("id", product_id).eq("user_id", user_id).execute()
-    if not response.data:
-        raise HTTPException(status_code=404, detail="Product not found")
+    try:
+        get_supabase_admin_client().table("products").delete().eq("id", product_id).eq("user_id", user_id).execute()
+    except Exception as exc:
+        logger.error("Product deletion failed", exc_info=exc)
+        raise HTTPException(status_code=400, detail="Product could not be deleted") from exc
 
 
 @router.post("/{product_id}/embedding")
@@ -402,3 +414,4 @@ competitive price selection using the existing instructions.
         raise HTTPException(status_code=502, detail="AI did not suggest a category")
 
     return result
+

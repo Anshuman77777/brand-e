@@ -118,16 +118,25 @@ export default function ProductCataloguePage() {
     const category = categoryRecords.find((item) => item.name === categoryName)
     if (!category) return
 
-    const { error: deleteError } = await deleteProductCategory(category.id)
-    if (deleteError) {
-      showToast('Category could not be deleted. Please try again in a few minutes.')
-      return
-    }
+    // Optimistic instant UI update
+    const prevCategories = categories
+    const prevCategoryRecords = categoryRecords
+    const prevProducts = products
 
     setCategories((prev) => prev.filter((name) => name !== categoryName))
     setCategoryRecords((prev) => prev.filter((item) => item.id !== category.id))
+    setProducts((prev) => prev.filter((p) => p.categoryId !== category.id && p.category !== categoryName))
     setActiveCategoryModal(null)
     showToast(`Deleted "${categoryName}" category.`)
+
+    const { error: deleteError } = await deleteProductCategory(category.id)
+    if (deleteError) {
+      // Rollback on failure
+      setCategories(prevCategories)
+      setCategoryRecords(prevCategoryRecords)
+      setProducts(prevProducts)
+      showToast('Category could not be deleted. Please try again in a few minutes.')
+    }
   }
 
   // Add Product
@@ -303,20 +312,20 @@ export default function ProductCataloguePage() {
   // Delete Product
   const handleDeleteProduct = async (productId) => {
     const target = products.find((p) => p.id === productId)
+    const prevProducts = products
 
-    const { error: deleteError } = await deleteProduct(productId)
-
-    if (deleteError) {
-      setError(getFriendlyErrorMessage(deleteError, 'Product could not be deleted. Please try again.'))
-      return
-    }
-
+    // Optimistic instant UI update
     setProducts((prev) => prev.filter((p) => p.id !== productId))
-
     setActiveDetailProduct(null)
-
     if (target) {
       showToast(`Deleted "${target.name}".`)
+    }
+
+    const { error: deleteError } = await deleteProduct(productId)
+    if (deleteError) {
+      // Rollback on failure
+      setProducts(prevProducts)
+      setError(getFriendlyErrorMessage(deleteError, 'Product could not be deleted. Please try again.'))
     }
   }
 
