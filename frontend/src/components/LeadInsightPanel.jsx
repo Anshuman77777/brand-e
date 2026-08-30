@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
   loadLeadInsights,
   getLatestLeadActivity,
   getInstagramAccountId,
@@ -57,6 +67,12 @@ function timeAgo(iso) {
   const h = Math.floor(m / 60)
   if (h < 24) return `${h}h ago`
   return `${Math.floor(h / 24)}d ago`
+}
+
+function fmtDay(iso) {
+  // "2024-08-15" → "Aug 15"
+  const d = new Date(iso + 'T00:00:00')
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 function Skeleton({ className = '' }) {
@@ -214,7 +230,7 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
 // Section: Stat Row
 // ---------------------------------------------------------------------------
 
-function StatRow({ summary, sentiment, hotLeads, loading }) {
+function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) {
   const positiveCount = sentiment.find((s) => s.sentiment === 'positive')?.count ?? 0
   const total = sentiment.reduce((sum, s) => sum + s.count, 0)
   const positivePct = total > 0 ? Math.round((positiveCount / total) * 100) : 0
@@ -253,7 +269,7 @@ function StatRow({ summary, sentiment, hotLeads, loading }) {
       accent: 'bg-emerald-50 text-emerald-600',
     },
     {
-      label: 'Incoming Leads',
+      label: 'Hot Leads',
       value: loading ? null : (hotLeads?.length ?? 0),
       icon: (
         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -262,10 +278,32 @@ function StatRow({ summary, sentiment, hotLeads, loading }) {
       ),
       accent: 'bg-amber-50 text-amber-600',
     },
+    {
+      label: 'Urgent Alerts',
+      value: loading ? null : (urgent?.length ?? 0),
+      icon: (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      ),
+      accent: 'bg-rose-50 text-rose-600',
+    },
+    {
+      label: 'Unanswered',
+      value: loading ? null : (unanswered?.length ?? '—'),
+      icon: (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M9 10h.01M15 10h.01M12 10h.01" />
+        </svg>
+      ),
+      accent: 'bg-orange-50 text-orange-600',
+    },
   ]
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {stats.map((s) => (
         <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${s.accent}`}>
@@ -284,7 +322,105 @@ function StatRow({ summary, sentiment, hotLeads, loading }) {
 }
 
 // ---------------------------------------------------------------------------
-// Section: Sentiment Distribution (clickable)
+// Section: Activity Trend Line Chart (Recharts)
+// ---------------------------------------------------------------------------
+
+function ActivityTrendChart({ trend, loading }) {
+  if (loading) {
+    return <Skeleton className="h-48 w-full" />
+  }
+
+  const hasData = trend && trend.some((d) => d.total > 0)
+
+  if (!hasData) {
+    return (
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50">
+        <p className="text-sm text-slate-400 italic">No activity data yet.</p>
+      </div>
+    )
+  }
+
+  const chartData = trend.map((d) => ({ ...d, label: fmtDay(d.day) }))
+  const maxVal = Math.max(...trend.map((d) => d.total), 1)
+  const visibleTicks = chartData
+    .filter((_, index) => index % Math.ceil(chartData.length / 8) === 0 || index === chartData.length - 1)
+    .map((d) => d.day)
+
+  return (
+    <div className="w-full">
+      <div className="mb-3 flex items-center gap-5 px-1">
+        <div className="flex items-center gap-1.5">
+          <div className="h-2.5 w-5 rounded-full" style={{ background: '#7c3aed' }} />
+          <span className="text-xs font-medium text-slate-600">Incoming</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="h-2.5 w-5 rounded-full" style={{ background: '#06b6d4' }} />
+          <span className="text-xs font-medium text-slate-600">Outgoing</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="h-2.5 w-5 rounded-full" style={{ background: '#e2e8f0' }} />
+          <span className="text-xs font-medium text-slate-500">Total</span>
+        </div>
+      </div>
+
+      <div className="h-[220px] w-full" aria-label="Activity trend chart">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 2, bottom: 12 }}>
+            <defs>
+              <linearGradient id="trend-grad-in" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="trend-grad-out" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.13" />
+                <stop offset="100%" stopColor="#06b6d4" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="4 3" />
+            <XAxis
+              dataKey="day"
+              ticks={visibleTicks}
+              tickFormatter={(value) => fmtDay(value)}
+              tickLine={false}
+              axisLine={false}
+              minTickGap={24}
+              tick={{ fill: '#94a3b8', fontSize: 10 }}
+            />
+            <YAxis
+              domain={[0, maxVal]}
+              tickLine={false}
+              axisLine={false}
+              width={30}
+              tick={{ fill: '#94a3b8', fontSize: 10 }}
+            />
+            <Tooltip
+              cursor={{ stroke: '#cbd5e1', strokeDasharray: '4 3' }}
+              contentStyle={{
+                borderRadius: 12,
+                border: '1px solid #e2e8f0',
+                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+              }}
+              formatter={(value, name) => [value, name.charAt(0).toUpperCase() + name.slice(1)]}
+              labelFormatter={(label) => fmtDay(label)}
+            />
+
+            <Area type="monotone" dataKey="total" stroke="#cbd5e1" fill="#e2e8f0" fillOpacity={0.5} strokeDasharray="5 3" strokeWidth={1.5} />
+            <Area type="monotone" dataKey="outgoing" stroke="#06b6d4" fill="url(#trend-grad-out)" strokeWidth={2} />
+            <Area type="monotone" dataKey="incoming" stroke="#7c3aed" fill="url(#trend-grad-in)" strokeWidth={2.5} />
+
+            <Line type="monotone" dataKey="total" stroke="#cbd5e1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} />
+            <Line type="monotone" dataKey="outgoing" stroke="#06b6d4" strokeWidth={2} dot={{ r: 3, fill: '#06b6d4', stroke: '#fff', strokeWidth: 1.5 }} />
+            <Line type="monotone" dataKey="incoming" stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 3.5, fill: '#7c3aed', stroke: '#fff', strokeWidth: 1.5 }} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Section: Sentiment Distribution (clickable bar chart)
 // ---------------------------------------------------------------------------
 
 function SentimentBar({ sentiment, loading, selectedSentiment, onSelectSentiment }) {
@@ -435,6 +571,335 @@ function IntentList({ intents, loading, selectedIntent, onSelectIntent }) {
 }
 
 // ---------------------------------------------------------------------------
+// Section: Hot Leads — high-intent, high-confidence incoming
+// ---------------------------------------------------------------------------
+
+function HotLeadsSection({ hotLeadsFiltered, loading }) {
+  const [expanded, setExpanded] = useState(false)
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)}
+      </div>
+    )
+  }
+
+  if (!hotLeadsFiltered || hotLeadsFiltered.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-500">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+        </div>
+        <p className="text-sm font-medium text-amber-700">No hot leads right now</p>
+        <p className="text-xs text-amber-500/80">High-intent messages with ≥ 70% confidence will appear here.</p>
+      </div>
+    )
+  }
+
+  const visible = expanded ? hotLeadsFiltered : hotLeadsFiltered.slice(0, 4)
+
+  return (
+    <div className="space-y-2.5">
+      {visible.map((lead, i) => {
+        const { text: sentText, bg: sentBg } = sentimentColor(lead.sentiment)
+        const confPct = Math.round((lead.sentiment_confidence ?? 0) * 100)
+        const accent = intentAccent(lead.intent)
+
+        return (
+          <div
+            key={`${lead.created_at}-${i}`}
+            className="group relative flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50/60 to-white p-4 shadow-sm transition hover:shadow-md hover:border-amber-200"
+          >
+            {/* Hot badge stripe */}
+            <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-amber-400 to-orange-500" />
+
+            {/* Avatar */}
+            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-sm font-bold text-amber-700">
+              {(lead.username || '?').charAt(0).toUpperCase()}
+              {/* Fire icon overlay */}
+              <span className="absolute -right-1 -top-1 text-sm leading-none">🔥</span>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-slate-900">@{lead.username}</p>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {confPct > 0 && (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                      {confPct}% conf.
+                    </span>
+                  )}
+                  <span className="text-xs text-slate-400">{timeAgo(lead.created_at)}</span>
+                </div>
+              </div>
+
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                {lead.content || 'No message content'}
+              </p>
+
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {lead.intent && (
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+                    style={{ background: accent }}
+                  >
+                    {INTENT_LABELS[lead.intent] || lead.intent}
+                  </span>
+                )}
+                {lead.sentiment && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${sentBg} ${sentText}`}>
+                    {lead.sentiment}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })}
+
+      {hotLeadsFiltered.length > 4 && (
+        <button
+          onClick={() => setExpanded((e) => !e)}
+          className="w-full rounded-xl border border-amber-100 bg-amber-50/50 py-2 text-xs font-semibold text-amber-600 transition hover:bg-amber-100"
+        >
+          {expanded ? '↑ Show less' : `↓ Show ${hotLeadsFiltered.length - 4} more hot leads`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Section: Urgent / At-Risk Alerts
+// ---------------------------------------------------------------------------
+
+function UrgentAlertsSection({ urgent, loading }) {
+  const [expanded, setExpanded] = useState(false)
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2].map((i) => <Skeleton key={i} className="h-20 w-full" />)}
+      </div>
+    )
+  }
+
+  if (!urgent || urgent.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-400">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
+        <p className="text-sm font-medium text-rose-600">No urgent alerts</p>
+        <p className="text-xs text-rose-400/80">Complaints and support requests will appear here.</p>
+      </div>
+    )
+  }
+
+  const visible = expanded ? urgent : urgent.slice(0, 4)
+
+  return (
+    <div className="space-y-2.5">
+      {visible.map((alert, i) => {
+        const confPct = Math.round((alert.sentiment_confidence ?? 0) * 100)
+        const isComplaint = alert.intent === 'complaint'
+        const accentBg = isComplaint
+          ? 'from-rose-50/70 to-white border-rose-100'
+          : 'from-cyan-50/60 to-white border-cyan-100'
+        const stripeColor = isComplaint
+          ? 'bg-gradient-to-b from-rose-400 to-rose-600'
+          : 'bg-gradient-to-b from-cyan-400 to-cyan-600'
+        const avatarBg = isComplaint ? 'bg-rose-100 text-rose-700' : 'bg-cyan-100 text-cyan-700'
+        const badgeBg = isComplaint ? 'bg-rose-100 text-rose-600' : 'bg-cyan-100 text-cyan-600'
+        const { text: sentText, bg: sentBg } = sentimentColor(alert.sentiment)
+
+        return (
+          <div
+            key={`${alert.created_at}-${i}`}
+            className={`group relative flex items-start gap-3 overflow-hidden rounded-2xl border bg-gradient-to-r p-4 shadow-sm transition hover:shadow-md ${accentBg}`}
+          >
+            <div className={`absolute left-0 top-0 h-full w-1 rounded-l-2xl ${stripeColor}`} />
+
+            {/* Alert icon */}
+            <div className={`relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${avatarBg}`}>
+              {(alert.username || '?').charAt(0).toUpperCase()}
+              <span className="absolute -right-1 -top-1 text-sm leading-none">
+                {isComplaint ? '⚠️' : '🆘'}
+              </span>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-slate-900">@{alert.username}</p>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badgeBg}`}>
+                    {INTENT_LABELS[alert.intent] || alert.intent}
+                  </span>
+                  <span className="text-xs text-slate-400">{timeAgo(alert.created_at)}</span>
+                </div>
+              </div>
+
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                {alert.content || 'No message content'}
+              </p>
+
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {alert.sentiment && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${sentBg} ${sentText}`}>
+                    {alert.sentiment}
+                  </span>
+                )}
+                {confPct > 0 && (
+                  <span className="text-xs text-slate-400">{confPct}% confidence</span>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })}
+
+      {urgent.length > 4 && (
+        <button
+          onClick={() => setExpanded((e) => !e)}
+          className="w-full rounded-xl border border-rose-100 bg-rose-50/50 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+        >
+          {expanded ? '↑ Show less' : `↓ Show ${urgent.length - 4} more alerts`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Section: Unanswered Leads
+// ---------------------------------------------------------------------------
+
+function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
+  const [expanded, setExpanded] = useState(false)
+
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)}
+      </div>
+    )
+  }
+
+  // RPC not deployed yet
+  if (unansweredError) {
+    return (
+      <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-500">
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-orange-700">RPC function not deployed</p>
+            <p className="mt-0.5 text-xs leading-5 text-orange-500">
+              Run <code className="rounded bg-orange-100 px-1 font-mono">get_unanswered_leads</code> in your Supabase SQL Editor to enable this section.
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!unanswered || unanswered.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" />
+          </svg>
+        </div>
+        <p className="text-sm font-medium text-slate-600">All messages answered! 🎉</p>
+        <p className="text-xs text-slate-400">No incoming messages are waiting for a reply.</p>
+      </div>
+    )
+  }
+
+  const visible = expanded ? unanswered : unanswered.slice(0, 5)
+
+  return (
+    <div className="space-y-2.5">
+      {visible.map((lead, i) => {
+        const confPct = Math.round((lead.sentiment_confidence ?? 0) * 100)
+        const accent = intentAccent(lead.intent)
+        const { text: sentText, bg: sentBg } = sentimentColor(lead.sentiment)
+
+        return (
+          <div
+            key={`${lead.created_at}-${i}`}
+            className="group relative flex items-start gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/50 to-white p-4 shadow-sm transition hover:shadow-md hover:border-orange-200"
+          >
+            <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-orange-400 to-amber-500" />
+
+            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-sm font-bold text-orange-700">
+              {(lead.username || lead.external_user_id || '?').charAt(0).toUpperCase()}
+              <span className="absolute -right-1 -top-1 text-sm leading-none">💬</span>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="truncate text-sm font-semibold text-slate-900">
+                  @{lead.username || lead.external_user_id || 'Unknown'}
+                </p>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-600">
+                    No reply
+                  </span>
+                  <span className="text-xs text-slate-400">{timeAgo(lead.created_at)}</span>
+                </div>
+              </div>
+
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                {lead.content || 'No message content'}
+              </p>
+
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {lead.intent && (
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
+                    style={{ background: accent }}
+                  >
+                    {INTENT_LABELS[lead.intent] || lead.intent}
+                  </span>
+                )}
+                {lead.sentiment && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${sentBg} ${sentText}`}>
+                    {lead.sentiment}
+                  </span>
+                )}
+                {confPct > 0 && (
+                  <span className="text-xs text-slate-400">{confPct}% conf.</span>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })}
+
+      {unanswered.length > 5 && (
+        <button
+          onClick={() => setExpanded((e) => !e)}
+          className="w-full rounded-xl border border-orange-100 bg-orange-50/50 py-2 text-xs font-semibold text-orange-600 transition hover:bg-orange-100"
+        >
+          {expanded ? '↑ Show less' : `↓ Show ${unanswered.length - 5} more unanswered`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Section: Recent Lead Activity Feed (realtime, incoming only)
 // ---------------------------------------------------------------------------
 
@@ -479,9 +944,8 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className={`group flex items-start gap-3 rounded-2xl border p-4 shadow-sm transition hover:shadow-md ${
-              isNew ? 'border-violet-200 bg-violet-50/40' : 'border-slate-100 bg-white hover:border-violet-200'
-            }`}
+            className={`group flex items-start gap-3 rounded-2xl border p-4 shadow-sm transition hover:shadow-md ${isNew ? 'border-violet-200 bg-violet-50/40' : 'border-slate-100 bg-white hover:border-violet-200'
+              }`}
           >
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-600">
               {(lead.username || '?').charAt(0).toUpperCase()}
@@ -530,6 +994,34 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Section header helper
+// ---------------------------------------------------------------------------
+
+function SectionHeader({ icon, title, badge, badgeColor = 'bg-violet-50 text-violet-600', subtitle, action }) {
+  return (
+    <div className="mb-4 flex items-center justify-between">
+      <div className="flex items-center gap-2.5">
+        <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${badgeColor}`}>
+          {icon}
+        </div>
+        <div>
+          <div className="flex items-center gap-2">
+            <h4 className="text-sm font-semibold text-slate-800">{title}</h4>
+            {badge !== undefined && badge !== null && (
+              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${badgeColor}`}>
+                {badge}
+              </span>
+            )}
+          </div>
+          {subtitle && <p className="text-xs text-slate-400">{subtitle}</p>}
+        </div>
+      </div>
+      {action}
     </div>
   )
 }
@@ -642,7 +1134,7 @@ export default function LeadInsightPanel() {
   return (
     <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
-      {/* Header */}
+      {/* Panel Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">✦</div>
@@ -660,7 +1152,7 @@ export default function LeadInsightPanel() {
         </span>
       </div>
 
-      <div className="space-y-6 p-6 sm:p-7">
+      <div className="space-y-8 p-6 sm:p-7">
 
         {error && !loading && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
@@ -668,7 +1160,7 @@ export default function LeadInsightPanel() {
           </div>
         )}
 
-        {/* Brand Health Score — computed from real analytics */}
+        {/* ── Brand Health Score ── */}
         <div>
           <h4 className="mb-3 text-sm font-semibold text-slate-700">Brand Health Score</h4>
           <BrandHealthCard
@@ -682,23 +1174,48 @@ export default function LeadInsightPanel() {
           />
         </div>
 
-        {/* Stat row */}
+        {/* ── Stat Row (6 cards) ── */}
         <StatRow
           summary={insights?.summary}
           sentiment={insights?.sentiment ?? []}
-          hotLeads={insights?.hotLeads ?? []}
+          hotLeads={insights?.hotLeadsFiltered ?? []}
+          urgent={insights?.urgent ?? []}
+          unanswered={insights?.unansweredError ? null : (insights?.unanswered ?? [])}
           loading={loading}
         />
 
-        {/* Two-column: sentiment + intents */}
+        {/* ── Activity Trend Line Chart ── */}
+        <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
+          <SectionHeader
+            icon={
+              <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            }
+            title="Activity Trend"
+            subtitle="Messages per day · last 10 days"
+            badgeColor="bg-violet-50 text-violet-600"
+          />
+          <ActivityTrendChart trend={insights?.trend ?? []} loading={loading} />
+        </div>
+
+        {/* ── Two-column: Sentiment + Intents ── */}
         <div className="grid gap-6 lg:grid-cols-2">
 
           {/* Sentiment distribution — clickable */}
           <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-slate-700">Sentiment Distribution</h4>
-              <span className="text-xs text-slate-400">Click to explore</span>
-            </div>
+            <SectionHeader
+              icon={
+                <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                  <line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+              }
+              title="Sentiment Breakdown"
+              subtitle="Last 30 days"
+              badgeColor="bg-emerald-50 text-emerald-600"
+              action={<span className="text-xs text-slate-400">Click to explore</span>}
+            />
             <SentimentBar
               sentiment={insights?.sentiment ?? []}
               loading={loading}
@@ -717,10 +1234,18 @@ export default function LeadInsightPanel() {
 
           {/* Top intents — clickable */}
           <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-slate-700">Top User Intents</h4>
-              <span className="text-xs text-slate-400">Click to explore</span>
-            </div>
+            <SectionHeader
+              icon={
+                <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              }
+              title="Top User Intents"
+              subtitle="Last 30 days"
+              badgeColor="bg-violet-50 text-violet-600"
+              action={<span className="text-xs text-slate-400">Click to explore</span>}
+            />
             <IntentList
               intents={insights?.intents ?? []}
               loading={loading}
@@ -739,7 +1264,69 @@ export default function LeadInsightPanel() {
 
         </div>
 
-        {/* Recent Lead Activity — incoming only, realtime */}
+        {/* ── Hot Leads ── */}
+        <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/40 to-white p-5">
+          <SectionHeader
+            icon={
+              <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+            }
+            title="Hot Leads"
+            badge={!loading ? (insights?.hotLeadsFiltered?.length ?? 0) : undefined}
+            badgeColor="bg-amber-100 text-amber-700"
+            subtitle="High-intent · ≥ 70% confidence · incoming"
+          />
+          <HotLeadsSection
+            hotLeadsFiltered={insights?.hotLeadsFiltered ?? []}
+            loading={loading}
+          />
+        </div>
+
+        {/* ── Urgent Alerts ── */}
+        <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/40 to-white p-5">
+          <SectionHeader
+            icon={
+              <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            }
+            title="Urgent / At-Risk Alerts"
+            badge={!loading ? (insights?.urgent?.length ?? 0) : undefined}
+            badgeColor="bg-rose-100 text-rose-700"
+            subtitle="Complaints & support requests · needs follow-up"
+          />
+          <UrgentAlertsSection
+            urgent={insights?.urgent ?? []}
+            loading={loading}
+          />
+        </div>
+
+        {/* ── Unanswered Leads ── */}
+        <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/40 to-white p-5">
+          <SectionHeader
+            icon={
+              <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <path d="M9 10h.01M15 10h.01M12 10h.01" />
+              </svg>
+            }
+            title="Unanswered Leads"
+            badge={!loading && !insights?.unansweredError
+              ? (insights?.unanswered?.length ?? 0)
+              : undefined}
+            badgeColor="bg-orange-100 text-orange-700"
+            subtitle="Incoming messages waiting for a reply · all time"
+          />
+          <UnansweredLeadsSection
+            unanswered={insights?.unanswered ?? []}
+            unansweredError={insights?.unansweredError ?? null}
+            loading={loading}
+          />
+        </div>
+
+        {/* ── Recent Lead Activity Feed (realtime, untouched) ── */}
         <div>
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
