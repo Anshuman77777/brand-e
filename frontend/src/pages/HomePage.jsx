@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import DailyIntelligenceCard from '../components/DailyIntelligenceCard'
 import { useAuth } from '../hooks/useAuth'
 import {
   createDocument,
@@ -334,6 +335,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <DailyIntelligenceCard />
 
       {/* ================= RAG ANALYTICS ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
