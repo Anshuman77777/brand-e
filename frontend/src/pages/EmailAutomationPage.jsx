@@ -1,11 +1,22 @@
+
 import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../hooks/useAuth'
+
 import {
+  getEmailAutomations,
   createEmailAutomation,
-  deleteEmailAutomation,
-  getUserEmailAutomations,
   updateEmailAutomation,
+  deleteEmailAutomation,
+  activateEmailAutomation,
+  pauseEmailAutomation,
+  scheduleEmailAutomation,
+  generateEmailContent,
+  sendTestEmail,
 } from '../services/emailAutomationService'
+
+
+/* =========================================================
+   ICONS
+========================================================= */
 
 function MailIcon() {
   return (
@@ -16,11 +27,18 @@ function MailIcon() {
       stroke="currentColor"
       strokeWidth="1.8"
     >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <rect
+        x="3"
+        y="5"
+        width="18"
+        height="14"
+        rx="2"
+      />
       <path d="m3 7 9 6 9-6" />
     </svg>
   )
 }
+
 
 function PlusIcon() {
   return (
@@ -35,6 +53,7 @@ function PlusIcon() {
     </svg>
   )
 }
+
 
 function TrashIcon() {
   return (
@@ -53,6 +72,7 @@ function TrashIcon() {
   )
 }
 
+
 function SparklesIcon() {
   return (
     <svg
@@ -69,6 +89,7 @@ function SparklesIcon() {
   )
 }
 
+
 function CalendarIcon() {
   return (
     <svg
@@ -78,11 +99,18 @@ function CalendarIcon() {
       stroke="currentColor"
       strokeWidth="1.8"
     >
-      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="17"
+        rx="2"
+      />
       <path d="M16 2v4M8 2v4M3 9h18" />
     </svg>
   )
 }
+
 
 function UsersIcon() {
   return (
@@ -94,11 +122,16 @@ function UsersIcon() {
       strokeWidth="1.8"
     >
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
+      <circle
+        cx="9"
+        cy="7"
+        r="4"
+      />
       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </svg>
   )
 }
+
 
 function PauseIcon() {
   return (
@@ -114,18 +147,19 @@ function PauseIcon() {
   )
 }
 
+
 function PlayIcon() {
   return (
     <svg
       className="h-4 w-4"
       viewBox="0 0 24 24"
       fill="currentColor"
-      stroke="none"
     >
       <path d="M8 5v14l11-7z" />
     </svg>
   )
 }
+
 
 function SendIcon() {
   return (
@@ -142,250 +176,765 @@ function SendIcon() {
   )
 }
 
+
+function XIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  )
+}
+
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const CAMPAIGN_TYPES = [
+  {
+    value: 'promotional_sale',
+    label: 'Promotional Sale',
+  },
+  {
+    value: 'product_launch',
+    label: 'Product Launch',
+  },
+  {
+    value: 'festival_campaign',
+    label: 'Festival Campaign',
+  },
+  {
+    value: 'limited_offer',
+    label: 'Limited-Time Offer',
+  },
+  {
+    value: 'product_announcement',
+    label: 'Product Announcement',
+  },
+  {
+    value: 'custom',
+    label: 'Custom Campaign',
+  },
+]
+
+
+const AUDIENCES = [
+  {
+    value: 'all_customers',
+    label: 'All Customers',
+  },
+  {
+    value: 'existing_customers',
+    label: 'Existing Customers',
+  },
+  {
+    value: 'leads',
+    label: 'Leads',
+  },
+  {
+    value: 'engaged_customers',
+    label: 'Engaged Customers',
+  },
+  {
+    value: 'inactive_customers',
+    label: 'Inactive Customers',
+  },
+]
+
+
+const INITIAL_FORM = {
+  name: '',
+  campaignType: 'promotional_sale',
+  audience: 'all_customers',
+  productName: '',
+  productDescription: '',
+  offer: '',
+  instruction: '',
+  emailSubject: '',
+  emailContent: '',
+  scheduleAt: '',
+}
+
+
+/* =========================================================
+   COMPONENT
+========================================================= */
+
 export default function EmailAutomationPage() {
-  const { session } = useAuth()
-  const userId = session?.user?.id
 
   const [automations, setAutomations] = useState([])
 
-  const [name, setName] = useState('')
-  const [instruction, setInstruction] = useState('')
-  const [schedule, setSchedule] = useState('Every Monday')
-  const [time, setTime] = useState('10:00')
-  const [audience, setAudience] = useState('All subscribers')
+  const [form, setForm] = useState(
+    INITIAL_FORM
+  )
 
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [testEmail, setTestEmail] =
+    useState('')
 
-  const loadAutomations = async () => {
-    if (!userId) return
+  const [loading, setLoading] =
+    useState(true)
 
-    setLoading(true)
-    setError('')
+  const [saving, setSaving] =
+    useState(false)
 
-    const { data, error: fetchError } =
-      await getUserEmailAutomations(userId)
+  const [generating, setGenerating] =
+    useState(false)
 
-    if (fetchError) {
-      setError(fetchError.message)
-    } else {
+  const [sendingTest, setSendingTest] =
+    useState(false)
+
+  const [error, setError] =
+    useState('')
+
+  const [success, setSuccess] =
+    useState('')
+
+  const [showPreview, setShowPreview] =
+    useState(false)
+
+
+  /* =======================================================
+     LOAD CAMPAIGNS
+  ======================================================= */
+
+  async function loadAutomations() {
+    try {
+      setLoading(true)
+      setError('')
+
+      const data =
+        await getEmailAutomations()
+
       setAutomations(data || [])
-    }
 
-    setLoading(false)
+    } catch (err) {
+      setError(
+        err?.message ||
+        'Unable to load email campaigns.'
+      )
+    } finally {
+      setLoading(false)
+    }
   }
+
 
   useEffect(() => {
     loadAutomations()
-  }, [userId])
+  }, [])
 
-  const handleCreate = async (event) => {
+
+  /* =======================================================
+     FORM HELPERS
+  ======================================================= */
+
+  function updateField(
+    field,
+    value
+  ) {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }))
+  }
+
+
+  function resetForm() {
+    setForm(INITIAL_FORM)
+    setShowPreview(false)
+  }
+
+
+  /* =======================================================
+     GENERATE EMAIL WITH AI
+  ======================================================= */
+
+  async function handleGenerate() {
+
+    if (!form.instruction.trim()) {
+      setError(
+        'Please enter instructions for the AI.'
+      )
+      return
+    }
+
+    try {
+
+      setGenerating(true)
+      setError('')
+      setSuccess('')
+
+      const result =
+        await generateEmailContent({
+          campaignType:
+            form.campaignType,
+
+          audience:
+            form.audience,
+
+          productName:
+            form.productName,
+
+          productDescription:
+            form.productDescription,
+
+          offer:
+            form.offer,
+
+          instruction:
+            form.instruction,
+        })
+
+      updateField(
+        'emailSubject',
+        result?.subject || ''
+      )
+
+      updateField(
+        'emailContent',
+        result?.content || ''
+      )
+
+      setShowPreview(true)
+
+      setSuccess(
+        'Email generated successfully.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to generate email.'
+      )
+
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+
+  /* =======================================================
+     CREATE CAMPAIGN
+  ======================================================= */
+
+  async function handleCreate(
+    event
+  ) {
     event.preventDefault()
 
-    if (!userId) return
-
-    if (!name || !instruction) {
-      setError('Please enter an automation name and AI instruction.')
+    if (!form.name.trim()) {
+      setError(
+        'Please enter a campaign name.'
+      )
       return
     }
 
-    setLoading(true)
-    setError('')
+    if (!form.instruction.trim()) {
+      setError(
+        'Please enter campaign instructions.'
+      )
+      return
+    }
 
-    const { data, error: createError } =
-      await createEmailAutomation({
-        user_id: userId,
-        name,
-        instruction,
-        schedule,
-        time,
-        audience,
-        status: 'active',
-        email_subject: generateSubject(instruction),
-        email_content: generateEmail(instruction),
+    if (!form.emailSubject.trim()) {
+      setError(
+        'Please generate or enter an email subject.'
+      )
+      return
+    }
+
+    if (!form.emailContent.trim()) {
+      setError(
+        'Please generate or enter email content.'
+      )
+      return
+    }
+
+    try {
+
+      setSaving(true)
+      setError('')
+      setSuccess('')
+
+      const created =
+        await createEmailAutomation({
+          name: form.name,
+
+          campaign_type:
+            form.campaignType,
+
+          audience:
+            form.audience,
+
+          product_id: null,
+
+          offer:
+            form.offer || null,
+
+          instruction:
+            form.instruction,
+
+          schedule_at:
+            form.scheduleAt
+              ? new Date(
+                  form.scheduleAt
+                ).toISOString()
+              : null,
+
+          email_subject:
+            form.emailSubject,
+
+          email_content:
+            form.emailContent,
+
+          status:
+            form.scheduleAt
+              ? 'scheduled'
+              : 'draft',
+        })
+
+      setAutomations(
+        (current) => [
+          created,
+          ...current,
+        ]
+      )
+
+      resetForm()
+
+      setSuccess(
+        'Email marketing campaign created successfully.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to create campaign.'
+      )
+
+    } finally {
+      setSaving(false)
+    }
+  }
+
+
+  /* =======================================================
+     DELETE
+  ======================================================= */
+
+  async function handleDelete(
+    automationId
+  ) {
+
+    const confirmed =
+      window.confirm(
+        'Are you sure you want to delete this campaign?'
+      )
+
+    if (!confirmed) {
+      return
+    }
+
+    try {
+
+      setError('')
+      setSuccess('')
+
+      await deleteEmailAutomation(
+        automationId
+      )
+
+      setAutomations(
+        (current) =>
+          current.filter(
+            (item) =>
+              item.id !== automationId
+          )
+      )
+
+      setSuccess(
+        'Campaign deleted successfully.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to delete campaign.'
+      )
+
+    }
+  }
+
+
+  /* =======================================================
+     TOGGLE ACTIVE / PAUSED
+  ======================================================= */
+
+  async function handleToggle(
+    automation
+  ) {
+
+    try {
+
+      setError('')
+      setSuccess('')
+
+      let updated
+
+      if (
+        automation.status ===
+        'active'
+      ) {
+
+        updated =
+          await pauseEmailAutomation(
+            automation.id
+          )
+
+      } else {
+
+        updated =
+          await activateEmailAutomation(
+            automation.id
+          )
+
+      }
+
+      setAutomations(
+        (current) =>
+          current.map(
+            (item) =>
+              item.id === automation.id
+                ? {
+                    ...item,
+                    ...updated,
+                  }
+                : item
+          )
+      )
+
+      setSuccess(
+        automation.status === 'active'
+          ? 'Campaign paused.'
+          : 'Campaign activated.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to update campaign.'
+      )
+    }
+  }
+
+
+  /* =======================================================
+     SCHEDULE
+  ======================================================= */
+
+  async function handleSchedule(
+    automation
+  ) {
+
+    const scheduleAt =
+      window.prompt(
+        'Enter schedule date and time. Example: 2026-09-10T10:00'
+      )
+
+    if (!scheduleAt) {
+      return
+    }
+
+    try {
+
+      const updated =
+        await scheduleEmailAutomation(
+          automation.id,
+          new Date(
+            scheduleAt
+          ).toISOString()
+        )
+
+      setAutomations(
+        (current) =>
+          current.map(
+            (item) =>
+              item.id === automation.id
+                ? {
+                    ...item,
+                    ...updated,
+                  }
+                : item
+          )
+      )
+
+      setSuccess(
+        'Campaign scheduled successfully.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to schedule campaign.'
+      )
+    }
+  }
+
+
+  /* =======================================================
+     TEST EMAIL
+  ======================================================= */
+
+  async function handleTestEmail() {
+
+    if (!testEmail.trim()) {
+      setError(
+        'Enter a test email address.'
+      )
+      return
+    }
+
+    if (!form.emailSubject.trim()) {
+      setError(
+        'Email subject is required.'
+      )
+      return
+    }
+
+    if (!form.emailContent.trim()) {
+      setError(
+        'Email content is required.'
+      )
+      return
+    }
+
+    try {
+
+      setSendingTest(true)
+      setError('')
+      setSuccess('')
+
+      await sendTestEmail({
+        email: testEmail,
+        subject:
+          form.emailSubject,
+        content:
+          form.emailContent,
       })
 
-    if (createError) {
-      setError(createError.message)
-      setLoading(false)
-      return
+      setSuccess(
+        'Test email sent successfully.'
+      )
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to send test email.'
+      )
+
+    } finally {
+      setSendingTest(false)
     }
-
-    setAutomations((current) => [data, ...current])
-
-    setName('')
-    setInstruction('')
-    setSchedule('Every Monday')
-    setTime('10:00')
-    setAudience('All subscribers')
-
-    setLoading(false)
   }
 
-  const handleDelete = async (automationId) => {
-    if (!userId) return
 
-    setLoading(true)
-    setError('')
+  /* =======================================================
+     SORT
+  ======================================================= */
 
-    const { error: deleteError } =
-      await deleteEmailAutomation(
-        automationId,
-        userId
-      )
-
-    if (deleteError) {
-      setError(deleteError.message)
-      setLoading(false)
-      return
-    }
-
-    setAutomations((current) =>
-      current.filter(
-        (automation) => automation.id !== automationId
-      )
+  const sortedAutomations =
+    useMemo(
+      () =>
+        [...automations].sort(
+          (a, b) =>
+            new Date(
+              b.created_at
+            ) -
+            new Date(
+              a.created_at
+            )
+        ),
+      [automations]
     )
 
-    setLoading(false)
-  }
 
-  const handleToggle = async (automation) => {
-    if (!userId) return
+  const activeCount =
+    automations.filter(
+      (item) =>
+        item.status === 'active'
+    ).length
 
-    const newStatus =
-      automation.status === 'active'
-        ? 'paused'
-        : 'active'
 
-    setLoading(true)
-    setError('')
+  const scheduledCount =
+    automations.filter(
+      (item) =>
+        item.status === 'scheduled'
+    ).length
 
-    const { data, error: updateError } =
-      await updateEmailAutomation(
-        automation.id,
-        userId,
-        {
-          status: newStatus,
-        }
-      )
 
-    if (updateError) {
-      setError(updateError.message)
-      setLoading(false)
-      return
-    }
-
-    setAutomations((current) =>
-      current.map((item) =>
-        item.id === automation.id
-          ? { ...item, ...data }
-          : item
-      )
-    )
-
-    setLoading(false)
-  }
-
-  const sortedAutomations = useMemo(
-    () =>
-      [...automations].sort(
-        (a, b) =>
-          new Date(b.created_at) -
-          new Date(a.created_at)
-      ),
-    [automations]
-  )
-
-  const activeCount = automations.filter(
-    (item) => item.status === 'active'
-  ).length
-
-  const userName =
-    session?.user?.email?.split('@')[0] || 'there'
+  /* =======================================================
+     UI
+  ======================================================= */
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
 
-      {/* ================= HEADER ================= */}
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 
           <div>
-            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-violet-600">
+
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-violet-600">
+
               <SparklesIcon />
-              AI EMAIL AUTOMATION
+
+              AI EMAIL MARKETING
+
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Automate your marketing emails.
-            </h2>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-              Tell Brand-e what you want to send and when.
-              Your brand voice and instructions can be used
-              to create automated emails for your subscribers.
+              Create marketing campaigns
+              that feel like your brand.
+
+            </h1>
+
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+
+              Create promotional campaigns,
+              launch new products, announce offers,
+              and let Brand-E's AI help write
+              emails using your brand context.
+
             </p>
+
           </div>
 
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+
             <MailIcon />
+
           </div>
 
         </div>
 
       </section>
 
-      {/* ================= STATS ================= */}
+
+      {/* =================================================
+          ALERTS
+      ================================================= */}
+
+      {error && (
+
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-700">
+
+          <span>
+            {error}
+          </span>
+
+          <button
+            type="button"
+            onClick={() =>
+              setError('')
+            }
+          >
+            <XIcon />
+          </button>
+
+        </div>
+
+      )}
+
+
+      {success && (
+
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-700">
+
+          <span>
+            {success}
+          </span>
+
+          <button
+            type="button"
+            onClick={() =>
+              setSuccess('')
+            }
+          >
+            <XIcon />
+          </button>
+
+        </div>
+
+      )}
+
+
+      {/* =================================================
+          STATS
+      ================================================= */}
 
       <section className="grid gap-4 sm:grid-cols-3">
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
           <p className="text-xs font-medium text-slate-500">
-            Total automations
+            Total campaigns
           </p>
 
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {automations.length}
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Created in your workspace
-          </p>
         </div>
 
+
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
           <p className="text-xs font-medium text-slate-500">
-            Active automations
+            Active campaigns
           </p>
 
           <p className="mt-2 text-2xl font-bold text-violet-600">
             {activeCount}
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Currently running
-          </p>
         </div>
 
+
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
           <p className="text-xs font-medium text-slate-500">
-            Email audience
+            Scheduled
           </p>
 
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            —
+            {scheduledCount}
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
-            Connect your subscriber list
-          </p>
         </div>
 
       </section>
 
-      {/* ================= CREATE AUTOMATION ================= */}
+
+      {/* =================================================
+          CREATE CAMPAIGN
+      ================================================= */}
 
       <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
@@ -394,222 +943,529 @@ export default function EmailAutomationPage() {
           <div className="flex items-center gap-3">
 
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-              <SparklesIcon />
+
+              <PlusIcon />
+
             </div>
 
             <div>
-              <h3 className="font-semibold text-slate-900">
-                Create Email Automation
-              </h3>
+
+              <h2 className="font-semibold text-slate-900">
+                Create Marketing Campaign
+              </h2>
 
               <p className="text-sm text-slate-500">
-                Tell Brand-e what you want to automate.
+                Create a promotional email for your audience.
               </p>
+
             </div>
 
           </div>
 
         </div>
 
+
         <form
           onSubmit={handleCreate}
           className="space-y-6 p-6 sm:p-7"
         >
 
-          {/* AUTOMATION NAME */}
+          {/* CAMPAIGN NAME */}
 
           <div>
+
             <label className="mb-2 block text-sm font-medium text-slate-700">
-              Automation name
+              Campaign name
             </label>
 
             <input
               type="text"
-              value={name}
+              value={form.name}
               onChange={(event) =>
-                setName(event.target.value)
+                updateField(
+                  'name',
+                  event.target.value
+                )
               }
-              placeholder="e.g. Monday 50% OFF"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              placeholder="Summer Sale — 50% OFF"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             />
+
           </div>
+
+
+          {/* TYPE + AUDIENCE */}
+
+          <div className="grid gap-4 md:grid-cols-2">
+
+            <div>
+
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Campaign type
+              </label>
+
+              <select
+                value={form.campaignType}
+                onChange={(event) =>
+                  updateField(
+                    'campaignType',
+                    event.target.value
+                  )
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
+              >
+
+                {CAMPAIGN_TYPES.map(
+                  (type) => (
+
+                    <option
+                      key={type.value}
+                      value={type.value}
+                    >
+                      {type.label}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </div>
+
+
+            <div>
+
+              <label className="mb-2 block text-sm font-medium text-slate-700">
+                Audience
+              </label>
+
+              <select
+                value={form.audience}
+                onChange={(event) =>
+                  updateField(
+                    'audience',
+                    event.target.value
+                  )
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
+              >
+
+                {AUDIENCES.map(
+                  (audience) => (
+
+                    <option
+                      key={audience.value}
+                      value={audience.value}
+                    >
+                      {audience.label}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </div>
+
+          </div>
+
+
+          {/* PRODUCT */}
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+
+            <div className="mb-4">
+
+              <p className="font-semibold text-slate-800">
+                Product & Offer
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                Give the AI enough information to create
+                a relevant marketing campaign.
+              </p>
+
+            </div>
+
+
+            <div className="grid gap-4 md:grid-cols-2">
+
+              <div>
+
+                <label className="mb-2 block text-xs font-medium text-slate-600">
+                  Product name
+                </label>
+
+                <input
+                  type="text"
+                  value={form.productName}
+                  onChange={(event) =>
+                    updateField(
+                      'productName',
+                      event.target.value
+                    )
+                  }
+                  placeholder="Ponds Moisturizer"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
+                />
+
+              </div>
+
+
+              <div>
+
+                <label className="mb-2 block text-xs font-medium text-slate-600">
+                  Offer
+                </label>
+
+                <input
+                  type="text"
+                  value={form.offer}
+                  onChange={(event) =>
+                    updateField(
+                      'offer',
+                      event.target.value
+                    )
+                  }
+                  placeholder="50% OFF"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
+                />
+
+              </div>
+
+            </div>
+
+
+            <div className="mt-4">
+
+              <label className="mb-2 block text-xs font-medium text-slate-600">
+                Product description
+              </label>
+
+              <textarea
+                rows={3}
+                value={
+                  form.productDescription
+                }
+                onChange={(event) =>
+                  updateField(
+                    'productDescription',
+                    event.target.value
+                  )
+                }
+                placeholder="Describe the product, its benefits and anything important for the campaign."
+                className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
+              />
+
+            </div>
+
+          </div>
+
 
           {/* AI INSTRUCTION */}
 
           <div>
 
-            <label className="mb-2 block text-sm font-medium text-slate-700">
-              What should Brand-e do?
-            </label>
+            <div className="mb-2 flex items-center justify-between">
 
-            <div className="rounded-2xl border border-violet-200 bg-violet-50/40 p-4 focus-within:ring-4 focus-within:ring-violet-100">
+              <label className="text-sm font-medium text-slate-700">
+                AI campaign instruction
+              </label>
 
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-violet-600">
+              <span className="flex items-center gap-1 text-xs font-medium text-violet-600">
+
                 <SparklesIcon />
-                AI instructions
-              </div>
 
-              <textarea
-                rows={5}
-                value={instruction}
-                onChange={(event) =>
-                  setInstruction(event.target.value)
-                }
-                placeholder="Example: Every Monday, send all users who have given their email a 50% OFF sale email. Make it exciting, urgent and consistent with my brand voice."
-                className="w-full resize-none border-0 bg-transparent text-sm leading-6 text-slate-900 outline-none placeholder:text-slate-400"
-              />
+                AI-powered
 
-              <div className="mt-2 flex flex-col gap-2 border-t border-violet-100 pt-3 text-xs text-slate-400 sm:flex-row sm:justify-between">
-                <span>
-                  Brand-e will use your brand knowledge.
-                </span>
+              </span>
 
-                <span>
-                  {instruction.length} characters
-                </span>
-              </div>
+            </div>
+
+
+            <textarea
+              rows={5}
+              value={form.instruction}
+              onChange={(event) =>
+                updateField(
+                  'instruction',
+                  event.target.value
+                )
+              }
+              placeholder="Example: Create an exciting email announcing 50% OFF on our moisturizer. Make it premium, friendly and urgent without sounding spammy. Include a strong call to action."
+              className="w-full resize-none rounded-2xl border border-violet-200 bg-violet-50/40 px-4 py-4 text-sm leading-6 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+            />
+
+            <div className="mt-2 flex justify-between text-xs text-slate-400">
+
+              <span>
+                Brand-E can use your existing brand knowledge.
+              </span>
+
+              <span>
+                {form.instruction.length}
+              </span>
 
             </div>
 
           </div>
 
-          {/* WORKFLOW */}
 
-          <div>
+          {/* GENERATE */}
 
-            <p className="mb-3 text-sm font-medium text-slate-700">
-              Automation workflow
-            </p>
+          <div className="flex flex-wrap gap-3">
 
-            <div className="grid gap-3 md:grid-cols-3">
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={generating}
+              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
 
-              {/* WHEN */}
+              <SparklesIcon />
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              {generating
+                ? 'Generating...'
+                : 'Generate Email with AI'}
 
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
-                  <CalendarIcon />
+            </button>
+
+          </div>
+
+
+          {/* EMAIL EDITOR */}
+
+          {(showPreview ||
+            form.emailSubject ||
+            form.emailContent) && (
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+
+              <div className="mb-5 flex items-center justify-between">
+
+                <div>
+
+                  <h3 className="font-semibold text-slate-900">
+                    Email Content
+                  </h3>
+
+                  <p className="text-xs text-slate-500">
+                    Review and edit the AI-generated email
+                    before creating the campaign.
+                  </p>
+
                 </div>
 
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  When
-                </p>
-
-                <div className="mt-2 flex gap-2">
-
-                  <select
-                    value={schedule}
-                    onChange={(event) =>
-                      setSchedule(event.target.value)
-                    }
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-violet-400"
-                  >
-                    <option>Every Monday</option>
-                    <option>Every Tuesday</option>
-                    <option>Every Wednesday</option>
-                    <option>Every Thursday</option>
-                    <option>Every Friday</option>
-                    <option>Every Saturday</option>
-                    <option>Every Sunday</option>
-                    <option>Every day</option>
-                  </select>
-
-                </div>
-
-                <input
-                  type="time"
-                  value={time}
-                  onChange={(event) =>
-                    setTime(event.target.value)
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowPreview(
+                      !showPreview
+                    )
                   }
-                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-violet-400"
-                />
-
-              </div>
-
-              {/* WHO */}
-
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
-                  <UsersIcon />
-                </div>
-
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  Audience
-                </p>
-
-                <select
-                  value={audience}
-                  onChange={(event) =>
-                    setAudience(event.target.value)
-                  }
-                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-violet-400"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600"
                 >
-                  <option>All subscribers</option>
-                  <option>New subscribers</option>
-                  <option>Returning customers</option>
-                  <option>VIP customers</option>
-                  <option>Inactive customers</option>
-                </select>
-
-                <p className="mt-2 text-xs leading-5 text-slate-400">
-                  Users who have subscribed with their email.
-                </p>
+                  {showPreview
+                    ? 'Hide Preview'
+                    : 'Show Preview'}
+                </button>
 
               </div>
 
-              {/* AI */}
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-4">
 
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
-                  <SparklesIcon />
+                <div>
+
+                  <label className="mb-2 block text-xs font-medium text-slate-600">
+                    Email subject
+                  </label>
+
+                  <input
+                    type="text"
+                    value={
+                      form.emailSubject
+                    }
+                    onChange={(event) =>
+                      updateField(
+                        'emailSubject',
+                        event.target.value
+                      )
+                    }
+                    placeholder="Your exclusive 50% OFF offer is here"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium outline-none focus:border-violet-400"
+                  />
+
                 </div>
 
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                  AI does
-                </p>
 
-                <p className="mt-2 text-sm font-semibold text-slate-800">
-                  Generate email
-                </p>
+                <div>
 
-                <p className="mt-1 text-xs leading-5 text-slate-400">
-                  Uses your brand voice, knowledge and
-                  campaign instructions.
-                </p>
+                  <label className="mb-2 block text-xs font-medium text-slate-600">
+                    Email body
+                  </label>
+
+                  <textarea
+                    rows={12}
+                    value={
+                      form.emailContent
+                    }
+                    onChange={(event) =>
+                      updateField(
+                        'emailContent',
+                        event.target.value
+                      )
+                    }
+                    placeholder="Your email content..."
+                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
+                  />
+
+                </div>
 
               </div>
 
+
+              {/* EMAIL PREVIEW */}
+
+              {showPreview && (
+
+                <div className="mt-6">
+
+                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Preview
+                  </p>
+
+                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                    <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
+
+                      <p className="text-[11px] text-slate-400">
+                        Subject
+                      </p>
+
+                      <p className="mt-1 text-sm font-semibold text-slate-900">
+                        {form.emailSubject ||
+                          'Email subject'}
+                      </p>
+
+                    </div>
+
+                    <div className="px-6 py-8">
+
+                      <div className="mx-auto max-w-2xl">
+
+                        <div className="mb-7 text-center">
+
+                          <p className="text-xs font-bold tracking-[0.2em] text-violet-600">
+                            {form.campaignType ===
+                            'promotional_sale'
+                              ? 'SPECIAL OFFER'
+                              : 'BRAND-E CAMPAIGN'}
+                          </p>
+
+                          {form.offer && (
+
+                            <h2 className="mt-3 text-3xl font-bold text-slate-900">
+                              {form.offer}
+                            </h2>
+
+                          )}
+
+                        </div>
+
+
+                        <div className="whitespace-pre-wrap text-sm leading-7 text-slate-600">
+                          {form.emailContent ||
+                            'Your email content will appear here.'}
+                        </div>
+
+
+                        <div className="mt-7 text-center">
+
+                          <button
+                            type="button"
+                            className="rounded-xl bg-violet-600 px-7 py-3 text-sm font-semibold text-white"
+                          >
+                            SHOP NOW
+                          </button>
+
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              )}
+
             </div>
 
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
-              {error}
-            </div>
           )}
 
-          {/* SUBMIT */}
+
+          {/* SCHEDULE */}
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+
+            <div className="mb-4 flex items-center gap-3">
+
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-violet-600 shadow-sm">
+
+                <CalendarIcon />
+
+              </div>
+
+              <div>
+
+                <p className="font-semibold text-slate-800">
+                  Schedule Campaign
+                </p>
+
+                <p className="text-xs text-slate-500">
+                  Leave empty to save as a draft.
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <input
+              type="datetime-local"
+              value={
+                form.scheduleAt
+              }
+              onChange={(event) =>
+                updateField(
+                  'scheduleAt',
+                  event.target.value
+                )
+              }
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+            />
+
+          </div>
+
+
+          {/* CREATE */}
 
           <div className="flex justify-end">
 
             <button
               type="submit"
-              disabled={
-                loading ||
-                !name ||
-                !instruction
-              }
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={saving}
+              className="flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
+
               <PlusIcon />
 
-              {loading
+              {saving
                 ? 'Creating...'
-                : 'Create Automation'}
+                : 'Create Campaign'}
+
             </button>
 
           </div>
@@ -618,79 +1474,74 @@ export default function EmailAutomationPage() {
 
       </section>
 
-      {/* ================= AI PREVIEW ================= */}
 
-      {instruction && (
-        <section className="rounded-3xl border border-violet-100 bg-violet-50/40 p-6 shadow-sm sm:p-7">
+      {/* =================================================
+          TEST EMAIL
+      ================================================= */}
 
-          <div className="mb-5 flex items-center gap-3">
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
-              <SparklesIcon />
-            </div>
+        <div className="mb-5 flex items-center gap-3">
 
-            <div>
-              <h3 className="font-semibold text-slate-900">
-                AI Email Preview
-              </h3>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
 
-              <p className="text-sm text-slate-500">
-                This is how Brand-e could turn your instruction
-                into an email.
-              </p>
-            </div>
+            <SendIcon />
 
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div>
 
-            <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
+            <h2 className="font-semibold text-slate-900">
+              Test Your Email
+            </h2>
 
-              <p className="text-xs text-slate-400">
-                Subject
-              </p>
-
-              <p className="mt-1 text-sm font-semibold text-slate-900">
-                {generateSubject(instruction)}
-              </p>
-
-            </div>
-
-            <div className="px-6 py-8 text-center">
-
-              <p className="text-xs font-bold tracking-[0.2em] text-violet-600">
-                MONDAY SALE
-              </p>
-
-              <h3 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-                GET 50% OFF
-              </h3>
-
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-slate-500">
-                Start your week with something special.
-                Enjoy an exclusive offer from our brand
-                for a limited time.
-              </p>
-
-              <button
-                type="button"
-                className="mt-5 rounded-xl bg-violet-600 px-6 py-3 text-xs font-semibold text-white"
-              >
-                SHOP NOW
-              </button>
-
-              <p className="mt-4 text-xs text-slate-400">
-                Offer ends tonight.
-              </p>
-
-            </div>
+            <p className="text-sm text-slate-500">
+              Send the current email to yourself before launching.
+            </p>
 
           </div>
 
-        </section>
-      )}
+        </div>
 
-      {/* ================= AUTOMATIONS ================= */}
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+
+          <input
+            type="email"
+            value={testEmail}
+            onChange={(event) =>
+              setTestEmail(
+                event.target.value
+              )
+            }
+            placeholder="your@email.com"
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
+          />
+
+
+          <button
+            type="button"
+            onClick={handleTestEmail}
+            disabled={sendingTest}
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+
+            <SendIcon />
+
+            {sendingTest
+              ? 'Sending...'
+              : 'Send Test Email'}
+
+          </button>
+
+        </div>
+
+      </section>
+
+
+      {/* =================================================
+          CAMPAIGNS
+      ================================================= */}
 
       <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
 
@@ -698,12 +1549,12 @@ export default function EmailAutomationPage() {
 
           <div>
 
-            <h3 className="font-semibold text-slate-900">
-              Your Email Automations
-            </h3>
+            <h2 className="font-semibold text-slate-900">
+              Your Marketing Campaigns
+            </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Campaigns that run automatically.
+              Manage your email marketing campaigns.
             </p>
 
           </div>
@@ -714,35 +1565,43 @@ export default function EmailAutomationPage() {
 
         </div>
 
+
         <div className="p-6 sm:p-7">
 
-          {loading && automations.length === 0 && (
-            <div className="flex items-center justify-center py-12">
-              <span className="loading loading-spinner loading-md text-violet-600" />
+          {loading && (
+
+            <div className="py-12 text-center text-sm text-slate-500">
+              Loading campaigns...
             </div>
+
           )}
+
 
           {!loading &&
             sortedAutomations.length === 0 && (
+
               <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
 
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
+
                   <MailIcon />
+
                 </div>
 
-                <h4 className="font-semibold text-slate-800">
-                  No automations yet
-                </h4>
+                <h3 className="font-semibold text-slate-800">
+                  No campaigns yet
+                </h3>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Create your first AI-powered email
-                  automation above.
+                  Create your first marketing campaign above.
                 </p>
 
               </div>
+
             )}
 
-          <div className="space-y-3">
+
+          <div className="space-y-4">
 
             {sortedAutomations.map(
               (automation) => (
@@ -752,52 +1611,73 @@ export default function EmailAutomationPage() {
                   className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-violet-200 hover:bg-white hover:shadow-sm"
                 >
 
-                  <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-5">
 
-                    {/* TOP */}
+                    {/* HEADER */}
 
                     <div className="flex items-start justify-between gap-4">
 
                       <div className="flex min-w-0 gap-4">
 
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+
                           <MailIcon />
+
                         </div>
+
 
                         <div className="min-w-0">
 
                           <div className="flex flex-wrap items-center gap-2">
 
-                            <h4 className="font-semibold text-slate-900">
+                            <h3 className="font-semibold text-slate-900">
                               {automation.name}
-                            </h4>
+                            </h3>
 
                             <span
                               className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                                 automation.status ===
                                 'active'
                                   ? 'bg-emerald-50 text-emerald-600'
+                                  : automation.status ===
+                                    'scheduled'
+                                  ? 'bg-blue-50 text-blue-600'
                                   : 'bg-slate-200 text-slate-500'
                               }`}
                             >
+
                               {automation.status ===
                               'active'
                                 ? '● Active'
+                                : automation.status ===
+                                  'scheduled'
+                                ? 'Scheduled'
+                                : automation.status ===
+                                  'draft'
+                                ? 'Draft'
                                 : 'Paused'}
+
                             </span>
 
                           </div>
 
+
                           <p className="mt-1 text-xs text-slate-400">
-                            Created{' '}
-                            {new Date(
-                              automation.created_at
-                            ).toLocaleDateString()}
+
+                            {automation.campaign_type ||
+                              'Marketing Campaign'}
+
+                            {' · '}
+
+                            {automation.audience ||
+                              'Audience not specified'}
+
                           </p>
 
                         </div>
 
                       </div>
+
 
                       <button
                         type="button"
@@ -808,16 +1688,19 @@ export default function EmailAutomationPage() {
                         }
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-500"
                       >
+
                         <TrashIcon />
+
                       </button>
 
                     </div>
 
-                    {/* WORKFLOW */}
+
+                    {/* DETAILS */}
 
                     <div className="grid gap-3 md:grid-cols-3">
 
-                      <div className="rounded-xl bg-white p-3">
+                      <div className="rounded-xl bg-white p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
@@ -830,16 +1713,19 @@ export default function EmailAutomationPage() {
                         </div>
 
                         <p className="mt-2 text-xs font-medium text-slate-700">
-                          {automation.schedule}
-                        </p>
 
-                        <p className="text-xs text-slate-400">
-                          at {automation.time}
+                          {automation.schedule_at
+                            ? new Date(
+                                automation.schedule_at
+                              ).toLocaleString()
+                            : 'Not scheduled'}
+
                         </p>
 
                       </div>
 
-                      <div className="rounded-xl bg-white p-3">
+
+                      <div className="rounded-xl bg-white p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
@@ -852,67 +1738,126 @@ export default function EmailAutomationPage() {
                         </div>
 
                         <p className="mt-2 text-xs font-medium text-slate-700">
-                          {automation.audience}
+
+                          {getAudienceLabel(
+                            automation.audience
+                          )}
+
                         </p>
 
                       </div>
 
-                      <div className="rounded-xl bg-white p-3">
+
+                      <div className="rounded-xl bg-white p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
                           <SparklesIcon />
 
                           <span className="text-[10px] font-semibold uppercase tracking-wide">
-                            AI Instruction
+                            Offer
                           </span>
 
                         </div>
 
-                        <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">
-                          {automation.instruction}
+                        <p className="mt-2 text-xs font-medium text-slate-700">
+
+                          {automation.offer ||
+                            'No offer specified'}
+
                         </p>
 
                       </div>
 
                     </div>
 
-                    {/* ACTIONS */}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-4">
+                    {/* SUBJECT */}
 
-                      <div className="text-xs text-slate-400">
-                        AI generates the email using your
-                        Brand-e knowledge.
+                    {automation.email_subject && (
+
+                      <div className="rounded-xl bg-white p-4">
+
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                          Email subject
+                        </p>
+
+                        <p className="mt-1 text-sm font-semibold text-slate-800">
+                          {automation.email_subject}
+                        </p>
+
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleToggle(
-                            automation
-                          )
-                        }
-                        className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-                          automation.status ===
-                          'active'
-                            ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            : 'bg-violet-600 text-white hover:bg-violet-700'
-                        }`}
-                      >
-                        {automation.status ===
-                        'active' ? (
-                          <>
-                            <PauseIcon />
-                            Pause
-                          </>
-                        ) : (
-                          <>
-                            <PlayIcon />
-                            Activate
-                          </>
-                        )}
-                      </button>
+                    )}
+
+
+                    {/* ACTIONS */}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+
+                      <p className="text-xs text-slate-400">
+
+                        Created{' '}
+
+                        {automation.created_at
+                          ? new Date(
+                              automation.created_at
+                            ).toLocaleDateString()
+                          : 'recently'}
+
+                      </p>
+
+
+                      <div className="flex flex-wrap gap-2">
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSchedule(
+                              automation
+                            )
+                          }
+                          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        >
+
+                          <CalendarIcon />
+
+                          Schedule
+
+                        </button>
+
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggle(
+                              automation
+                            )
+                          }
+                          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold ${
+                            automation.status ===
+                            'active'
+                              ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                              : 'bg-violet-600 text-white hover:bg-violet-700'
+                          }`}
+                        >
+
+                          {automation.status ===
+                          'active' ? (
+                            <>
+                              <PauseIcon />
+                              Pause
+                            </>
+                          ) : (
+                            <>
+                              <PlayIcon />
+                              Activate
+                            </>
+                          )}
+
+                        </button>
+
+                      </div>
 
                     </div>
 
@@ -933,48 +1878,24 @@ export default function EmailAutomationPage() {
   )
 }
 
+
 /* =========================================================
-   TEMPORARY AI HELPERS
-   Replace these with your actual AI generation API later.
+   HELPERS
 ========================================================= */
 
-function generateSubject(instruction) {
-  const text = instruction.toLowerCase()
+function getAudienceLabel(
+  value
+) {
 
-  if (
-    text.includes('50%') ||
-    text.includes('discount') ||
-    text.includes('sale')
-  ) {
-    return '🔥 Your exclusive 50% OFF offer is here'
-  }
+  const found =
+    AUDIENCES.find(
+      (item) =>
+        item.value === value
+    )
 
-  if (
-    text.includes('welcome') ||
-    text.includes('new subscriber')
-  ) {
-    return 'Welcome to our brand 👋'
-  }
-
-  if (
-    text.includes('cart') ||
-    text.includes('abandon')
-  ) {
-    return 'You left something behind 🛍️'
-  }
-
-  return 'Something special from our brand ✨'
-}
-
-function generateEmail(instruction) {
-  return `
-Start your week with something special.
-
-Discover our latest offer and enjoy an
-exclusive experience from our brand.
-
-SHOP NOW
-
-Offer available for a limited time.
-`
+  return (
+    found?.label ||
+    value ||
+    'Audience'
+  )
 }

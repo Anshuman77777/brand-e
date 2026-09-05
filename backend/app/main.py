@@ -13,9 +13,21 @@ from app.routers.studio import router as studio_router
 from app.routers.instagram import router as instagram_router
 from app.routers.products import router as products_router
 
-# Initialize FastAPI app
-app = FastAPI(title="Brand-E API", version="1.0.0")
+# Automation routers
+from app.routers.email_automation import router as email_automation_router
+from app.routers.sms_automation import router as sms_automation_router
 
+
+# Initialize FastAPI app
+app = FastAPI(
+    title="Brand-E API",
+    version="1.0.0",
+)
+
+
+# ---------------------------------------------------------
+# CORS
+# ---------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -34,11 +46,38 @@ app.add_middleware(
 )
 
 
-# Mount routers
+# ---------------------------------------------------------
+# Existing Brand-E routers
+# ---------------------------------------------------------
 app.include_router(webhook_router)
 app.include_router(knowledge_router)
 app.include_router(comment_moderation_router)
 app.include_router(agent_router)
 app.include_router(studio_router)
 app.include_router(instagram_router)
-app.include_router(products_router)
+app.include_router(products_router)
+
+
+# ---------------------------------------------------------
+# Automation routers
+# ---------------------------------------------------------
+app.include_router(email_automation_router)
+app.include_router(sms_automation_router)
+
+
+# ---------------------------------------------------------
+# Health check
+# ---------------------------------------------------------
+@app.get("/")
+def root():
+    return {
+        "message": "Brand-E API is running",
+        "version": "1.0.0",
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+    }
