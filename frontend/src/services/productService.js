@@ -3,7 +3,7 @@ import supabase from './supabaseClient'
 function mapProduct(row) {
   const stockQuantity = Number(row.stock_quantity ?? 0)
   const lowStockThreshold = Number(row.low_stock_threshold ?? 3)
-  const inStock = row.in_stock !== undefined && row.in_stock !== null ? Boolean(row.in_stock) : stockQuantity > 0
+  const inStock = stockQuantity > 0 && (row.in_stock !== undefined && row.in_stock !== null ? Boolean(row.in_stock) : true)
 
   return {
     id: row.id,
@@ -21,6 +21,27 @@ function mapProduct(row) {
     isActive: row.is_active,
     embeddingStatus: row.embedding_status,
   }
+}
+
+export function normalizeProductImageUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return ''
+  const url = rawUrl.trim()
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return ''
+
+  // 1. Google Drive direct stream converter
+  // Matches: drive.google.com/file/d/{ID}/view, drive.google.com/open?id={ID}, etc.
+  const gDriveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/)
+  if (gDriveMatch && gDriveMatch[1]) {
+    const fileId = gDriveMatch[1]
+    return `https://lh3.googleusercontent.com/d/${fileId}`
+  }
+
+  // 2. Dropbox direct image converter (?dl=0 -> ?raw=1)
+  if (url.includes('dropbox.com')) {
+    return url.replace(/[?&]dl=0/, '').concat(url.includes('?') ? '&raw=1' : '?raw=1')
+  }
+
+  return url
 }
 
 export function getFriendlyErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
@@ -419,7 +440,7 @@ export function exportProductsToCSV(products, filename = 'brand-e-catalogue.csv'
     p.currency || 'INR',
     p.stockQuantity ?? 0,
     p.lowStockThreshold ?? 3,
-    p.inStock ? 'Yes' : 'No',
+    (p.stockQuantity > 0 && p.inStock) ? 'Yes' : 'No',
     `"${(p.description || '').replace(/"/g, '""')}"`,
     `"${(p.imageUrl || '').replace(/"/g, '""')}"`,
   ])
