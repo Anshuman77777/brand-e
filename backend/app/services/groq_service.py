@@ -98,13 +98,17 @@ def _call_groq(
                 json=payload,
             )
     except httpx.TimeoutException:
+        logger.exception("Groq request timed out for model=%s", model)
         raise RuntimeError("Request to Groq timed out. Please try again.")
     except httpx.RequestError as exc:
+        logger.exception("Groq network request failed for model=%s", model)
         raise RuntimeError(f"Network error reaching Groq: {exc}")
 
     if response.status_code == 401:
+        logger.error("Groq rejected the API key for model=%s status_code=%s", model, response.status_code)
         raise RuntimeError("Invalid Groq API key. Please check your GROQ_API_KEY.")
     if response.status_code == 429:
+        logger.warning("Groq rate limit hit for model=%s status_code=%s body=%s", model, response.status_code, response.text[:500])
         raise RuntimeError(
             "Groq rate limit reached. Please wait a moment and try again."
         )
@@ -113,12 +117,14 @@ def _call_groq(
             detail = response.json().get("error", {}).get("message", response.text)
         except Exception:
             detail = response.text
+        logger.error("Groq call failed for model=%s status_code=%s detail=%s", model, response.status_code, detail)
         raise RuntimeError(f"Groq returned an error: {detail}")
 
     try:
         data = response.json()
         content = data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, json.JSONDecodeError) as exc:
+        logger.exception("Unexpected Groq response format for model=%s body=%s", model, response.text[:1000])
         raise RuntimeError(f"Unexpected Groq response format: {exc}")
 
     return content
