@@ -23,6 +23,48 @@ import { supabase } from './supabaseClient'
 
 const KNOWN_INSTAGRAM_ACCOUNT_ID = 'af3ee901-6afb-40f6-bbd4-8999b2183469'
 
+function groupConsecutiveMessages(messages) {
+  const groups = []
+
+  for (const message of messages) {
+    const userKey = message.instagram_user_id || message.external_user_id || message.username
+    const groupKey = userKey ? `${message.direction || 'incoming'}:${userKey}` : null
+    const previous = groups[groups.length - 1]
+
+    if (groupKey && previous?._groupKey === groupKey) {
+      previous.message_count += 1
+      previous.grouped_messages.push(message)
+      continue
+    }
+
+    groups.push({
+      ...message,
+      message_count: 1,
+      grouped_messages: [message],
+      _groupKey: groupKey,
+    })
+  }
+
+  return groups.map(({ _groupKey, ...message }) => message)
+}
+
+function mapAnalyticsMessage(row) {
+  return {
+    username:
+      row.instagram_users?.username ||
+      row.instagram_users?.instagram_user_id ||
+      'Unknown user',
+    instagram_user_id: row.instagram_user_id,
+    external_user_id: row.instagram_users?.instagram_user_id,
+    content: row.content,
+    sentiment: row.sentiment,
+    sentiment_confidence: row.sentiment_confidence,
+    intent: row.intent,
+    direction: row.direction,
+    created_at: row.created_at,
+  }
+}
+
 /**
  * Returns the known instagram_account_id directly.
  * The dynamic auth-based lookup is bypassed because the Supabase
@@ -205,6 +247,7 @@ export async function getLatestLeadActivity(accountId) {
   const { data, error } = await supabase
     .from('instagram_analytics')
     .select(`
+      instagram_user_id,
       content,
       sentiment,
       sentiment_confidence,
@@ -219,7 +262,7 @@ export async function getLatestLeadActivity(accountId) {
     .eq('instagram_account_id', accountId)
     .eq('direction', 'incoming')
     .order('created_at', { ascending: false })
-    .limit(5);
+    .limit(50)
 
 
   if (error) return { data: null, error }
@@ -247,30 +290,14 @@ export async function getLatestLeadActivity(accountId) {
 
     if (fallbackError) return { data: null, error: fallbackError }
 
-    const fallbackResult = (fallback ?? []).map((row) => ({
-      username: row.instagram_users?.username || row.instagram_users?.instagram_user_id || 'Unknown user',
-      content: row.content,
-      sentiment: row.sentiment,
-      sentiment_confidence: row.sentiment_confidence,
-      intent: row.intent,
-      direction: row.direction,
-      created_at: row.created_at,
-    }))
+    const fallbackResult = groupConsecutiveMessages((fallback ?? []).map(mapAnalyticsMessage))
 
-    return { data: fallbackResult, error: null }
+    return { data: fallbackResult.slice(0, 5), error: null }
   }
 
-  const result = (data ?? []).map((row) => ({
-    username: row.instagram_users?.username || row.instagram_users?.instagram_user_id || 'Unknown user',
-    content: row.content,
-    sentiment: row.sentiment,
-    sentiment_confidence: row.sentiment_confidence,
-    intent: row.intent,
-    direction: row.direction,
-    created_at: row.created_at,
-  }))
+  const result = groupConsecutiveMessages((data ?? []).map(mapAnalyticsMessage))
 
-  return { data: result, error: null }
+  return { data: result.slice(0, 5), error: null }
 }
 
 // ---------------------------------------------------------------------------
@@ -336,6 +363,7 @@ export async function getHotLeads(accountId) {
   const { data, error } = await supabase
     .from('instagram_analytics')
     .select(`
+      instagram_user_id,
       content,
       sentiment,
       sentiment_confidence,
@@ -355,16 +383,12 @@ export async function getHotLeads(accountId) {
 
   if (error) return { data: null, error }
 
-  const result = (data ?? []).map((row) => ({
+  const result = groupConsecutiveMessages((data ?? []).map((row) => ({
+    ...mapAnalyticsMessage(row),
     username: row.instagram_users?.username
       || row.instagram_users?.instagram_user_id
       || 'Unknown',
-    content: row.content,
-    sentiment: row.sentiment,
-    sentiment_confidence: row.sentiment_confidence,
-    intent: row.intent,
-    created_at: row.created_at,
-  }))
+  })))
 
   return { data: result, error: null }
 }
@@ -394,6 +418,7 @@ export async function getUrgentAlerts(accountId) {
   const { data, error } = await supabase
     .from('instagram_analytics')
     .select(`
+      instagram_user_id,
       content,
       sentiment,
       sentiment_confidence,
@@ -412,16 +437,12 @@ export async function getUrgentAlerts(accountId) {
 
   if (error) return { data: null, error }
 
-  const result = (data ?? []).map((row) => ({
+  const result = groupConsecutiveMessages((data ?? []).map((row) => ({
+    ...mapAnalyticsMessage(row),
     username: row.instagram_users?.username
       || row.instagram_users?.instagram_user_id
       || 'Unknown',
-    content: row.content,
-    sentiment: row.sentiment,
-    sentiment_confidence: row.sentiment_confidence,
-    intent: row.intent,
-    created_at: row.created_at,
-  }))
+  })))
 
   return { data: result, error: null }
 }
@@ -479,7 +500,7 @@ export async function getUnansweredLeads(accountId) {
 
   if (error) return { data: null, error }
 
-  return { data: data ?? [], error: null }
+  return { data: groupConsecutiveMessages(data ?? []), error: null }
 }
 
 // ---------------------------------------------------------------------------
@@ -642,6 +663,7 @@ export async function getMessagesByFilter(accountId, filterType, filterValue) {
   const { data, error } = await supabase
     .from('instagram_analytics')
     .select(`
+      instagram_user_id,
       content,
       sentiment,
       sentiment_confidence,
@@ -654,24 +676,14 @@ export async function getMessagesByFilter(accountId, filterType, filterValue) {
       )
     `)
     .eq('instagram_account_id', accountId)
+    .eq('direction', 'incoming')
     .eq(filterType, filterValue)
     .order('created_at', { ascending: false })
     .limit(50)
 
   if (error) return { data: null, error }
 
-  const result = (data ?? []).map((row) => ({
-    username:
-      row.instagram_users?.username ||
-      row.instagram_users?.instagram_user_id ||
-      'Unknown user',
-    content: row.content,
-    sentiment: row.sentiment,
-    sentiment_confidence: row.sentiment_confidence,
-    intent: row.intent,
-    direction: row.direction,
-    created_at: row.created_at,
-  }))
+  const result = groupConsecutiveMessages((data ?? []).map(mapAnalyticsMessage))
 
-  return { data: result, error: null }
+  return { data: result.slice(0, 5), error: null }
 }
