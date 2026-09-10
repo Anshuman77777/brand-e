@@ -450,7 +450,7 @@ export async function getUrgentAlerts(accountId) {
 // ---------------------------------------------------------------------------
 // NEW Query C — Unanswered Leads (requires Postgres RPC)
 //
-// Run this SQL in Supabase SQL Editor ONCE to create the function:
+// Run this SQL in Supabase SQL Editor to replace the existing function:
 //
 // CREATE OR REPLACE FUNCTION get_unanswered_leads(p_account_id uuid)
 // RETURNS TABLE (
@@ -482,6 +482,17 @@ export async function getUrgentAlerts(accountId) {
 //         AND  reply.direction             = 'outgoing'
 //         AND  reply.instagram_user_id     = ia.instagram_user_id
 //         AND  reply.created_at            > ia.created_at
+//         AND  reply.event_type            = ia.event_type
+//         AND NOT EXISTS (
+//           SELECT 1
+//           FROM   instagram_analytics next_incoming
+//           WHERE  next_incoming.instagram_account_id = p_account_id
+//             AND  next_incoming.instagram_user_id     = ia.instagram_user_id
+//             AND  next_incoming.direction             = 'incoming'
+//             AND  next_incoming.event_type            = ia.event_type
+//             AND  next_incoming.created_at            > ia.created_at
+//             AND  next_incoming.created_at            < reply.created_at
+//         )
 //     )
 //   ORDER BY ia.created_at DESC;
 // $$;
@@ -500,7 +511,15 @@ export async function getUnansweredLeads(accountId) {
 
   if (error) return { data: null, error }
 
-  return { data: groupConsecutiveMessages(data ?? []), error: null }
+  // Each RPC row represents one incoming event. Do not group by participant:
+  // a reply to one message must not hide other unanswered messages.
+  const result = (data ?? []).map((message) => ({
+    ...message,
+    message_count: 1,
+    grouped_messages: [message],
+  }))
+
+  return { data: result, error: null }
 }
 
 // ---------------------------------------------------------------------------
