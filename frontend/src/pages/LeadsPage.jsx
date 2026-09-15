@@ -1,4 +1,4 @@
-import LeadInsightPanel from '../components/LeadInsightPanel'
+import LeadInsightPanel from '../components/leads/LeadInsightPanel'
 
 export default function LeadsPage() {
   return (

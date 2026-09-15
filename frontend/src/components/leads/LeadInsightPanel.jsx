@@ -14,9 +14,10 @@ import {
   getLatestLeadActivity,
   getInstagramAccountId,
   getMessagesByFilter,
-} from '../services/leadInsightService'
-import { supabase } from '../services/supabaseClient'
+} from '../../services/leadInsightService'
+import { supabase } from '../../services/supabaseClient'
 import BrandHealthCard from './BrandHealthCard'
+import MessageCountBadge from './MessageCountBadge'
 
 const KNOWN_ACCOUNT_ID = 'af3ee901-6afb-40f6-bbd4-8999b2183469'
 
@@ -78,6 +79,8 @@ function fmtDay(iso) {
 function Skeleton({ className = '' }) {
   return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
 }
+
+
 
 // ---------------------------------------------------------------------------
 // Brand Health Score — computed from analytics data
@@ -191,6 +194,7 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
                     {(msg.username || '?').charAt(0).toUpperCase()}
                   </div>
                   <span className="text-xs font-semibold text-slate-700">@{msg.username}</span>
+                  <MessageCountBadge count={msg.message_count} messages={msg.grouped_messages} />
                   {msg.direction === 'incoming' && (
                     <span className="flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-500">
                       ↑ in
@@ -409,9 +413,9 @@ function ActivityTrendChart({ trend, loading }) {
             <Area type="monotone" dataKey="outgoing" stroke="#06b6d4" fill="url(#trend-grad-out)" strokeWidth={2} />
             <Area type="monotone" dataKey="incoming" stroke="#7c3aed" fill="url(#trend-grad-in)" strokeWidth={2.5} />
 
-            <Line type="monotone" dataKey="total" stroke="#cbd5e1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} />
+            {/* <Line type="monotone" dataKey="total" stroke="#cbd5e1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} />
             <Line type="monotone" dataKey="outgoing" stroke="#06b6d4" strokeWidth={2} dot={{ r: 3, fill: '#06b6d4', stroke: '#fff', strokeWidth: 1.5 }} />
-            <Line type="monotone" dataKey="incoming" stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 3.5, fill: '#7c3aed', stroke: '#fff', strokeWidth: 1.5 }} />
+            <Line type="monotone" dataKey="incoming" stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 3.5, fill: '#7c3aed', stroke: '#fff', strokeWidth: 1.5 }} /> */}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -611,7 +615,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-hidden rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50/60 to-white p-4 shadow-sm transition hover:shadow-md hover:border-amber-200"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50/60 to-white p-4 shadow-sm transition hover:shadow-md hover:border-amber-200"
           >
             {/* Hot badge stripe */}
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-amber-400 to-orange-500" />
@@ -627,6 +631,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-semibold text-slate-900">@{lead.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   {confPct > 0 && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
                       {confPct}% conf.
@@ -721,7 +726,7 @@ function UrgentAlertsSection({ urgent, loading }) {
         return (
           <div
             key={`${alert.created_at}-${i}`}
-            className={`group relative flex items-start gap-3 overflow-hidden rounded-2xl border bg-gradient-to-r p-4 shadow-sm transition hover:shadow-md ${accentBg}`}
+            className={`group relative flex items-start gap-3 overflow-visible rounded-2xl border bg-gradient-to-r p-4 shadow-sm transition hover:shadow-md ${accentBg}`}
           >
             <div className={`absolute left-0 top-0 h-full w-1 rounded-l-2xl ${stripeColor}`} />
 
@@ -737,6 +742,7 @@ function UrgentAlertsSection({ urgent, loading }) {
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-semibold text-slate-900">@{alert.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <MessageCountBadge count={alert.message_count} messages={alert.grouped_messages} />
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badgeBg}`}>
                     {INTENT_LABELS[alert.intent] || alert.intent}
                   </span>
@@ -838,7 +844,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/50 to-white p-4 shadow-sm transition hover:shadow-md hover:border-orange-200"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/50 to-white p-4 shadow-sm transition hover:shadow-md hover:border-orange-200"
           >
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-orange-400 to-amber-500" />
 
@@ -853,6 +859,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
                   @{lead.username || lead.external_user_id || 'Unknown'}
                 </p>
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-600">
                     No reply
                   </span>
@@ -961,6 +968,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-sm font-semibold text-slate-900">@{lead.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600">
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 19V5M5 12l7-7 7 7" />
