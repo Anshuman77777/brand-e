@@ -14,6 +14,7 @@ import {
   publishToInstagram,
   uploadImage as uploadImageToBackend,
 } from '../services/instagramService'
+import StoryGeneratorTab from '../components/studio/StoryGeneratorTab'
 import supabase from '../services/supabaseClient'
 
 
@@ -2053,6 +2054,7 @@ const TABS = [
   { id: 'assistant', label: 'AI Assistant', Icon: BotIcon },
   { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
   { id: 'image', label: 'Image Tools', Icon: ImageIcon },
+  { id: 'stories', label: 'Stories', Icon: SparklesIcon },
 ]
 
 export default function StudioPage() {
@@ -2189,6 +2191,9 @@ export default function StudioPage() {
         )}
         {activeTab === 'image' && (
           <ImageToolsTab context={context} selectedIdea={selectedIdea} />
+        )}
+        {activeTab === 'stories' && (
+          <StoryGeneratorTab />
         )}
         
       </div>
