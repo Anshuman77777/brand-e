@@ -15,6 +15,8 @@ import {
   uploadImage as uploadImageToBackend,
 } from '../services/instagramService'
 import StoryGeneratorTab from '../components/studio/StoryGeneratorTab'
+import supabase from '../services/supabaseClient'
+
 
 // ============================================================
 // ICON COMPONENTS
@@ -301,6 +303,7 @@ function CopyButton({ text, id, label = 'Copy' }) {
 const DEFAULT_CONTEXT = {
   business_name: '',
   category: '',
+  category_id: null,
   product_service: '',
   description: '',
   target_audience: '',
@@ -310,8 +313,97 @@ const DEFAULT_CONTEXT = {
   marketing_objective: '',
 }
 
-function BusinessContextForm({ context, onChange, collapsed, onToggle }) {
-  const isComplete = context.business_name && context.category && context.product_service
+function BusinessContextForm({ context, onChange, collapsed, onToggle, userId }) {
+  const isComplete = context.category && context.product_service
+
+  // ---- dropdown data ----
+  const [categories, setCategories] = useState([])
+  const [products, setProducts] = useState([])
+  const [loadingCats, setLoadingCats] = useState(false)
+  const [loadingProds, setLoadingProds] = useState(false)
+
+  // "Add new" inline input states
+  const [addingCategory, setAddingCategory] = useState(false)
+  const [addingProduct, setAddingProduct] = useState(false)
+
+  // Silently fetch user_data (name, location, target_audience) on mount
+  useEffect(() => {
+    if (!userId) return
+    supabase
+      .from('user_data')
+      .select('name, location, target_audience')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) return
+        onChange(prev => ({
+          ...prev,
+          business_name:   data.name            || prev.business_name,
+          location:        data.location        || prev.location,
+          target_audience: data.target_audience || prev.target_audience,
+        }))
+      })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId])
+
+  // Load categories
+  useEffect(() => {
+    setLoadingCats(true)
+    supabase
+      .from('product_categories')
+      .select('id, name')
+      .order('name')
+      .then(({ data }) => {
+        setCategories(data || [])
+        setLoadingCats(false)
+      })
+  }, [])
+
+  // Load products filtered by selected category (or all if none)
+  useEffect(() => {
+    setLoadingProds(true)
+    const query = supabase.from('products').select('id, name, category_id').order('name')
+    const filtered = context.category_id ? query.eq('category_id', context.category_id) : query
+    filtered.then(({ data }) => {
+      setProducts(data || [])
+      setLoadingProds(false)
+    })
+  }, [context.category_id])
+
+  function handleCategorySelect(e) {
+    const val = e.target.value
+    if (val === '__new__') {
+      setAddingCategory(true)
+      onChange({ ...context, category: '', category_id: null, product_service: '' })
+      return
+    }
+    setAddingCategory(false)
+    const cat = categories.find(c => String(c.id) === val)
+    onChange({ ...context, category: cat?.name || '', category_id: cat?.id ?? null, product_service: '' })
+  }
+
+  function handleProductSelect(e) {
+    const val = e.target.value
+    if (val === '__new__') {
+      setAddingProduct(true)
+      onChange({ ...context, product_service: '' })
+      return
+    }
+    setAddingProduct(false)
+    const prod = products.find(p => String(p.id) === val)
+    onChange({ ...context, product_service: prod?.name || '' })
+  }
+
+  const selectClass = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100'
+  const inputClass  = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100'
+
+  const selectedCatId = context.category_id
+    ? String(context.category_id)
+    : (categories.find(c => c.name === context.category)?.id ? String(categories.find(c => c.name === context.category).id) : '')
+
+  const selectedProdId = products.find(p => p.name === context.product_service)?.id
+    ? String(products.find(p => p.name === context.product_service).id)
+    : ''
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -324,11 +416,11 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle }) {
             <SparklesIcon className="h-4 w-4" />
           </div>
           <div className="text-left">
-            <p className="text-sm font-bold text-slate-900">Brand Profile</p>
+            <p className="text-sm font-bold text-slate-900">Content Focus</p>
             <p className="text-xs text-slate-500">
               {isComplete
-                ? `${context.business_name} · ${context.platform} · ${context.brand_tone}`
-                : 'Fill in your brand details for personalised AI content'}
+                ? `${context.category} · ${context.product_service}`
+                : 'Pick a category and product to generate content'}
             </p>
           </div>
         </div>
@@ -345,105 +437,78 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle }) {
 
       {!collapsed && (
         <div className="border-t border-slate-100 p-5">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
 
+            {/* Category dropdown */}
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Business Name *</label>
-              <input
-                type="text"
-                placeholder="e.g. Artisan Coffee Co."
-                value={context.business_name}
-                onChange={e => onChange({ ...context, business_name: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Product Category *</label>
+              {!addingCategory ? (
+                <select
+                  value={selectedCatId}
+                  onChange={handleCategorySelect}
+                  disabled={loadingCats}
+                  className={selectClass}
+                >
+                  <option value="">{loadingCats ? 'Loading…' : 'Select a category'}</option>
+                  {categories.map(c => (
+                    <option key={c.id} value={String(c.id)}>{c.name}</option>
+                  ))}
+                  <option value="__new__">＋ Add new category</option>
+                </select>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    autoFocus
+                    type="text"
+                    placeholder="Type new category…"
+                    value={context.category}
+                    onChange={e => onChange({ ...context, category: e.target.value, category_id: null })}
+                    className={inputClass}
+                  />
+                  <button
+                    onClick={() => setAddingCategory(false)}
+                    className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 hover:bg-slate-200 transition"
+                  >
+                    ↩
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Industry / Category *</label>
-              <input
-                type="text"
-                placeholder="e.g. Specialty Coffee, Fashion, SaaS"
-                value={context.category}
-                onChange={e => onChange({ ...context, category: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
+            {/* Product dropdown */}
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">Product / Service *</label>
-              <input
-                type="text"
-                placeholder="e.g. Single-origin espresso blends"
-                value={context.product_service}
-                onChange={e => onChange({ ...context, product_service: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-3">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Business Description</label>
-              <textarea
-                rows={2}
-                placeholder="Brief description of what makes your business unique..."
-                value={context.description}
-                onChange={e => onChange({ ...context, description: e.target.value })}
-                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Target Audience</label>
-              <input
-                type="text"
-                placeholder="e.g. Coffee enthusiasts aged 25-40"
-                value={context.target_audience}
-                onChange={e => onChange({ ...context, target_audience: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Location</label>
-              <input
-                type="text"
-                placeholder="e.g. New York, USA or Online"
-                value={context.location}
-                onChange={e => onChange({ ...context, location: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Marketing Objective</label>
-              <input
-                type="text"
-                placeholder="e.g. Drive foot traffic, Grow followers"
-                value={context.marketing_objective}
-                onChange={e => onChange({ ...context, marketing_objective: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Brand Tone</label>
-              <select
-                value={context.brand_tone}
-                onChange={e => onChange({ ...context, brand_tone: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              >
-                {BRAND_TONES.map(t => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Primary Platform</label>
-              <select
-                value={context.platform}
-                onChange={e => onChange({ ...context, platform: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-              >
-                {PLATFORMS.map(p => <option key={p}>{p}</option>)}
-              </select>
+              {!addingProduct ? (
+                <select
+                  value={selectedProdId}
+                  onChange={handleProductSelect}
+                  disabled={loadingProds}
+                  className={selectClass}
+                >
+                  <option value="">{loadingProds ? 'Loading…' : 'Select a product'}</option>
+                  {products.map(p => (
+                    <option key={p.id} value={String(p.id)}>{p.name}</option>
+                  ))}
+                  <option value="__new__">＋ Add new product</option>
+                </select>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    autoFocus
+                    type="text"
+                    placeholder="Type product/service…"
+                    value={context.product_service}
+                    onChange={e => onChange({ ...context, product_service: e.target.value })}
+                    className={inputClass}
+                  />
+                  <button
+                    onClick={() => setAddingProduct(false)}
+                    className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 hover:bg-slate-200 transition"
+                  >
+                    ↩
+                  </button>
+                </div>
+              )}
             </div>
 
           </div>
@@ -452,6 +517,10 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle }) {
     </div>
   )
 }
+
+
+
+
 
 // ============================================================
 // TAB 1: CONTENT IDEAS
@@ -1978,6 +2047,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
 // ============================================================
 
 const TABS = [
+  { id: 'instagram', label: 'Post to Instagram', Icon: InstagramIcon },
   { id: 'ideas', label: 'Content Ideas', Icon: LightbulbIcon },
   { id: 'caption', label: 'Caption Studio', Icon: PenIcon },
   { id: 'hashtags', label: 'Hashtags', Icon: HashIcon },
@@ -1990,9 +2060,10 @@ const TABS = [
 
 export default function StudioPage() {
   const { session } = useAuth()
-  const [activeTab, setActiveTab] = useState('ideas')
+  const userId = session?.user?.id
+  const [activeTab, setActiveTab] = useState('instagram')
   const [context, setContext] = useState(DEFAULT_CONTEXT)
-  const [contextCollapsed, setContextCollapsed] = useState(false)
+  const [contextCollapsed, setContextCollapsed] = useState(true) // collapsed by default since auto-filled
   const [selectedIdea, setSelectedIdea] = useState(null)
   const [status, setStatus] = useState(null)
 
@@ -2002,6 +2073,7 @@ export default function StudioPage() {
       if (data) setStatus(data)
     })
   }, [])
+
 
   const handleSelectIdea = useCallback((idea, targetTab) => {
     setSelectedIdea(idea)
@@ -2043,6 +2115,7 @@ export default function StudioPage() {
         onChange={setContext}
         collapsed={contextCollapsed}
         onToggle={() => setContextCollapsed(c => !c)}
+        userId={userId}
       />
 
       {/* ===================== CONTENT PIPELINE HINT ===================== */}
