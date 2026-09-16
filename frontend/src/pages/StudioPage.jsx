@@ -2055,7 +2055,6 @@ const TABS = [
   { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
   { id: 'image', label: 'Image Tools', Icon: ImageIcon },
   { id: 'stories', label: 'Stories', Icon: SparklesIcon },
-  { id: 'instagram', label: 'Post to Instagram', Icon: InstagramIcon },
 ]
 
 export default function StudioPage() {
