@@ -20,6 +20,8 @@ export default function AddProductModal({
   const [imagePreviewUrl, setImagePreviewUrl] = useState('')
 
   const [pricingMode, setPricingMode] = useState(null)
+  const [pricingInstructions, setPricingInstructions] = useState('')
+  const [showPromptBox, setShowPromptBox] = useState(false)
   const [aiResult, setAiResult] = useState(null)
   const [isAiLoading, setIsAiLoading] = useState(false)
   const [aiError, setAiError] = useState('')
@@ -53,6 +55,8 @@ export default function AddProductModal({
     setSelectedFile(null)
     setImagePreviewUrl('')
     setPricingMode(null)
+    setPricingInstructions('')
+    setShowPromptBox(false)
     setAiResult(null)
     setIsAiLoading(false)
     setAiError('')
@@ -93,6 +97,7 @@ export default function AddProductModal({
         description,
         categories,
         existingProducts,
+        pricingInstructions,
       )
       setAiResult(result)
       setPricingMode('AI_SUGGESTED')
@@ -375,61 +380,138 @@ export default function AddProductModal({
               </p>
             </div>
 
-            {/* Mode Selection */}
-            {pricingMode === null && (
-              <div className="grid gap-3 sm:grid-cols-2">
+            {/* Mode Selection or Prompt Box */}
+            {(pricingMode === null || pricingMode === 'AI_PENDING' || pricingMode === 'AI_SUGGESTED') && (
+              <div className="space-y-4">
+                {/* Add Product Prompt Button or Prompt Box */}
+                {!showPromptBox ? (
+                  pricingMode === null && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPromptBox(true)}
+                      className="flex items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3.5 py-2.5 text-xs font-medium text-slate-700 transition hover:border-violet-400 hover:bg-violet-50/50 hover:text-violet-700"
+                    >
+                      <svg className="h-4 w-4 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      <span>Add Product Prompt</span>
+                      <span className="text-[10px] text-slate-400">(Optional)</span>
+                    </button>
+                  )
+                ) : (
+                  <div className={`rounded-2xl border transition-all ${
+                    isAiLoading
+                      ? 'border-slate-200 bg-slate-100/60 opacity-80'
+                      : 'border-slate-200 bg-slate-50/70 focus-within:border-violet-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-50'
+                  } p-4`}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <label
+                          htmlFor="pricing-instructions"
+                          className="text-xs font-semibold text-slate-800"
+                        >
+                          Product Prompt
+                        </label>
+                        <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                          Optional
+                        </span>
+                        {isAiLoading && (
+                          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-medium text-violet-700">
+                            Analyzing...
+                          </span>
+                        )}
+                      </div>
 
-                <button
-                  type="button"
-                  onClick={handleTriggerAi}
-                  disabled={!name.trim() || isAiLoading}
-                  className="group rounded-2xl border border-violet-200 bg-violet-50/50 p-4 text-left transition hover:border-violet-400 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
-                      ✨
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] font-medium text-slate-400">
+                          {pricingInstructions.length}/500
+                        </span>
+
+                        {!isAiLoading && (
+                          <button
+                            type="button"
+                            onClick={() => setShowPromptBox(false)}
+                            className="ml-1 text-slate-400 hover:text-slate-600 text-xs"
+                            title="Close prompt box"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
                     </div>
 
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        AI Suggestion
-                      </p>
-
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Get category & price suggestions
-                      </p>
-                    </div>
+                    <textarea
+                      id="pricing-instructions"
+                      rows={2}
+                      maxLength={500}
+                      disabled={isAiLoading}
+                      placeholder="Enter your prompt here..."
+                      value={pricingInstructions}
+                      onChange={(e) => setPricingInstructions(e.target.value)}
+                      className={`w-full resize-y min-h-[56px] rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 ${
+                        isAiLoading
+                          ? 'cursor-not-allowed bg-slate-100 text-slate-500'
+                          : 'bg-white focus:border-violet-400 focus:ring-2 focus:ring-violet-100'
+                      }`}
+                    />
                   </div>
-                </button>
+                )}
 
-                <button
-                  type="button"
-                  onClick={handleTriggerManual}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                      ✏️
-                    </div>
+                {/* Initial Mode Selection Buttons */}
+                {pricingMode === null && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={handleTriggerAi}
+                      disabled={!name.trim() || isAiLoading}
+                      className="group rounded-2xl border border-violet-200 bg-violet-50/50 p-4 text-left transition hover:border-violet-400 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+                          ✨
+                        </div>
 
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Add Manually
-                      </p>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">
+                            AI Suggestion
+                          </p>
 
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Set category and price yourself
-                      </p>
-                    </div>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Get category & price suggestions
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleTriggerManual}
+                      className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                          ✏️
+                        </div>
+
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">
+                            Add Manually
+                          </p>
+
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Set category and price yourself
+                          </p>
+                        </div>
+                      </div>
+                    </button>
                   </div>
-                </button>
-
+                )}
               </div>
             )}
 
             {/* AI Loading */}
             {pricingMode === 'AI_PENDING' && (
-              <div className="rounded-2xl border border-violet-100 bg-violet-50/50 p-5 text-center">
+              <div className="mt-4 rounded-2xl border border-violet-100 bg-violet-50/50 p-5 text-center">
                 <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100">
                   <div className="h-5 w-5 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
                 </div>
@@ -439,14 +521,14 @@ export default function AddProductModal({
                 </p>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  AI is analyzing your product details.
+                  AI is analyzing your product details and pricing instructions.
                 </p>
               </div>
             )}
 
             {/* AI Suggestion */}
             {pricingMode === 'AI_SUGGESTED' && aiResult && (
-              <div className="rounded-2xl border border-violet-200 bg-violet-50/40 p-5">
+              <div className="mt-4 rounded-2xl border border-violet-200 bg-violet-50/40 p-5">
 
                 <div className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
@@ -457,12 +539,14 @@ export default function AddProductModal({
                     <p className="text-sm font-semibold text-slate-900">
                       {aiResult.isProductValid
                         ? 'AI Recommendation'
+                        : aiResult.message?.toLowerCase().includes('pricing')
+                        ? 'Pricing instructions need adjustment'
                         : 'Product details need clarification'}
                     </p>
 
                     <p className="text-xs text-slate-500">
                       {aiResult.isProductValid
-                        ? 'Suggested values based on your product.'
+                        ? 'Suggested values based on your product and pricing instructions.'
                         : aiResult.message}
                     </p>
                   </div>
@@ -499,7 +583,7 @@ export default function AddProductModal({
                 <p className="mt-3 text-xs leading-5 text-slate-500">
                   {aiResult.isProductValid
                     ? aiResult.rationale
-                    : 'Please enter a real product name and describe its material, use, size, or other useful details.'}
+                    : 'Please refine your prompt with meaningful product pricing context (e.g. competitor prices, sourcing costs, target margin).'}
                 </p>
 
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -516,14 +600,14 @@ export default function AddProductModal({
                     }}
                     className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition ${
                       !aiResult.isProductValid
-                        ? 'bg-slate-600 hover:bg-slate-700'
+                        ? 'bg-slate-700 hover:bg-slate-800'
                         : aiResult.categoryExists
                         ? 'bg-violet-600 hover:bg-violet-700'
                         : 'bg-amber-600 hover:bg-amber-700'
                     }`}
                   >
                     {!aiResult.isProductValid
-                      ? 'Edit product details'
+                      ? (aiResult.message?.toLowerCase().includes('pricing') ? 'Edit pricing instructions' : 'Edit product details')
                       : aiResult.categoryExists
                       ? '✓ Accept Suggestion'
                       : `Add ${aiResult.suggestedCategory} category`}
