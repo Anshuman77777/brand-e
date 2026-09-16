@@ -14,6 +14,7 @@ import {
   publishToInstagram,
   uploadImage as uploadImageToBackend,
 } from '../services/instagramService'
+import StoryGeneratorTab from '../components/studio/StoryGeneratorTab'
 
 // ============================================================
 // ICON COMPONENTS
@@ -1983,6 +1984,7 @@ const TABS = [
   { id: 'assistant', label: 'AI Assistant', Icon: BotIcon },
   { id: 'calendar', label: 'Calendar', Icon: CalendarIcon },
   { id: 'image', label: 'Image Tools', Icon: ImageIcon },
+  { id: 'stories', label: 'Stories', Icon: SparklesIcon },
   { id: 'instagram', label: 'Post to Instagram', Icon: InstagramIcon },
 ]
 
@@ -2117,6 +2119,9 @@ export default function StudioPage() {
         )}
         {activeTab === 'image' && (
           <ImageToolsTab context={context} selectedIdea={selectedIdea} />
+        )}
+        {activeTab === 'stories' && (
+          <StoryGeneratorTab />
         )}
         
       </div>
