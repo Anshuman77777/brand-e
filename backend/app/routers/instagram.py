@@ -21,12 +21,15 @@ from app.schemas.instagram import (
     ImageUploadResponse,
     InstagramPublishRequest,
     InstagramPublishResponse,
+    InstagramStoryPublishRequest,
+    InstagramStoryPublishResponse,
     InstagramStatusResponse,
 )
 from app.services.instagram_service import (
     IMAGE_UPLOAD_PROVIDER,
     is_instagram_configured,
     publish_instagram_post,
+    publish_instagram_story,
     upload_image as upload_image_service,
 )
 
@@ -177,4 +180,40 @@ async def publish_to_instagram(
         post_id=result.get("post_id"),
         permalink=result.get("permalink"),
         message="Your post has been published to Instagram successfully!",
+    )
+
+
+# ---------------------------------------------------------------------------
+# POST /instagram/story/publish
+# ---------------------------------------------------------------------------
+
+@router.post("/story/publish", response_model=InstagramStoryPublishResponse)
+async def publish_story_to_instagram(
+    payload: InstagramStoryPublishRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+    """Publish a validated JPEG image as an Instagram Story."""
+    try:
+        account = get_by_user_id(user_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if not account:
+        raise HTTPException(
+            status_code=404,
+            detail="No Instagram account is connected to this user.",
+        )
+
+    try:
+        result = publish_instagram_story(payload.image_url, account)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        logger.error("Instagram Story publish error: %s", exc)
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    return InstagramStoryPublishResponse(
+        success=True,
+        story_id=result.get("story_id"),
+        message="Your Story has been published to Instagram successfully!",
     )

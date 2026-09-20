@@ -53,7 +53,7 @@ def _build_business_context_block(ctx: BusinessContext) -> str:
 
 
 def _call_groq(
-    messages: List[Dict[str, str]],
+    messages: List[Dict[str, Any]],
     *,
     json_mode: bool = True,
     temperature: float = 0.8,
