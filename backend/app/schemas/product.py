@@ -15,6 +15,7 @@ class ProductSuggestionRequest(BaseModel):
     description: str = Field(default="", max_length=2000)
     categories: List[str] = Field(..., min_length=1, max_length=100)
     existing_products: List[ComparableProduct] = Field(default_factory=list, max_length=200)
+    pricing_instructions: str = Field(default="", max_length=500)
 
 
 class ProductSuggestionResponse(BaseModel):

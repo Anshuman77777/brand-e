@@ -353,7 +353,7 @@ export async function generateProductEmbedding(productId) {
   }
 }
 
-export async function suggestCategoryAndPrice(name, description, categories, existingProducts = []) {
+export async function suggestCategoryAndPrice(name, description, categories, existingProducts = [], pricingInstructions = '') {
   const backendUrl = import.meta.env.VITE_BACKEND_DEV?.replace(/\/$/, '')
 
   if (!backendUrl) {
@@ -374,6 +374,7 @@ export async function suggestCategoryAndPrice(name, description, categories, exi
           category: product.category,
           price: product.price,
         })),
+        pricing_instructions: pricingInstructions,
       }),
     })
   } catch (networkError) {

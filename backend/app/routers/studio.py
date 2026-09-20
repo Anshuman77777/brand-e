@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.schemas.studio import (
     CalendarRequest,
@@ -33,11 +33,15 @@ from app.schemas.studio import (
     PostIdeasRequest,
     PostIdeasResponse,
 )
+from app.schemas.story import StoryRequest, StoryResponse
 from app.services import groq_service
+from app.services import story_service
 from app.services.image_service import (
     generate_marketing_image,
     is_image_generation_configured,
 )
+from app.services.embeddings import get_supabase_admin_client
+from app.core.auth import get_current_user_id
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +56,24 @@ def _groq_error(exc: Exception) -> HTTPException:
     """Convert a service-level error into a clean 503 for the client."""
     logger.error("Groq service error: %s", exc)
     return HTTPException(status_code=503, detail=str(exc))
+
+
+def _get_product_for_user(product_id: str, user_id: str) -> dict:
+    """Load a product and distinguish missing records from ownership failures."""
+    client = get_supabase_admin_client()
+    response = (
+        client.table("products")
+        .select("*, product_categories(name)")
+        .eq("id", product_id)
+        .limit(1)
+        .execute()
+    )
+    product = response.data[0] if response.data else None
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    if str(product.get("user_id")) != str(user_id):
+        raise HTTPException(status_code=403, detail="You are not authorized to use this product.")
+    return product
 
 
 # ---------------------------------------------------------------------------
@@ -83,6 +105,25 @@ async def post_ideas(payload: PostIdeasRequest):
         )
 
     return PostIdeasResponse(ideas=ideas)
+
+
+# ---------------------------------------------------------------------------
+# POST /studio/story
+# ---------------------------------------------------------------------------
+
+@router.post("/story", response_model=StoryResponse)
+async def story(payload: StoryRequest, user_id: str = Depends(get_current_user_id)):
+    """Generate a short Instagram Story from an owned catalogue product."""
+    product = _get_product_for_user(payload.product_id, user_id)
+    try:
+        return story_service.generate_story(
+            product=product,
+            goal=payload.goal,
+            tone=payload.tone,
+            image_url=payload.image_url,
+        )
+    except RuntimeError as exc:
+        raise _groq_error(exc)
 
 
 # ---------------------------------------------------------------------------
