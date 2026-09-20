@@ -3,6 +3,9 @@ from dotenv import load_dotenv
 
 load_dotenv("backend.env")
 
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -17,12 +20,26 @@ from app.routers.daily_intelligence import router as daily_intelligence_router
 
 # Automation routers
 from app.routers.email_automation import router as email_automation_router
+from app.services.email_sender import run_email_scheduler
+
+
+# ---------------------------------------------------------
+# Lifespan - start the background email scheduler
+# ---------------------------------------------------------
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler_task = asyncio.create_task(run_email_scheduler())
+    yield
+    scheduler_task.cancel()
 
 
 # Initialize FastAPI app
 app = FastAPI(
     title="Brand-E API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 

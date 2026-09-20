@@ -249,10 +249,14 @@ export async function deleteEmailAutomation(
 export async function activateEmailAutomation(
   automationId
 ) {
-  return updateEmailAutomation(
-    automationId,
+  return backendRequest(
+    `/email-automations/${automationId}/activate`,
     {
-      status: 'active',
+      method: 'POST',
+
+      body: JSON.stringify({
+        schedule_at: null,
+      }),
     }
   )
 }
@@ -382,53 +386,6 @@ export async function generateEmailContent(
 
 /*
 |--------------------------------------------------------------------------
-| SEND TEST EMAIL
-|--------------------------------------------------------------------------
-*/
-
-export async function sendTestEmail(
-  {
-    email,
-    subject,
-    content,
-  }
-) {
-  if (!email) {
-    throw new Error(
-      'Test email address is required.'
-    )
-  }
-
-  if (!subject) {
-    throw new Error(
-      'Email subject is required.'
-    )
-  }
-
-  if (!content) {
-    throw new Error(
-      'Email content is required.'
-    )
-  }
-
-  const query =
-    new URLSearchParams({
-      to_email: email,
-      subject,
-      content,
-    })
-
-  return backendRequest(
-    `/email-automations/test?${query.toString()}`,
-    {
-      method: 'POST',
-    }
-  )
-}
-
-
-/*
-|--------------------------------------------------------------------------
 | SEND CAMPAIGN TO DATABASE CUSTOMERS
 |--------------------------------------------------------------------------
 |
@@ -445,6 +402,7 @@ export async function sendEmailCampaign(
   {
     subject,
     content,
+    automationId,
   }
 ) {
   if (!subject?.trim()) {
@@ -459,16 +417,33 @@ export async function sendEmailCampaign(
     )
   }
 
-  const query =
-    new URLSearchParams({
-      subject,
-      content,
-    })
-
   return backendRequest(
-    `/email-automations/send-campaign?${query.toString()}`,
+    '/email-automations/send-campaign',
     {
       method: 'POST',
+
+      body: JSON.stringify({
+        subject,
+        content,
+        automation_id:
+          automationId || null,
+      }),
+    }
+  )
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| GET CAMPAIGN RECIPIENTS
+|--------------------------------------------------------------------------
+*/
+
+export async function getEmailRecipients() {
+  return backendRequest(
+    '/email-automations/recipients',
+    {
+      method: 'GET',
     }
   )
 }
@@ -591,4 +566,33 @@ export function getEmailCampaignTypes() {
       label: 'Custom Campaign',
     },
   ]
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| PLAIN TEXT -> EMAIL HTML
+|--------------------------------------------------------------------------
+|
+| Converts the editable plain text back into simple email HTML
+| (paragraphs + line breaks), escaping any HTML characters so
+| user edits can never inject markup.
+|
+|--------------------------------------------------------------------------
+*/
+
+export function plainTextToHtml(text) {
+  const escaped = String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+
+  return escaped
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) =>
+      `<p>${block.replace(/\n/g, '<br>')}</p>`
+    )
+    .join('')
 }

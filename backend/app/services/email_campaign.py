@@ -18,9 +18,15 @@ from __future__ import annotations
 
 import json
 import re
+from html.parser import HTMLParser
 from typing import Any, Dict, List, Optional, Tuple
 
-from app.core.config import GROQ_API_KEY, GROQ_CLASSIFIER_MODEL
+from app.core.config import (
+    GROQ_API_KEY,
+    GROQ_CLASSIFIER_MODEL,
+    INSTAGRAM_HANDLE,
+    INSTAGRAM_PROFILE_URL,
+)
 
 try:
     from langchain_groq import ChatGroq
@@ -209,6 +215,51 @@ def _classify_by_keywords(text: str) -> Optional[str]:
 
 
 # ============================================================
+# HTML -> PLAIN TEXT (for editing without HTML)
+# ============================================================
+
+class _PlainTextExtractor(HTMLParser):
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: List[str] = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: Any) -> None:
+        if tag in ("script", "style"):
+            self.skip_depth += 1
+        elif tag in ("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br"):
+            self.parts.append("\n")
+        elif tag == "td":
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style"):
+            self.skip_depth = max(0, self.skip_depth - 1)
+        elif tag in ("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr"):
+            self.parts.append("\n")
+        elif tag == "td":
+            self.parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth == 0:
+            self.parts.append(data)
+
+
+def html_to_plain_text(html: str) -> str:
+    """Convert generated email HTML to editable plain text."""
+    parser = _PlainTextExtractor()
+    try:
+        parser.feed(html or "")
+    except Exception:
+        pass
+    text = "".join(parser.parts)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = "\n".join(line.strip() for line in text.split("\n"))
+    return text.strip()
+
+
+# ============================================================
 # CAMPAIGN TYPE CLASSIFICATION
 # ============================================================
 
@@ -308,6 +359,19 @@ def get_catalogue_products(
 
     supabase = get_supabase_admin_client()
 
+    def _is_in_stock(row: Dict[str, Any]) -> bool:
+        """A product is usable in an email only if it is in stock right now."""
+        if row.get("in_stock") is False:
+            return False
+        quantity = row.get("stock_quantity")
+        if quantity is not None:
+            try:
+                if int(quantity) <= 0:
+                    return False
+            except (TypeError, ValueError):
+                pass
+        return True
+
     def _normalize(row: Dict[str, Any]) -> Dict[str, Any]:
         category = (row.get("product_categories") or {}).get("name", "")
         return {
@@ -335,7 +399,7 @@ def get_catalogue_products(
         rows = result.data or []
         order = {pid: idx for idx, pid in enumerate(product_ids)}
         rows.sort(key=lambda row: order.get(str(row["id"]), 99))
-        return [_normalize(row) for row in rows]
+        return [_normalize(row) for row in rows if _is_in_stock(row)]
 
     # --- 2. Semantic/keyword search from the instruction ---
     if query:
@@ -347,7 +411,12 @@ def get_catalogue_products(
                 user_id=user_id,
                 match_count=limit,
             )
-            if matches:
+            in_stock_matches = [
+                match for match in matches
+                if match.get("in_stock") is not False
+                and (match.get("stock_quantity") or 0) > 0
+            ]
+            if in_stock_matches:
                 return [
                     {
                         "id": str(match["id"]),
@@ -360,7 +429,7 @@ def get_catalogue_products(
                         "stock_quantity": match.get("stock_quantity") or 0,
                         "in_stock": bool(match.get("in_stock", True)),
                     }
-                    for match in matches[:limit]
+                    for match in in_stock_matches[:limit]
                 ]
         except Exception as exc:
             print(f"[email_campaign] product search failed, falling back: {exc}")
@@ -375,7 +444,7 @@ def get_catalogue_products(
         .limit(limit)
         .execute()
     )
-    return [_normalize(row) for row in (result.data or [])]
+    return [_normalize(row) for row in (result.data or []) if _is_in_stock(row)]
 
 
 # ============================================================
@@ -480,6 +549,11 @@ Call to action style: {guide['cta_style']}
 === OFFER ===
 {offer or "No specific offer provided. Do not invent discounts or offers."}
 
+=== BRAND LINK ===
+Instagram handle: {INSTAGRAM_HANDLE}
+Instagram profile URL (the ONLY link allowed in the email): {INSTAGRAM_PROFILE_URL}
+=== END BRAND LINK ===
+
 {catalogue_block}
 {legacy_block}
 === USER INSTRUCTION ===
@@ -494,10 +568,10 @@ EMAIL REQUIREMENTS:
 2. Write polished marketing copy following the playbook above.
 3. Make the email persuasive but not spammy.
 4. Use a premium, modern brand tone.
-5. Include a clear call-to-action following the playbook.
+5. Include a clear call-to-action following the playbook. The CTA must link to the brand's Instagram profile and should say "Follow us on Instagram", "Shop on Instagram", or similar.
 6. Do not mention AI.
 7. Do not invent products, prices, discounts, guarantees, statistics, or claims not provided in this prompt.
-8. Do not invent website URLs; use "#" for CTA href attributes unless a real URL was provided.
+8. The ONLY link allowed anywhere in the email is the Instagram profile URL above. Every CTA button and link must use href="{INSTAGRAM_PROFILE_URL}". Never use "#" as a link and never invent any other URL.
 9. Do not use Markdown; use HTML tags such as <strong>, <p>, <h1>, etc.
 10. The content must be valid HTML.
 11. The CTA must be a visually styled button.

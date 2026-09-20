@@ -9,8 +9,9 @@ import {
   pauseEmailAutomation,
   scheduleEmailAutomation,
   generateEmailContent,
-  sendTestEmail,
   sendEmailCampaign,
+  getEmailRecipients,
+  plainTextToHtml,
 } from '../services/emailAutomationService'
 
 import {
@@ -296,17 +297,15 @@ export default function EmailAutomationPage() {
 
   const [form, setForm] = useState(INITIAL_FORM)
 
-  const [testEmail, setTestEmail] = useState('')
-
   const [loading, setLoading] = useState(true)
 
   const [saving, setSaving] = useState(false)
 
   const [generating, setGenerating] = useState(false)
 
-  const [sendingTest, setSendingTest] = useState(false)
-
   const [sendingCampaign, setSendingCampaign] = useState(false)
+
+  const [recipientsCount, setRecipientsCount] = useState(0)
 
   const [error, setError] = useState('')
 
@@ -321,6 +320,14 @@ export default function EmailAutomationPage() {
   const [catalogueLoading, setCatalogueLoading] = useState(true)
 
   const [generationMeta, setGenerationMeta] = useState(null)
+
+  const [emailPlainText, setEmailPlainText] = useState('')
+
+  const [showTextEditor, setShowTextEditor] = useState(false)
+
+  const [instagramUrl, setInstagramUrl] = useState(
+    'https://www.instagram.com/cosmeticsbybd'
+  )
 
 
   /* =======================================================
@@ -354,7 +361,25 @@ export default function EmailAutomationPage() {
   useEffect(() => {
     loadAutomations()
     loadCatalogue()
+    loadRecipients()
   }, [])
+
+
+  /* =======================================================
+     LOAD RECIPIENTS
+  ======================================================= */
+
+  async function loadRecipients() {
+    try {
+      const data = await getEmailRecipients()
+
+      setRecipientsCount(
+        data?.count ?? 0
+      )
+    } catch {
+      // recipients are non-blocking
+    }
+  }
 
 
   /* =======================================================
@@ -370,7 +395,10 @@ export default function EmailAutomationPage() {
 
       if (!error && data) {
         setCatalogueProducts(
-          data.products || []
+          (data.products || []).filter(
+            (product) =>
+              product.inStock
+          )
         )
       }
     } catch {
@@ -389,6 +417,18 @@ export default function EmailAutomationPage() {
           )
         : [...current, productId]
     )
+  }
+
+
+  function handlePlainTextChange(value) {
+
+    setEmailPlainText(value)
+
+    updateField(
+      'emailContent',
+      plainTextToHtml(value)
+    )
+
   }
 
 
@@ -415,6 +455,10 @@ export default function EmailAutomationPage() {
     setSelectedProductIds([])
 
     setGenerationMeta(null)
+
+    setEmailPlainText('')
+
+    setShowTextEditor(false)
 
   }
 
@@ -474,6 +518,17 @@ export default function EmailAutomationPage() {
 
 
       setGenerationMeta(result || null)
+
+
+      setEmailPlainText(
+        result?.plain_text || ''
+      )
+
+
+      setInstagramUrl(
+        result?.instagram_url ||
+        instagramUrl
+      )
 
 
       updateField(
@@ -678,7 +733,7 @@ export default function EmailAutomationPage() {
 
     const confirmed =
       window.confirm(
-        'Send this campaign to all opted-in customers with an email address?'
+        'Send this campaign to ALL customers in your recipient list?'
       )
 
 
@@ -817,27 +872,89 @@ export default function EmailAutomationPage() {
       setSuccess('')
 
 
-      let updated
-
-
       if (
-        automation.status ===
-        'active'
+        automation.status === 'active' ||
+        automation.status === 'scheduled'
       ) {
 
-        updated =
+        const updated =
           await pauseEmailAutomation(
             automation.id
           )
 
-      } else {
+        setAutomations(
+          (current) =>
+            current.map(
+              (item) =>
+                item.id === automation.id
+                  ? {
+                      ...item,
+                      ...updated,
+                    }
+                  : item
+            )
+        )
 
-        updated =
-          await activateEmailAutomation(
-            automation.id
-          )
+        setSuccess(
+          'Campaign paused.'
+        )
+
+        return
 
       }
+
+
+      const scheduleAt =
+        window.prompt(
+          'Send this campaign to all customers.\n\nLeave empty to send immediately, or enter a date & time to schedule the bulk send (e.g. 2026-09-25T10:00).'
+        )
+
+
+      if (scheduleAt === null) {
+        return
+      }
+
+
+      if (scheduleAt.trim()) {
+
+        const updated =
+          await scheduleEmailAutomation(
+            automation.id,
+            new Date(
+              scheduleAt.trim()
+            ).toISOString()
+          )
+
+        setAutomations(
+          (current) =>
+            current.map(
+              (item) =>
+                item.id === automation.id
+                  ? {
+                      ...item,
+                      ...updated,
+                    }
+                  : item
+            )
+        )
+
+        setSuccess(
+          'Campaign scheduled. Emails will be sent automatically to all customers at the chosen time.'
+        )
+
+        return
+
+      }
+
+
+      const result =
+        await activateEmailAutomation(
+          automation.id
+        )
+
+
+      const sendResult =
+        result?.send_result || {}
 
 
       setAutomations(
@@ -847,7 +964,7 @@ export default function EmailAutomationPage() {
               item.id === automation.id
                 ? {
                     ...item,
-                    ...updated,
+                    status: 'sent',
                   }
                 : item
           )
@@ -855,9 +972,7 @@ export default function EmailAutomationPage() {
 
 
       setSuccess(
-        automation.status === 'active'
-          ? 'Campaign paused.'
-          : 'Campaign activated.'
+        `Campaign sent to ${sendResult.sent_count ?? 0} customers (${sendResult.failed_count ?? 0} failed).`
       )
 
 
@@ -867,148 +982,6 @@ export default function EmailAutomationPage() {
         err?.message ||
         'Unable to update campaign.'
       )
-
-    }
-
-  }
-
-
-  /* =======================================================
-     SCHEDULE
-  ======================================================= */
-
-  async function handleSchedule(automation) {
-
-    const scheduleAt =
-      window.prompt(
-        'Enter schedule date and time. Example: 2026-09-10T10:00'
-      )
-
-
-    if (!scheduleAt) {
-      return
-    }
-
-
-    try {
-
-      const updated =
-        await scheduleEmailAutomation(
-          automation.id,
-          new Date(
-            scheduleAt
-          ).toISOString()
-        )
-
-
-      setAutomations(
-        (current) =>
-          current.map(
-            (item) =>
-              item.id === automation.id
-                ? {
-                    ...item,
-                    ...updated,
-                  }
-                : item
-          )
-      )
-
-
-      setSuccess(
-        'Campaign scheduled successfully.'
-      )
-
-
-    } catch (err) {
-
-      setError(
-        err?.message ||
-        'Unable to schedule campaign.'
-      )
-
-    }
-
-  }
-
-
-  /* =======================================================
-     TEST EMAIL
-  ======================================================= */
-
-  async function handleTestEmail() {
-
-    if (!testEmail.trim()) {
-
-      setError(
-        'Enter a test email address.'
-      )
-
-      return
-
-    }
-
-
-    if (!form.emailSubject.trim()) {
-
-      setError(
-        'Email subject is required.'
-      )
-
-      return
-
-    }
-
-
-    if (!form.emailContent.trim()) {
-
-      setError(
-        'Email content is required.'
-      )
-
-      return
-
-    }
-
-
-    try {
-
-      setSendingTest(true)
-
-      setError('')
-
-      setSuccess('')
-
-
-      await sendTestEmail({
-
-        email:
-          testEmail,
-
-        subject:
-          form.emailSubject,
-
-        content:
-          form.emailContent,
-
-      })
-
-
-      setSuccess(
-        'Test email sent successfully.'
-      )
-
-
-    } catch (err) {
-
-      setError(
-        err?.message ||
-        'Unable to send test email.'
-      )
-
-    } finally {
-
-      setSendingTest(false)
 
     }
 
@@ -1160,7 +1133,7 @@ export default function EmailAutomationPage() {
           STATS
       ================================================= */}
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
 
@@ -1196,6 +1169,19 @@ export default function EmailAutomationPage() {
 
           <p className="mt-2 text-2xl font-bold text-slate-900">
             {scheduledCount}
+          </p>
+
+        </div>
+
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+          <p className="text-xs font-medium text-slate-500">
+            Customers to email
+          </p>
+
+          <p className="mt-2 text-2xl font-bold text-slate-900">
+            {recipientsCount}
           </p>
 
         </div>
@@ -1418,9 +1404,10 @@ export default function EmailAutomationPage() {
 
 
               <p className="mb-3 text-xs text-slate-500">
-                Select the products to feature, or leave
-                empty and the AI will pick the most relevant
-                ones from your catalogue automatically.
+                Only in-stock products are shown. Select the
+                products to feature, or leave empty and the
+                AI will pick the most relevant in-stock
+                products from your catalogue automatically.
               </p>
 
 
@@ -1668,6 +1655,14 @@ export default function EmailAutomationPage() {
                   </p>
                 )}
 
+
+              <p className="mt-2 text-xs text-slate-500">
+                CTA links to:{' '}
+                <span className="text-violet-600">
+                  {instagramUrl}
+                </span>
+              </p>
+
             </div>
 
           )}
@@ -1708,8 +1703,8 @@ export default function EmailAutomationPage() {
                 >
 
                   {showPreview
-                    ? 'Hide Preview'
-                    : 'Show Preview'}
+                    ? 'Hide'
+                    : 'Show'}
 
                 </button>
 
@@ -1745,110 +1740,82 @@ export default function EmailAutomationPage() {
 
                 <div>
 
-                  <label className="mb-2 block text-xs font-medium text-slate-600">
-                    Email body
-                  </label>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+
+                    <label className="text-xs font-medium text-slate-600">
+                      Email preview
+                    </label>
 
 
-                  <textarea
-                    rows={12}
-                    value={
-                      form.emailContent
-                    }
-                    onChange={(event) =>
-                      updateField(
-                        'emailContent',
-                        event.target.value
-                      )
-                    }
-                    placeholder="Your email content..."
-                    className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
-                  />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowTextEditor(
+                          !showTextEditor
+                        )
+                      }
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    >
 
-                </div>
+                      {showTextEditor
+                        ? 'Done Editing'
+                        : 'Edit Email Text'}
 
-              </div>
+                    </button>
+
+                  </div>
 
 
-              {/* EMAIL PREVIEW */}
-
-              {showPreview && (
-
-                <div className="mt-6">
-
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    Preview
+                  <p className="mb-2 text-xs text-slate-500">
+                    This is exactly how the email will look
+                    in your customers' inboxes. No HTML — just
+                    the email.
                   </p>
 
 
-                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
 
-                    <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
-
-                      <p className="text-[11px] text-slate-400">
-                        Subject
-                      </p>
-
-                      <p className="mt-1 text-sm font-semibold text-slate-900">
-                        {form.emailSubject ||
-                          'Email subject'}
-                      </p>
-
-                    </div>
-
-
-                    <div className="px-6 py-8">
-
-                      <div className="mx-auto max-w-2xl">
-
-                        <div className="mb-7 text-center">
-
-                          <p className="text-xs font-bold tracking-[0.2em] text-violet-600">
-                            {getCampaignBadge(
-                              form.campaignType
-                            )}
-                          </p>
-
-
-                          {form.offer && (
-
-                            <h2 className="mt-3 text-3xl font-bold text-slate-900">
-                              {form.offer}
-                            </h2>
-
-                          )}
-
-                        </div>
-
-
-                        <div className="whitespace-pre-wrap text-sm leading-7 text-slate-600">
-
-                          {form.emailContent ||
-                            'Your email content will appear here.'}
-
-                        </div>
-
-
-                        <div className="mt-7 text-center">
-
-                          <button
-                            type="button"
-                            className="rounded-xl bg-violet-600 px-7 py-3 text-sm font-semibold text-white"
-                          >
-                            SHOP NOW
-                          </button>
-
-                        </div>
-
-                      </div>
-
-                    </div>
+                    <iframe
+                      title="Email preview"
+                      srcDoc={form.emailContent}
+                      sandbox=""
+                      className="h-[28rem] w-full"
+                    />
 
                   </div>
 
                 </div>
 
-              )}
+
+                {showTextEditor && (
+
+                  <div>
+
+                    <label className="mb-2 block text-xs font-medium text-slate-600">
+                      Edit email text
+                    </label>
+
+
+                    <textarea
+                      rows={10}
+                      value={emailPlainText}
+                      onChange={(event) =>
+                        handlePlainTextChange(
+                          event.target.value
+                        )
+                      }
+                      placeholder="Write the email in your own words..."
+                      className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
+                    />
+
+                  </div>
+
+                )}
+
+              </div>
+
+
+
 
             </div>
 
@@ -1902,6 +1869,12 @@ export default function EmailAutomationPage() {
 
           {/* CREATE + SEND */}
 
+          <p className="text-xs text-slate-500">
+            Sends to all {recipientsCount} customer(s) in
+            your recipient list (email_recipients table).
+          </p>
+
+
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
 
             <button
@@ -1942,71 +1915,6 @@ export default function EmailAutomationPage() {
           </div>
 
         </form>
-
-      </section>
-
-
-      {/* =================================================
-          TEST EMAIL
-      ================================================= */}
-
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-
-        <div className="mb-5 flex items-center gap-3">
-
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-
-            <SendIcon />
-
-          </div>
-
-
-          <div>
-
-            <h2 className="font-semibold text-slate-900">
-              Test Your Email
-            </h2>
-
-            <p className="text-sm text-slate-500">
-              Send the current email to yourself before launching.
-            </p>
-
-          </div>
-
-        </div>
-
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-
-          <input
-            type="email"
-            value={testEmail}
-            onChange={(event) =>
-              setTestEmail(
-                event.target.value
-              )
-            }
-            placeholder="your@email.com"
-            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
-          />
-
-
-          <button
-            type="button"
-            onClick={handleTestEmail}
-            disabled={sendingTest}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-
-            <SendIcon />
-
-            {sendingTest
-              ? 'Sending...'
-              : 'Send Test Email'}
-
-          </button>
-
-        </div>
 
       </section>
 
@@ -2120,6 +2028,9 @@ export default function EmailAutomationPage() {
                                   : automation.status ===
                                     'scheduled'
                                   ? 'bg-blue-50 text-blue-600'
+                                  : automation.status ===
+                                    'sent'
+                                  ? 'bg-emerald-50 text-emerald-600'
                                   : 'bg-slate-200 text-slate-500'
                               }`}
                             >
@@ -2130,6 +2041,9 @@ export default function EmailAutomationPage() {
                                 : automation.status ===
                                   'scheduled'
                                 ? 'Scheduled'
+                                : automation.status ===
+                                  'sent'
+                                ? '✓ Sent'
                                 : automation.status ===
                                   'draft'
                                 ? 'Draft'
@@ -2292,24 +2206,7 @@ export default function EmailAutomationPage() {
 
                       <div className="flex flex-wrap gap-2">
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleSchedule(
-                              automation
-                            )
-                          }
-                          className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                        >
-
-                          <CalendarIcon />
-
-                          Schedule
-
-                        </button>
-
-
-                        <button
+                                                <button
                           type="button"
                           onClick={() =>
                             handleToggle(
@@ -2318,22 +2215,32 @@ export default function EmailAutomationPage() {
                           }
                           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold ${
                             automation.status ===
-                            'active'
+                              'active' ||
+                            automation.status ===
+                              'scheduled'
                               ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                               : 'bg-violet-600 text-white hover:bg-violet-700'
                           }`}
                         >
 
                           {automation.status ===
-                          'active' ? (
+                            'active' ||
+                          automation.status ===
+                            'scheduled' ? (
                             <>
                               <PauseIcon />
                               Pause
                             </>
+                          ) : automation.status ===
+                            'sent' ? (
+                            <>
+                              <PlayIcon />
+                              Resend
+                            </>
                           ) : (
                             <>
                               <PlayIcon />
-                              Activate
+                              Send
                             </>
                           )}
 
@@ -2401,24 +2308,3 @@ function getCampaignTypeLabel(value) {
 }
 
 
-function getCampaignBadge(value) {
-
-  const badges = {
-    promotional_sale: 'SPECIAL OFFER',
-    limited_offer: 'LAST CHANCE',
-    product_launch: 'JUST ARRIVED',
-    product_announcement: 'NEWS',
-    festival_campaign: "SEASON'S GREETINGS",
-    welcome_email: 'WELCOME',
-    newsletter: 'INSIDE THIS EDITION',
-    re_engagement: 'WE MISSED YOU',
-    abandoned_cart: 'YOUR CART',
-  }
-
-
-  return (
-    badges[value] ||
-    'BRAND-E CAMPAIGN'
-  )
-
-}

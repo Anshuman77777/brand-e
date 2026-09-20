@@ -21,6 +21,13 @@ GROQ_CLASSIFIER_MODEL = os.getenv(
 )
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
+# Brand social links (used in generated marketing emails)
+INSTAGRAM_HANDLE = os.getenv("INSTAGRAM_HANDLE", "@cosmeticsbybd")
+INSTAGRAM_PROFILE_URL = os.getenv(
+    "INSTAGRAM_PROFILE_URL",
+    "https://www.instagram.com/cosmeticsbybd",
+)
+
 # Agent trace logging
 AGENT_TRACE_ENABLED = os.getenv("AGENT_TRACE_ENABLED", "false")
 AGENT_TRACE_DIR = os.getenv("AGENT_TRACE_DIR", "logs/agent_traces")

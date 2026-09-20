@@ -44,6 +44,16 @@ class EmailGenerateResponse(BaseModel):
     content: str
 
 
+class EmailSendRequest(BaseModel):
+    automation_id: Optional[str] = None
+    subject: str
+    content: str
+
+
+class ActivateRequest(BaseModel):
+    schedule_at: Optional[datetime] = None
+
+
 class EmailAutomationResponse(EmailAutomationCreate):
     id: str
     user_id: str

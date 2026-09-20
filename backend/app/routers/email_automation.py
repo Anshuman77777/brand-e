@@ -1,24 +1,37 @@
 import asyncio
+from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from langchain_groq import ChatGroq
 
 from app.core.auth import get_current_user_id
-from app.core.config import GROQ_API_KEY, GROQ_MODEL
+from app.core.config import (
+    GROQ_API_KEY,
+    GROQ_MODEL,
+    INSTAGRAM_HANDLE,
+    INSTAGRAM_PROFILE_URL,
+)
 from app.services.embeddings import get_supabase_admin_client
 
 from app.schemas.email_automation import (
+    ActivateRequest,
     EmailAutomationCreate,
     EmailAutomationUpdate,
     EmailGenerateRequest,
+    EmailSendRequest,
 )
 
-from app.services.email import send_email
 from app.services.email_campaign import (
     CAMPAIGN_TYPE_GUIDES,
     build_generation_prompt,
     classify_campaign_type,
     get_catalogue_products,
+    html_to_plain_text,
+)
+from app.services.email_sender import (
+    get_recipients,
+    send_campaign_bulk,
 )
 from app.services.image_service import (
     generate_marketing_image,
@@ -418,6 +431,22 @@ async def generate_email(
                 )
 
         # ====================================================
+        # STEP 5 — INSTAGRAM CTA LINK + PLAIN TEXT VERSION
+        # ====================================================
+
+        content = content.replace(
+            'href="#"',
+            f'href="{INSTAGRAM_PROFILE_URL}"',
+        )
+
+        content = content.replace(
+            "href='#'",
+            f'href="{INSTAGRAM_PROFILE_URL}"',
+        )
+
+        plain_text = html_to_plain_text(content)
+
+        # ====================================================
         # RETURN GENERATED CAMPAIGN
         # ====================================================
 
@@ -425,6 +454,9 @@ async def generate_email(
             "success": True,
             "subject": subject,
             "content": content,
+            "plain_text": plain_text,
+            "instagram_url": INSTAGRAM_PROFILE_URL,
+            "instagram_handle": INSTAGRAM_HANDLE,
             "image_url": image_url,
             "image_prompt": image_prompt,
             "campaign_type": resolved_type,
@@ -470,274 +502,80 @@ async def generate_email(
 
 
 # ============================================================
-# TEST EMAIL — SINGLE RECIPIENT
+# RECIPIENTS — CUSTOMER EMAIL LIST
 # ============================================================
 
-@router.post("/test")
-async def test_email(
-    to_email: str,
-    subject: str,
-    content: str,
+@router.get("/recipients")
+async def list_email_recipients(
     user_id: str = Depends(get_current_user_id),
 ):
 
+    recipients = await asyncio.to_thread(
+        get_recipients,
+        user_id,
+    )
+
+    return {
+        "recipients": recipients,
+        "count": len(recipients),
+    }
+
+
+# ============================================================
+# SEND CAMPAIGN IN BULK TO ALL CUSTOMERS
+# ============================================================
+
+@router.post("/send-campaign")
+async def send_campaign(
+    payload: EmailSendRequest,
+    user_id: str = Depends(get_current_user_id),
+):
+
+    subject = (payload.subject or "").strip()
+    content = (payload.content or "").strip()
+
+    if not subject:
+        raise HTTPException(
+            status_code=400,
+            detail="Email subject is required",
+        )
+
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="Email content is required",
+        )
+
     try:
 
-        result = send_email(
-            to_email=to_email,
+        outcome = await asyncio.to_thread(
+            send_campaign_bulk,
             subject=subject,
-            html_content=content,
+            content=content,
+            user_id=user_id,
+            automation_id=payload.automation_id,
         )
-
-        print(
-            "========== EMAIL SENT =========="
-        )
-
-        print(
-            f"To: {to_email}"
-        )
-
-        print(
-            f"Subject: {subject}"
-        )
-
-        print(
-            "================================"
-        )
-
-        return {
-            "success": True,
-            "message": "Test email sent successfully",
-            "provider_response": result,
-        }
 
     except Exception as exc:
 
-        print(
-            "========== EMAIL SMTP ERROR =========="
-        )
-
-        print(
-            repr(exc)
-        )
-
-        print(
-            "======================================="
-        )
+        print("========== BULK SEND ERROR ==========")
+        print(repr(exc))
+        print("====================================")
 
         raise HTTPException(
             status_code=500,
             detail=str(exc),
         )
 
-
-# ============================================================
-# SEND CAMPAIGN TO ALL OPTED-IN LEADS
-# ============================================================
-
-@router.post("/send-campaign")
-async def send_campaign(
-    subject: str,
-    content: str,
-    user_id: str = Depends(get_current_user_id),
-):
-
-    # ========================================================
-    # DEBUG — AUTHENTICATED USER
-    # ========================================================
-
-    print(
-        "========== SEND CAMPAIGN USER =========="
-    )
-
-    print(
-        "Authenticated user_id:",
-        user_id
-    )
-
-    print(
-        "========================================"
-    )
-
-    # ========================================================
-    # SUPABASE
-    # ========================================================
-
-    supabase = get_supabase()
-
-    # ========================================================
-    # GET ELIGIBLE CUSTOMERS
-    # ========================================================
-
-    try:
-
-        print(
-            "========== LOOKING FOR EMAIL CUSTOMERS =========="
-        )
-
-        result = (
-            supabase
-            .table("leads")
-            .select(
-                "id, user_id, email, email_opt_in"
-            )
-            .eq("user_id", user_id)
-            .eq("email_opt_in", True)
-            .not_.is_("email", "null")
-            .execute()
-        )
-
-        print(
-            "Database result:",
-            result.data
-        )
-
-        print(
-            "=================================================="
-        )
-
-    except Exception as exc:
-
-        print(
-            "========== CUSTOMER QUERY ERROR =========="
-        )
-
-        print(
-            repr(exc)
-        )
-
-        print(
-            "==========================================="
-        )
-
-        raise HTTPException(
-            status_code=500,
-            detail="Could not retrieve email customers.",
-        )
-
-    leads = result.data or []
-
-    # ========================================================
-    # NO CUSTOMERS
-    # ========================================================
-
-    if not leads:
-
-        print(
-            "========== NO ELIGIBLE CUSTOMERS =========="
-        )
-
-        print(
-            "Authenticated user_id:",
-            user_id
-        )
-
-        print(
-            "No lead matched:"
-        )
-
-        print(
-            "user_id = authenticated user"
-        )
-
-        print(
-            "email_opt_in = true"
-        )
-
-        print(
-            "email IS NOT NULL"
-        )
-
-        print(
-            "==========================================="
-        )
-
-        raise HTTPException(
-            status_code=404,
-            detail=(
-                "No opted-in customers with email addresses "
-                "were found."
-            ),
-        )
-
-    # ========================================================
-    # SEND EMAIL TO EACH CUSTOMER
-    # ========================================================
-
-    sent = []
-    failed = []
-
-    for lead in leads:
-
-        email = lead.get("email")
-
-        if not email:
-            continue
-
-        email = email.strip()
-
-        if not email:
-            continue
-
-        try:
-
-            send_email(
-                to_email=email,
-                subject=subject,
-                html_content=content,
-            )
-
-            sent.append(email)
-
-            print(
-                f"Email successfully sent to {email}"
-            )
-
-        except Exception as exc:
-
-            print(
-                f"Failed to send email to {email}: "
-                f"{repr(exc)}"
-            )
-
-            failed.append(
-                {
-                    "email": email,
-                    "error": str(exc),
-                }
-            )
-
-    # ========================================================
-    # RESPONSE
-    # ========================================================
-
-    print(
-        "========== CAMPAIGN COMPLETE =========="
-    )
-
-    print(
-        f"Total recipients: {len(leads)}"
-    )
-
-    print(
-        f"Sent: {len(sent)}"
-    )
-
-    print(
-        f"Failed: {len(failed)}"
-    )
-
-    print(
-        "========================================"
-    )
+    print("========== BULK CAMPAIGN COMPLETE ==========")
+    print(f"Total recipients: {outcome['total_recipients']}")
+    print(f"Sent: {outcome['sent_count']}")
+    print(f"Failed: {outcome['failed_count']}")
+    print("=============================================")
 
     return {
         "success": True,
-        "total_recipients": len(leads),
-        "sent_count": len(sent),
-        "failed_count": len(failed),
-        "sent": sent,
-        "failed": failed,
+        **outcome,
     }
 
 
@@ -807,38 +645,121 @@ async def delete_email_automation(
 
 
 # ============================================================
-# ACTIVATE
+# ACTIVATE — SEND NOW OR SCHEDULE THE BULK SEND
 # ============================================================
 
 @router.post("/{automation_id}/activate")
 async def activate_email_automation(
     automation_id: str,
+    payload: Optional[ActivateRequest] = None,
     user_id: str = Depends(get_current_user_id),
 ):
 
     supabase = get_supabase()
 
-    result = (
+    campaign = (
         supabase
         .table("email_automations")
-        .update(
-            {
-                "status": "active"
-            }
-        )
+        .select("id, email_subject, email_content")
         .eq("id", automation_id)
         .eq("user_id", user_id)
         .execute()
     )
 
-    if not result.data:
+    if not campaign.data:
 
         raise HTTPException(
             status_code=404,
             detail="Campaign not found",
         )
 
-    return result.data[0]
+    row = campaign.data[0]
+
+    schedule_at = payload.schedule_at if payload else None
+
+    # ========================================================
+    # SCHEDULED — the background scheduler will bulk-send
+    # ========================================================
+
+    if schedule_at:
+
+        result = (
+            supabase
+            .table("email_automations")
+            .update(
+                {
+                    "status": "scheduled",
+                    "schedule_at": schedule_at.isoformat(),
+                }
+            )
+            .eq("id", automation_id)
+            .eq("user_id", user_id)
+            .execute()
+        )
+
+        return {
+            "success": True,
+            "mode": "scheduled",
+            "automation": result.data[0],
+        }
+
+    # ========================================================
+    # IMMEDIATE — bulk-send to all customers right now
+    # ========================================================
+
+    subject = (row.get("email_subject") or "").strip()
+    content = (row.get("email_content") or "").strip()
+
+    if not subject or not content:
+
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "Generate the email content before "
+                "sending this campaign."
+            ),
+        )
+
+    try:
+
+        outcome = await asyncio.to_thread(
+            send_campaign_bulk,
+            subject=subject,
+            content=content,
+            user_id=user_id,
+            automation_id=automation_id,
+        )
+
+    except Exception as exc:
+
+        print("========== ACTIVATE SEND ERROR ==========")
+        print(repr(exc))
+        print("=========================================")
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc),
+        )
+
+    try:
+
+        supabase.table("email_automations").update(
+            {
+                "status": "sent",
+                "last_sent_at": datetime.now(timezone.utc).isoformat(),
+                "sent_count": outcome["sent_count"],
+            }
+        ).eq("id", automation_id).eq("user_id", user_id).execute()
+
+    except Exception as status_exc:
+
+        print(f"[activate] could not update send status: {status_exc}")
+
+    return {
+        "success": True,
+        "mode": "sent",
+        "send_result": outcome,
+    }
 
 
 # ============================================================
