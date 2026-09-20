@@ -334,29 +334,13 @@ export async function saveEmailDraft(
 |--------------------------------------------------------------------------
 | AI EMAIL GENERATION
 |--------------------------------------------------------------------------
-|
-| Email is for marketing campaigns.
-|
-| Example:
-|
-| Product: Ponds Moisturizer
-| Offer: 50% OFF
-| Audience: Existing Customers
-|
-| The backend/AI generates:
-|
-| Subject
-| Email headline
-| Marketing content
-| CTA
-|
-|--------------------------------------------------------------------------
 */
 
 export async function generateEmailContent(
   {
     campaignType,
     audience,
+    productIds,
     productName,
     productDescription,
     offer,
@@ -370,9 +354,14 @@ export async function generateEmailContent(
 
       body: JSON.stringify({
         campaign_type:
-          campaignType,
+          campaignType || 'auto',
 
         audience,
+
+        product_ids:
+          productIds?.length
+            ? productIds
+            : null,
 
         product_name:
           productName || null,
@@ -440,15 +429,44 @@ export async function sendTestEmail(
 
 /*
 |--------------------------------------------------------------------------
-| SEND CAMPAIGN NOW
+| SEND CAMPAIGN TO DATABASE CUSTOMERS
+|--------------------------------------------------------------------------
+|
+| Sends the campaign to all leads belonging to the
+| authenticated brand who:
+|
+| - have an email address
+| - have email_opt_in = true
+|
 |--------------------------------------------------------------------------
 */
 
 export async function sendEmailCampaign(
-  automationId
+  {
+    subject,
+    content,
+  }
 ) {
+  if (!subject?.trim()) {
+    throw new Error(
+      'Email subject is required.'
+    )
+  }
+
+  if (!content?.trim()) {
+    throw new Error(
+      'Email content is required.'
+    )
+  }
+
+  const query =
+    new URLSearchParams({
+      subject,
+      content,
+    })
+
   return backendRequest(
-    `/email-automations/${automationId}/send`,
+    `/email-automations/send-campaign?${query.toString()}`,
     {
       method: 'POST',
     }
@@ -519,18 +537,13 @@ export function getEmailAudienceOptions() {
 export function getEmailCampaignTypes() {
   return [
     {
+      value: 'auto',
+      label: 'Auto-detect (AI)',
+    },
+
+    {
       value: 'promotional_sale',
       label: 'Promotional Sale',
-    },
-
-    {
-      value: 'product_launch',
-      label: 'Product Launch',
-    },
-
-    {
-      value: 'festival_campaign',
-      label: 'Festival Campaign',
     },
 
     {
@@ -539,8 +552,38 @@ export function getEmailCampaignTypes() {
     },
 
     {
+      value: 'product_launch',
+      label: 'Product Launch',
+    },
+
+    {
       value: 'product_announcement',
       label: 'Product Announcement',
+    },
+
+    {
+      value: 'festival_campaign',
+      label: 'Festival Campaign',
+    },
+
+    {
+      value: 'welcome_email',
+      label: 'Welcome Email',
+    },
+
+    {
+      value: 'newsletter',
+      label: 'Newsletter',
+    },
+
+    {
+      value: 're_engagement',
+      label: 'Re-engagement',
+    },
+
+    {
+      value: 'abandoned_cart',
+      label: 'Abandoned Cart',
     },
 
     {

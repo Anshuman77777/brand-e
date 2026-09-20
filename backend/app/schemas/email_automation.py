@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -30,8 +30,9 @@ class EmailAutomationUpdate(BaseModel):
 
 
 class EmailGenerateRequest(BaseModel):
-    campaign_type: str
-    audience: str
+    campaign_type: Optional[str] = "auto"
+    audience: str = "all_customers"
+    product_ids: Optional[List[str]] = None
     product_name: Optional[str] = None
     product_description: Optional[str] = None
     offer: Optional[str] = None

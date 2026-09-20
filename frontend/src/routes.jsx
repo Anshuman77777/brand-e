@@ -19,7 +19,6 @@ import UserManualPage from './pages/UserManualPage'
 */
 
 import EmailAutomationPage from './pages/EmailAutomationPage'
-import SMSAutomationPage from './pages/SMSAutomationPage'
 
 import AuthForm from './components/AuthForm'
 
@@ -180,16 +179,6 @@ export default function AppRoutes() {
         />
 
 
-        {/* =========================================================
-            SMS CUSTOMER FOLLOW-UP
-        ========================================================= */}
-
-        <Route
-          path="/sms-automation"
-          element={
-            <SMSAutomationPage />
-          }
-        />
 
 
         {/* =========================================================

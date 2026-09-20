@@ -1,5 +1,14 @@
 import os
-import requests
+import smtplib
+
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+
+from dotenv import load_dotenv
+
+
+# Load environment variables
+load_dotenv("backend.env")
 
 
 def send_email(
@@ -7,47 +16,123 @@ def send_email(
     subject: str,
     html_content: str,
 ):
-    provider = os.getenv("EMAIL_PROVIDER", "resend")
+    """
+    Send an HTML email using SMTP.
+    """
 
-    if provider == "resend":
-        return send_with_resend(
-            to_email=to_email,
-            subject=subject,
-            html_content=html_content,
-        )
-
-    raise ValueError(f"Unsupported email provider: {provider}")
-
-
-def send_with_resend(
-    to_email: str,
-    subject: str,
-    html_content: str,
-):
-    api_key = os.getenv("RESEND_API_KEY")
-    from_email = os.getenv("EMAIL_FROM")
-
-    if not api_key:
-        raise ValueError("RESEND_API_KEY is not configured")
-
-    if not from_email:
-        raise ValueError("EMAIL_FROM is not configured")
-
-    response = requests.post(
-        "https://api.resend.com/emails",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "from": from_email,
-            "to": [to_email],
-            "subject": subject,
-            "html": html_content,
-        },
-        timeout=30,
+    smtp_host = os.getenv("SMTP_HOST")
+    smtp_port = int(
+        os.getenv("SMTP_PORT", "587")
+    )
+    smtp_username = os.getenv(
+        "SMTP_USERNAME"
+    )
+    smtp_password = os.getenv(
+        "SMTP_PASSWORD"
     )
 
-    response.raise_for_status()
+    from_email = os.getenv(
+        "EMAIL_FROM"
+    )
 
-    return response.json()
+    from_name = os.getenv(
+        "EMAIL_FROM_NAME",
+        "Brand-E",
+    )
+
+    # --------------------------------------------------------
+    # Validate configuration
+    # --------------------------------------------------------
+
+    if not smtp_host:
+        raise RuntimeError(
+            "SMTP_HOST is not configured in backend.env"
+        )
+
+    if not smtp_username:
+        raise RuntimeError(
+            "SMTP_USERNAME is not configured in backend.env"
+        )
+
+    if not smtp_password:
+        raise RuntimeError(
+            "SMTP_PASSWORD is not configured in backend.env"
+        )
+
+    if not from_email:
+        raise RuntimeError(
+            "EMAIL_FROM is not configured in backend.env"
+        )
+
+    # --------------------------------------------------------
+    # Create email
+    # --------------------------------------------------------
+
+    message = MIMEMultipart(
+        "alternative"
+    )
+
+    message["From"] = (
+        f"{from_name} <{from_email}>"
+    )
+
+    message["To"] = to_email
+    message["Subject"] = subject
+
+    # Plain-text fallback
+    plain_text = (
+        html_content
+        .replace("<br>", "\n")
+        .replace("<br/>", "\n")
+        .replace("<br />", "\n")
+    )
+
+    message.attach(
+        MIMEText(
+            plain_text,
+            "plain",
+            "utf-8",
+        )
+    )
+
+    # HTML version
+    message.attach(
+        MIMEText(
+            html_content,
+            "html",
+            "utf-8",
+        )
+    )
+
+    # --------------------------------------------------------
+    # Connect to SMTP server
+    # --------------------------------------------------------
+
+    with smtplib.SMTP(
+        smtp_host,
+        smtp_port,
+        timeout=30,
+    ) as server:
+
+        server.ehlo()
+
+        server.starttls()
+
+        server.ehlo()
+
+        server.login(
+            smtp_username,
+            smtp_password,
+        )
+
+        server.sendmail(
+            from_email,
+            [to_email],
+            message.as_string(),
+        )
+
+    return {
+        "success": True,
+        "to": to_email,
+        "subject": subject,
+    }

@@ -45,11 +45,6 @@ const navigation = [
         path: '/email-automation',
         icon: 'mail',
       },
-      {
-        name: 'SMS Automation',
-        path: '/sms-automation',
-        icon: 'sms',
-      },
     ],
   },
 ]
@@ -152,19 +147,6 @@ function Icon({ type }) {
       </svg>
     ),
 
-    // SMS Automation
-    sms: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M20 11.5a7.5 7.5 0 01-7.5 7.5H8l-4 2 1.5-4A7.5 7.5 0 1112.5 4H13a7.5 7.5 0 017 7.5z" />
-        <path d="M8 10h8" />
-        <path d="M8 14h5" />
-      </svg>
-    ),
 
     settings: (
       <svg

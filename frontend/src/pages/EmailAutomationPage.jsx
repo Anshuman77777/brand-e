@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react'
 
 import {
@@ -11,7 +10,13 @@ import {
   scheduleEmailAutomation,
   generateEmailContent,
   sendTestEmail,
+  sendEmailCampaign,
 } from '../services/emailAutomationService'
+
+import {
+  getProductCatalogue,
+  normalizeProductImageUrl,
+} from '../services/productService'
 
 
 /* =========================================================
@@ -27,13 +32,7 @@ function MailIcon() {
       stroke="currentColor"
       strokeWidth="1.8"
     >
-      <rect
-        x="3"
-        y="5"
-        width="18"
-        height="14"
-        rx="2"
-      />
+      <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
     </svg>
   )
@@ -90,6 +89,23 @@ function SparklesIcon() {
 }
 
 
+function BoxIcon() {
+  return (
+    <svg
+      className="h-6 w-6 text-slate-300"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
+      <path d="M21 8l-9-5-9 5 9 5 9-5z" />
+      <path d="M3 8v8l9 5 9-5V8" />
+      <path d="M12 13v8" />
+    </svg>
+  )
+}
+
+
 function CalendarIcon() {
   return (
     <svg
@@ -99,13 +115,7 @@ function CalendarIcon() {
       stroke="currentColor"
       strokeWidth="1.8"
     >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="17"
-        rx="2"
-      />
+      <rect x="3" y="4" width="18" height="17" rx="2" />
       <path d="M16 2v4M8 2v4M3 9h18" />
     </svg>
   )
@@ -122,11 +132,7 @@ function UsersIcon() {
       strokeWidth="1.8"
     >
       <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle
-        cx="9"
-        cy="7"
-        r="4"
-      />
+      <circle cx="9" cy="7" r="4" />
       <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
     </svg>
   )
@@ -198,24 +204,44 @@ function XIcon() {
 
 const CAMPAIGN_TYPES = [
   {
+    value: 'auto',
+    label: 'Auto-detect (AI)',
+  },
+  {
     value: 'promotional_sale',
     label: 'Promotional Sale',
-  },
-  {
-    value: 'product_launch',
-    label: 'Product Launch',
-  },
-  {
-    value: 'festival_campaign',
-    label: 'Festival Campaign',
   },
   {
     value: 'limited_offer',
     label: 'Limited-Time Offer',
   },
   {
+    value: 'product_launch',
+    label: 'Product Launch',
+  },
+  {
     value: 'product_announcement',
     label: 'Product Announcement',
+  },
+  {
+    value: 'festival_campaign',
+    label: 'Festival Campaign',
+  },
+  {
+    value: 'welcome_email',
+    label: 'Welcome Email',
+  },
+  {
+    value: 'newsletter',
+    label: 'Newsletter',
+  },
+  {
+    value: 're_engagement',
+    label: 'Re-engagement',
+  },
+  {
+    value: 'abandoned_cart',
+    label: 'Abandoned Cart',
   },
   {
     value: 'custom',
@@ -250,10 +276,8 @@ const AUDIENCES = [
 
 const INITIAL_FORM = {
   name: '',
-  campaignType: 'promotional_sale',
+  campaignType: 'auto',
   audience: 'all_customers',
-  productName: '',
-  productDescription: '',
   offer: '',
   instruction: '',
   emailSubject: '',
@@ -270,33 +294,33 @@ export default function EmailAutomationPage() {
 
   const [automations, setAutomations] = useState([])
 
-  const [form, setForm] = useState(
-    INITIAL_FORM
-  )
+  const [form, setForm] = useState(INITIAL_FORM)
 
-  const [testEmail, setTestEmail] =
-    useState('')
+  const [testEmail, setTestEmail] = useState('')
 
-  const [loading, setLoading] =
-    useState(true)
+  const [loading, setLoading] = useState(true)
 
-  const [saving, setSaving] =
-    useState(false)
+  const [saving, setSaving] = useState(false)
 
-  const [generating, setGenerating] =
-    useState(false)
+  const [generating, setGenerating] = useState(false)
 
-  const [sendingTest, setSendingTest] =
-    useState(false)
+  const [sendingTest, setSendingTest] = useState(false)
 
-  const [error, setError] =
-    useState('')
+  const [sendingCampaign, setSendingCampaign] = useState(false)
 
-  const [success, setSuccess] =
-    useState('')
+  const [error, setError] = useState('')
 
-  const [showPreview, setShowPreview] =
-    useState(false)
+  const [success, setSuccess] = useState('')
+
+  const [showPreview, setShowPreview] = useState(false)
+
+  const [catalogueProducts, setCatalogueProducts] = useState([])
+
+  const [selectedProductIds, setSelectedProductIds] = useState([])
+
+  const [catalogueLoading, setCatalogueLoading] = useState(true)
+
+  const [generationMeta, setGenerationMeta] = useState(null)
 
 
   /* =======================================================
@@ -308,45 +332,90 @@ export default function EmailAutomationPage() {
       setLoading(true)
       setError('')
 
-      const data =
-        await getEmailAutomations()
+      const data = await getEmailAutomations()
 
       setAutomations(data || [])
 
     } catch (err) {
+
       setError(
         err?.message ||
         'Unable to load email campaigns.'
       )
+
     } finally {
+
       setLoading(false)
+
     }
   }
 
 
   useEffect(() => {
     loadAutomations()
+    loadCatalogue()
   }, [])
+
+
+  /* =======================================================
+     LOAD PRODUCT CATALOGUE
+  ======================================================= */
+
+  async function loadCatalogue() {
+    try {
+      setCatalogueLoading(true)
+
+      const { data, error } =
+        await getProductCatalogue()
+
+      if (!error && data) {
+        setCatalogueProducts(
+          data.products || []
+        )
+      }
+    } catch {
+      // catalogue is non-blocking for generation
+    } finally {
+      setCatalogueLoading(false)
+    }
+  }
+
+
+  function toggleProduct(productId) {
+    setSelectedProductIds((current) =>
+      current.includes(productId)
+        ? current.filter(
+            (id) => id !== productId
+          )
+        : [...current, productId]
+    )
+  }
 
 
   /* =======================================================
      FORM HELPERS
   ======================================================= */
 
-  function updateField(
-    field,
-    value
-  ) {
+  function updateField(field, value) {
+
     setForm((current) => ({
       ...current,
       [field]: value,
     }))
+
   }
 
 
   function resetForm() {
+
     setForm(INITIAL_FORM)
+
     setShowPreview(false)
+
+    setSelectedProductIds([])
+
+    setGenerationMeta(null)
+
   }
 
 
@@ -357,54 +426,75 @@ export default function EmailAutomationPage() {
   async function handleGenerate() {
 
     if (!form.instruction.trim()) {
+
       setError(
         'Please enter instructions for the AI.'
       )
+
       return
+
     }
+
 
     try {
 
       setGenerating(true)
+
       setError('')
+
       setSuccess('')
+
 
       const result =
         await generateEmailContent({
+
           campaignType:
             form.campaignType,
 
           audience:
             form.audience,
 
-          productName:
-            form.productName,
-
-          productDescription:
-            form.productDescription,
+          productIds:
+            selectedProductIds,
 
           offer:
             form.offer,
 
           instruction:
             form.instruction,
+
         })
+
+
+      updateField(
+        'campaignType',
+        result?.campaign_type ||
+          form.campaignType
+      )
+
+
+      setGenerationMeta(result || null)
+
 
       updateField(
         'emailSubject',
         result?.subject || ''
       )
 
+
       updateField(
         'emailContent',
         result?.content || ''
       )
 
+
       setShowPreview(true)
+
 
       setSuccess(
         'Email generated successfully.'
       )
+
 
     } catch (err) {
 
@@ -414,8 +504,11 @@ export default function EmailAutomationPage() {
       )
 
     } finally {
+
       setGenerating(false)
+
     }
+
   }
 
 
@@ -423,48 +516,69 @@ export default function EmailAutomationPage() {
      CREATE CAMPAIGN
   ======================================================= */
 
-  async function handleCreate(
-    event
-  ) {
+  async function handleCreate(event) {
+
     event.preventDefault()
 
+
     if (!form.name.trim()) {
+
       setError(
         'Please enter a campaign name.'
       )
+
       return
+
     }
 
+
     if (!form.instruction.trim()) {
+
       setError(
         'Please enter campaign instructions.'
       )
+
       return
+
     }
 
+
     if (!form.emailSubject.trim()) {
+
       setError(
         'Please generate or enter an email subject.'
       )
+
       return
+
     }
 
+
     if (!form.emailContent.trim()) {
+
       setError(
         'Please generate or enter email content.'
       )
+
       return
+
     }
+
 
     try {
 
       setSaving(true)
+
       setError('')
+
       setSuccess('')
+
 
       const created =
         await createEmailAutomation({
-          name: form.name,
+
+          name:
+            form.name,
 
           campaign_type:
             form.campaignType,
@@ -472,7 +586,8 @@ export default function EmailAutomationPage() {
           audience:
             form.audience,
 
-          product_id: null,
+          product_id:
+            null,
 
           offer:
             form.offer || null,
@@ -497,7 +612,9 @@ export default function EmailAutomationPage() {
             form.scheduleAt
               ? 'scheduled'
               : 'draft',
+
         })
+
 
       setAutomations(
         (current) => [
@@ -506,11 +623,14 @@ export default function EmailAutomationPage() {
         ]
       )
 
+
       resetForm()
+
 
       setSuccess(
         'Email marketing campaign created successfully.'
       )
+
 
     } catch (err) {
 
@@ -520,8 +640,112 @@ export default function EmailAutomationPage() {
       )
 
     } finally {
+
       setSaving(false)
+
     }
+
+  }
+
+
+  /* =======================================================
+     SEND CAMPAIGN TO DATABASE CUSTOMERS
+  ======================================================= */
+
+  async function handleSendCampaign() {
+
+    if (!form.emailSubject.trim()) {
+
+      setError(
+        'Email subject is required before sending.'
+      )
+
+      return
+
+    }
+
+
+    if (!form.emailContent.trim()) {
+
+      setError(
+        'Email content is required before sending.'
+      )
+
+      return
+
+    }
+
+
+    const confirmed =
+      window.confirm(
+        'Send this campaign to all opted-in customers with an email address?'
+      )
+
+
+    if (!confirmed) {
+      return
+    }
+
+
+    try {
+
+      setSendingCampaign(true)
+
+      setError('')
+
+      setSuccess('')
+
+
+      const result =
+        await sendEmailCampaign({
+
+          subject:
+            form.emailSubject,
+
+          content:
+            form.emailContent,
+
+        })
+
+
+      const sentCount =
+        result?.sent_count ?? 0
+
+      const failedCount =
+        result?.failed_count ?? 0
+
+      const totalRecipients =
+        result?.total_recipients ?? 0
+
+
+      if (failedCount > 0) {
+
+        setSuccess(
+          `Campaign processed: ${sentCount} sent, ${failedCount} failed, out of ${totalRecipients} recipient(s).`
+        )
+
+      } else {
+
+        setSuccess(
+          `Campaign sent successfully to ${sentCount} customer(s).`
+        )
+
+      }
+
+
+    } catch (err) {
+
+      setError(
+        err?.message ||
+        'Unable to send campaign.'
+      )
+
+    } finally {
+
+      setSendingCampaign(false)
+
+    }
+
   }
 
 
@@ -529,27 +753,30 @@ export default function EmailAutomationPage() {
      DELETE
   ======================================================= */
 
-  async function handleDelete(
-    automationId
-  ) {
+  async function handleDelete(automationId) {
 
     const confirmed =
       window.confirm(
         'Are you sure you want to delete this campaign?'
       )
 
+
     if (!confirmed) {
       return
     }
 
+
     try {
 
       setError('')
+
       setSuccess('')
+
 
       await deleteEmailAutomation(
         automationId
       )
+
 
       setAutomations(
         (current) =>
@@ -559,9 +786,11 @@ export default function EmailAutomationPage() {
           )
       )
 
+
       setSuccess(
         'Campaign deleted successfully.'
       )
+
 
     } catch (err) {
 
@@ -571,6 +800,7 @@ export default function EmailAutomationPage() {
       )
 
     }
+
   }
 
 
@@ -578,16 +808,17 @@ export default function EmailAutomationPage() {
      TOGGLE ACTIVE / PAUSED
   ======================================================= */
 
-  async function handleToggle(
-    automation
-  ) {
+  async function handleToggle(automation) {
 
     try {
 
       setError('')
+
       setSuccess('')
 
+
       let updated
+
 
       if (
         automation.status ===
@@ -608,6 +839,7 @@ export default function EmailAutomationPage() {
 
       }
 
+
       setAutomations(
         (current) =>
           current.map(
@@ -621,11 +853,13 @@ export default function EmailAutomationPage() {
           )
       )
 
+
       setSuccess(
         automation.status === 'active'
           ? 'Campaign paused.'
           : 'Campaign activated.'
       )
+
 
     } catch (err) {
 
@@ -633,7 +867,9 @@ export default function EmailAutomationPage() {
         err?.message ||
         'Unable to update campaign.'
       )
+
     }
+
   }
 
 
@@ -641,18 +877,18 @@ export default function EmailAutomationPage() {
      SCHEDULE
   ======================================================= */
 
-  async function handleSchedule(
-    automation
-  ) {
+  async function handleSchedule(automation) {
 
     const scheduleAt =
       window.prompt(
         'Enter schedule date and time. Example: 2026-09-10T10:00'
       )
 
+
     if (!scheduleAt) {
       return
     }
+
 
     try {
 
@@ -664,6 +900,7 @@ export default function EmailAutomationPage() {
           ).toISOString()
         )
 
+
       setAutomations(
         (current) =>
           current.map(
@@ -677,9 +914,11 @@ export default function EmailAutomationPage() {
           )
       )
 
+
       setSuccess(
         'Campaign scheduled successfully.'
       )
+
 
     } catch (err) {
 
@@ -687,7 +926,9 @@ export default function EmailAutomationPage() {
         err?.message ||
         'Unable to schedule campaign.'
       )
+
     }
+
   }
 
 
@@ -698,43 +939,65 @@ export default function EmailAutomationPage() {
   async function handleTestEmail() {
 
     if (!testEmail.trim()) {
+
       setError(
         'Enter a test email address.'
       )
+
       return
+
     }
 
+
     if (!form.emailSubject.trim()) {
+
       setError(
         'Email subject is required.'
       )
+
       return
+
     }
 
+
     if (!form.emailContent.trim()) {
+
       setError(
         'Email content is required.'
       )
+
       return
+
     }
+
 
     try {
 
       setSendingTest(true)
+
       setError('')
+
       setSuccess('')
 
+
       await sendTestEmail({
-        email: testEmail,
+
+        email:
+          testEmail,
+
         subject:
           form.emailSubject,
+
         content:
           form.emailContent,
+
       })
+
 
       setSuccess(
         'Test email sent successfully.'
       )
+
 
     } catch (err) {
 
@@ -744,8 +1007,11 @@ export default function EmailAutomationPage() {
       )
 
     } finally {
+
       setSendingTest(false)
+
     }
+
   }
 
 
@@ -808,12 +1074,14 @@ export default function EmailAutomationPage() {
 
             </div>
 
+
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
 
               Create marketing campaigns
               that feel like your brand.
 
             </h1>
+
 
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
 
@@ -825,6 +1093,7 @@ export default function EmailAutomationPage() {
             </p>
 
           </div>
+
 
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
 
@@ -849,6 +1118,7 @@ export default function EmailAutomationPage() {
             {error}
           </span>
 
+
           <button
             type="button"
             onClick={() =>
@@ -870,6 +1140,7 @@ export default function EmailAutomationPage() {
           <span>
             {success}
           </span>
+
 
           <button
             type="button"
@@ -948,6 +1219,7 @@ export default function EmailAutomationPage() {
 
             </div>
 
+
             <div>
 
               <h2 className="font-semibold text-slate-900">
@@ -978,6 +1250,7 @@ export default function EmailAutomationPage() {
               Campaign name
             </label>
 
+
             <input
               type="text"
               value={form.name}
@@ -1003,6 +1276,7 @@ export default function EmailAutomationPage() {
               <label className="mb-2 block text-sm font-medium text-slate-700">
                 Campaign type
               </label>
+
 
               <select
                 value={form.campaignType}
@@ -1038,6 +1312,7 @@ export default function EmailAutomationPage() {
               <label className="mb-2 block text-sm font-medium text-slate-700">
                 Audience
               </label>
+
 
               <select
                 value={form.audience}
@@ -1081,81 +1356,196 @@ export default function EmailAutomationPage() {
               </p>
 
               <p className="mt-1 text-xs text-slate-500">
-                Give the AI enough information to create
-                a relevant marketing campaign.
+                Products are pulled from your Product Catalogue
+                module, so emails always use real names, prices
+                and images.
               </p>
 
             </div>
 
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div>
 
-              <div>
-
-                <label className="mb-2 block text-xs font-medium text-slate-600">
-                  Product name
-                </label>
-
-                <input
-                  type="text"
-                  value={form.productName}
-                  onChange={(event) =>
-                    updateField(
-                      'productName',
-                      event.target.value
-                    )
-                  }
-                  placeholder="Ponds Moisturizer"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
-                />
-
-              </div>
+              <label className="mb-2 block text-xs font-medium text-slate-600">
+                Offer
+              </label>
 
 
-              <div>
-
-                <label className="mb-2 block text-xs font-medium text-slate-600">
-                  Offer
-                </label>
-
-                <input
-                  type="text"
-                  value={form.offer}
-                  onChange={(event) =>
-                    updateField(
-                      'offer',
-                      event.target.value
-                    )
-                  }
-                  placeholder="50% OFF"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
-                />
-
-              </div>
+              <input
+                type="text"
+                value={form.offer}
+                onChange={(event) =>
+                  updateField(
+                    'offer',
+                    event.target.value
+                  )
+                }
+                placeholder="e.g. 50% OFF, Buy 1 Get 1 Free"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+              />
 
             </div>
 
 
-            <div className="mt-4">
+            <div className="mt-5">
 
-              <label className="mb-2 block text-xs font-medium text-slate-600">
-                Product description
-              </label>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
 
-              <textarea
-                rows={3}
-                value={
-                  form.productDescription
-                }
-                onChange={(event) =>
-                  updateField(
-                    'productDescription',
-                    event.target.value
-                  )
-                }
-                placeholder="Describe the product, its benefits and anything important for the campaign."
-                className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400"
-              />
+                <label className="text-xs font-medium text-slate-600">
+                  Products from your catalogue
+                </label>
+
+
+                {selectedProductIds.length > 0 && (
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProductIds([])
+                    }
+                    className="text-xs font-medium text-violet-600 hover:text-violet-700"
+                  >
+
+                    Clear selection (
+                    {selectedProductIds.length}
+                    )
+
+                  </button>
+
+                )}
+
+              </div>
+
+
+              <p className="mb-3 text-xs text-slate-500">
+                Select the products to feature, or leave
+                empty and the AI will pick the most relevant
+                ones from your catalogue automatically.
+              </p>
+
+
+              {catalogueLoading && (
+
+                <p className="text-xs text-slate-400">
+                  Loading your catalogue...
+                </p>
+
+              )}
+
+
+              {!catalogueLoading &&
+                catalogueProducts.length === 0 && (
+
+                  <p className="rounded-xl bg-white px-4 py-3 text-xs text-slate-500">
+                    No products in your catalogue yet. Add
+                    products in the Product Catalogue module
+                    — the AI will then use them in your
+                    emails.
+                  </p>
+
+                )}
+
+
+              {catalogueProducts.length > 0 && (
+
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+
+                  {catalogueProducts.map(
+                    (product) => {
+
+                      const isSelected =
+                        selectedProductIds.includes(
+                          product.id
+                        )
+
+
+                      return (
+
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() =>
+                            toggleProduct(
+                              product.id
+                            )
+                          }
+                          className={`flex flex-col overflow-hidden rounded-xl border bg-white text-left transition ${
+                            isSelected
+                              ? 'border-violet-500 ring-2 ring-violet-200'
+                              : 'border-slate-200 hover:border-violet-300'
+                          }`}
+                        >
+
+                          <div className="flex h-20 w-full items-center justify-center overflow-hidden bg-slate-50">
+
+                            {product.imageUrl ? (
+
+                              <img
+                                src={normalizeProductImageUrl(
+                                  product.imageUrl
+                                )}
+                                alt={product.name}
+                                className="h-full w-full object-cover"
+                                onError={(event) => {
+                                  event.currentTarget.style.display =
+                                    'none'
+                                }}
+                              />
+
+                            ) : (
+
+                              <BoxIcon />
+
+                            )}
+
+                          </div>
+
+
+                          <div className="flex flex-1 flex-col gap-0.5 p-2.5">
+
+                            <p className="truncate text-xs font-semibold text-slate-800">
+
+                              {product.name}
+
+                            </p>
+
+
+                            <p className="text-[11px] text-slate-500">
+
+                              {product.currency}{' '}
+                              {Number(
+                                product.price
+                              ).toLocaleString()}
+
+                            </p>
+
+
+                            <span
+                              className={`mt-1 w-fit rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                                isSelected
+                                  ? 'bg-violet-100 text-violet-700'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+
+                              {isSelected
+                                ? 'Selected'
+                                : 'Select'}
+
+                            </span>
+
+                          </div>
+
+                        </button>
+
+                      )
+
+                    }
+                  )}
+
+                </div>
+
+              )}
 
             </div>
 
@@ -1171,6 +1561,7 @@ export default function EmailAutomationPage() {
               <label className="text-sm font-medium text-slate-700">
                 AI campaign instruction
               </label>
+
 
               <span className="flex items-center gap-1 text-xs font-medium text-violet-600">
 
@@ -1195,6 +1586,7 @@ export default function EmailAutomationPage() {
               placeholder="Example: Create an exciting email announcing 50% OFF on our moisturizer. Make it premium, friendly and urgent without sounding spammy. Include a strong call to action."
               className="w-full resize-none rounded-2xl border border-violet-200 bg-violet-50/40 px-4 py-4 text-sm leading-6 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
             />
+
 
             <div className="mt-2 flex justify-between text-xs text-slate-400">
 
@@ -1233,6 +1625,54 @@ export default function EmailAutomationPage() {
           </div>
 
 
+          {/* GENERATION META */}
+
+          {generationMeta && (
+
+            <div className="rounded-2xl border border-violet-200 bg-violet-50/60 px-5 py-4 text-sm text-slate-700">
+
+              <p className="flex flex-wrap items-center gap-2">
+
+                <span className="font-semibold text-slate-900">
+                  Campaign type:
+                </span>
+
+                <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                  {generationMeta.campaign_type_label ||
+                    getCampaignTypeLabel(
+                      generationMeta.campaign_type
+                    )}
+                </span>
+
+                {generationMeta.type_source ===
+                  'ai' && (
+                  <span className="text-xs text-violet-600">
+                    detected automatically by AI
+                  </span>
+                )}
+
+              </p>
+
+
+              {generationMeta.products_used &&
+                generationMeta.products_used.length >
+                  0 && (
+                  <p className="mt-2 text-xs text-slate-500">
+                    Products used from your catalogue:{' '}
+                    {generationMeta.products_used
+                      .map(
+                        (product) =>
+                          product.name
+                      )
+                      .join(', ')}
+                  </p>
+                )}
+
+            </div>
+
+          )}
+
+
           {/* EMAIL EDITOR */}
 
           {(showPreview ||
@@ -1256,6 +1696,7 @@ export default function EmailAutomationPage() {
 
                 </div>
 
+
                 <button
                   type="button"
                   onClick={() =>
@@ -1265,9 +1706,11 @@ export default function EmailAutomationPage() {
                   }
                   className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600"
                 >
+
                   {showPreview
                     ? 'Hide Preview'
                     : 'Show Preview'}
+
                 </button>
 
               </div>
@@ -1280,6 +1723,7 @@ export default function EmailAutomationPage() {
                   <label className="mb-2 block text-xs font-medium text-slate-600">
                     Email subject
                   </label>
+
 
                   <input
                     type="text"
@@ -1304,6 +1748,7 @@ export default function EmailAutomationPage() {
                   <label className="mb-2 block text-xs font-medium text-slate-600">
                     Email body
                   </label>
+
 
                   <textarea
                     rows={12}
@@ -1335,6 +1780,7 @@ export default function EmailAutomationPage() {
                     Preview
                   </p>
 
+
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
                     <div className="border-b border-slate-100 bg-slate-50 px-5 py-4">
@@ -1350,6 +1796,7 @@ export default function EmailAutomationPage() {
 
                     </div>
 
+
                     <div className="px-6 py-8">
 
                       <div className="mx-auto max-w-2xl">
@@ -1357,11 +1804,11 @@ export default function EmailAutomationPage() {
                         <div className="mb-7 text-center">
 
                           <p className="text-xs font-bold tracking-[0.2em] text-violet-600">
-                            {form.campaignType ===
-                            'promotional_sale'
-                              ? 'SPECIAL OFFER'
-                              : 'BRAND-E CAMPAIGN'}
+                            {getCampaignBadge(
+                              form.campaignType
+                            )}
                           </p>
+
 
                           {form.offer && (
 
@@ -1375,8 +1822,10 @@ export default function EmailAutomationPage() {
 
 
                         <div className="whitespace-pre-wrap text-sm leading-7 text-slate-600">
+
                           {form.emailContent ||
                             'Your email content will appear here.'}
+
                         </div>
 
 
@@ -1418,6 +1867,7 @@ export default function EmailAutomationPage() {
 
               </div>
 
+
               <div>
 
                 <p className="font-semibold text-slate-800">
@@ -1450,14 +1900,14 @@ export default function EmailAutomationPage() {
           </div>
 
 
-          {/* CREATE */}
+          {/* CREATE + SEND */}
 
-          <div className="flex justify-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
 
             <button
               type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={saving || sendingCampaign}
+              className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
 
               <PlusIcon />
@@ -1465,6 +1915,27 @@ export default function EmailAutomationPage() {
               {saving
                 ? 'Creating...'
                 : 'Create Campaign'}
+
+            </button>
+
+
+            <button
+              type="button"
+              onClick={handleSendCampaign}
+              disabled={
+                sendingCampaign ||
+                saving ||
+                !form.emailSubject.trim() ||
+                !form.emailContent.trim()
+              }
+              className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+
+              <SendIcon />
+
+              {sendingCampaign
+                ? 'Sending Campaign...'
+                : 'Send Campaign to Customers'}
 
             </button>
 
@@ -1488,6 +1959,7 @@ export default function EmailAutomationPage() {
             <SendIcon />
 
           </div>
+
 
           <div>
 
@@ -1559,8 +2031,11 @@ export default function EmailAutomationPage() {
 
           </div>
 
+
           <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold text-slate-600">
+
             {automations.length}
+
           </div>
 
         </div>
@@ -1588,9 +2063,11 @@ export default function EmailAutomationPage() {
 
                 </div>
 
+
                 <h3 className="font-semibold text-slate-800">
                   No campaigns yet
                 </h3>
+
 
                 <p className="mt-1 text-sm text-slate-500">
                   Create your first marketing campaign above.
@@ -1633,6 +2110,7 @@ export default function EmailAutomationPage() {
                             <h3 className="font-semibold text-slate-900">
                               {automation.name}
                             </h3>
+
 
                             <span
                               className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
@@ -1712,6 +2190,7 @@ export default function EmailAutomationPage() {
 
                         </div>
 
+
                         <p className="mt-2 text-xs font-medium text-slate-700">
 
                           {automation.schedule_at
@@ -1737,6 +2216,7 @@ export default function EmailAutomationPage() {
 
                         </div>
 
+
                         <p className="mt-2 text-xs font-medium text-slate-700">
 
                           {getAudienceLabel(
@@ -1760,6 +2240,7 @@ export default function EmailAutomationPage() {
 
                         </div>
 
+
                         <p className="mt-2 text-xs font-medium text-slate-700">
 
                           {automation.offer ||
@@ -1781,6 +2262,7 @@ export default function EmailAutomationPage() {
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                           Email subject
                         </p>
+
 
                         <p className="mt-1 text-sm font-semibold text-slate-800">
                           {automation.email_subject}
@@ -1883,9 +2365,7 @@ export default function EmailAutomationPage() {
    HELPERS
 ========================================================= */
 
-function getAudienceLabel(
-  value
-) {
+function getAudienceLabel(value) {
 
   const found =
     AUDIENCES.find(
@@ -1893,9 +2373,52 @@ function getAudienceLabel(
         item.value === value
     )
 
+
   return (
     found?.label ||
     value ||
     'Audience'
   )
+
+}
+
+
+function getCampaignTypeLabel(value) {
+
+  const found =
+    CAMPAIGN_TYPES.find(
+      (item) =>
+        item.value === value
+    )
+
+
+  return (
+    found?.label ||
+    value ||
+    'Custom Campaign'
+  )
+
+}
+
+
+function getCampaignBadge(value) {
+
+  const badges = {
+    promotional_sale: 'SPECIAL OFFER',
+    limited_offer: 'LAST CHANCE',
+    product_launch: 'JUST ARRIVED',
+    product_announcement: 'NEWS',
+    festival_campaign: "SEASON'S GREETINGS",
+    welcome_email: 'WELCOME',
+    newsletter: 'INSIDE THIS EDITION',
+    re_engagement: 'WE MISSED YOU',
+    abandoned_cart: 'YOUR CART',
+  }
+
+
+  return (
+    badges[value] ||
+    'BRAND-E CAMPAIGN'
+  )
+
 }
