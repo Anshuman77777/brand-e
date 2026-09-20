@@ -24,6 +24,7 @@ import logging
 import os
 import uuid
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlparse
 
 import httpx
 from supabase import create_client
@@ -56,6 +57,7 @@ IMAGE_UPLOAD_PROVIDER: str = os.getenv("IMAGE_UPLOAD_PROVIDER", "supabase").lowe
 
 GRAPH_API_BASE = "https://graph.instagram.com/v21.0"
 GRAPH_API_TIMEOUT = 30.0  # seconds
+STORY_MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024
 
 
 def is_instagram_configured(user_id: str | None = None) -> Dict[str, Any]:
@@ -400,3 +402,80 @@ def publish_instagram_post(image_url: str, caption: str, account: InstagramAccou
     post_id = result["id"]
     permalink = get_post_permalink(post_id, account)
     return {"post_id": post_id, "permalink": permalink or ""}
+
+
+def validate_story_image_url(image_url: str) -> None:
+    """Validate the public JPEG URL and size required by Instagram Stories."""
+    parsed = urlparse(image_url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError("A valid public Story image URL is required.")
+    if parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
+        raise ValueError("Story image URL must be publicly accessible.")
+
+    try:
+        with httpx.Client(timeout=GRAPH_API_TIMEOUT, follow_redirects=True) as client:
+            response = client.head(image_url)
+    except httpx.TimeoutException as exc:
+        raise RuntimeError("Story image URL validation timed out. Please try again.") from exc
+    except httpx.RequestError as exc:
+        raise RuntimeError("Unable to access the Story image URL.") from exc
+
+    if not response.is_success:
+        raise ValueError("Story image URL is not publicly accessible.")
+
+    content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "image/jpeg":
+        raise ValueError("Story images must be JPEG files.")
+
+    content_length = response.headers.get("content-length")
+    if content_length is None:
+        raise ValueError("Story image size could not be verified.")
+    try:
+        size_bytes = int(content_length)
+    except ValueError as exc:
+        raise ValueError("Story image size could not be verified.") from exc
+    if size_bytes <= 0:
+        raise ValueError("Story image cannot be empty.")
+    if size_bytes > STORY_MAX_FILE_SIZE_BYTES:
+        raise ValueError("Story images must be 8 MB or smaller.")
+
+
+def create_story_media_container(image_url: str, account: InstagramAccount) -> str:
+    """Create an Instagram Stories media container."""
+    url = f"{GRAPH_API_BASE}/{account.instagram_business_id}/media"
+    params = {
+        "image_url": image_url,
+        "media_type": "STORIES",
+        "access_token": account.access_token,
+    }
+
+    try:
+        with httpx.Client(timeout=GRAPH_API_TIMEOUT) as client:
+            response = client.post(url, params=params)
+    except httpx.TimeoutException as exc:
+        raise RuntimeError("Request to Instagram API timed out. Please try again.") from exc
+    except httpx.RequestError as exc:
+        raise RuntimeError(f"Network error reaching Instagram API: {exc}") from exc
+
+    try:
+        body = response.json()
+    except Exception as exc:
+        raise RuntimeError(
+            f"Instagram API returned an unreadable response (status {response.status_code})."
+        ) from exc
+
+    if not response.is_success:
+        raise RuntimeError(f"Instagram API returned status {response.status_code}: {body}")
+
+    creation_id = body.get("id")
+    if not creation_id:
+        raise RuntimeError("Instagram API did not return a Story media container ID.")
+    return str(creation_id)
+
+
+def publish_instagram_story(image_url: str, account: InstagramAccount) -> Dict[str, str]:
+    """Validate, create, and publish an Instagram image Story."""
+    validate_story_image_url(image_url)
+    creation_id = create_story_media_container(image_url, account)
+    result = publish_media_container(creation_id, account)
+    return {"story_id": result["id"]}

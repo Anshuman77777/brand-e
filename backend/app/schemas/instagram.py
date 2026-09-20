@@ -16,10 +16,20 @@ class InstagramPublishRequest(BaseModel):
     caption: str = Field(default="", description="Post caption including hashtags")
 
 
+class InstagramStoryPublishRequest(BaseModel):
+    image_url: str = Field(..., min_length=1, description="Publicly accessible JPEG Story image URL")
+
+
 class InstagramPublishResponse(BaseModel):
     success: bool
     post_id: Optional[str] = None
     permalink: Optional[str] = None
+    message: str
+
+
+class InstagramStoryPublishResponse(BaseModel):
+    success: bool
+    story_id: Optional[str] = None
     message: str
 
 

@@ -113,3 +113,30 @@ export async function publishToInstagram(imageUrl, caption) {
     }
   }
 }
+
+/**
+ * Upload a user-selected Story image, then publish its public URL.
+ * @param {File} file - User-selected JPEG or PNG image
+ * @returns {{ data: { success, story_id, message }, error }}
+ */
+export async function publishStoryToInstagram(file) {
+  try {
+    const uploadResult = await uploadImage(file)
+    if (uploadResult.error) return uploadResult
+
+    const response = await fetch(`${IG_BASE}/story/publish`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await getAuthHeaders()),
+      },
+      body: JSON.stringify({ image_url: uploadResult.data.public_url }),
+    })
+    return handleResponse(response)
+  } catch (err) {
+    return {
+      data: null,
+      error: new Error(err.message || 'Network error. Is the backend running?'),
+    }
+  }
+}

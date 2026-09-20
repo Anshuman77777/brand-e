@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import DailyIntelligenceCard from '../components/DailyIntelligenceCard'
+import TrendingInstagramPosts from '../components/TrendingInstagramPosts'
 import { useAuth } from '../hooks/useAuth'
 import {
   createDocument,
@@ -7,6 +8,7 @@ import {
   getUserDocuments,
 } from '../services/knowledgeService'
 import { supabase } from '../services/supabaseClient'
+import { userPreferences } from '../data/trendingInstagramPosts'
 
 function FileIcon() {
   return (
@@ -476,6 +478,11 @@ export default function HomePage() {
       </section>
 
       <DailyIntelligenceCard />
+
+      <TrendingInstagramPosts
+        topics={userPreferences.topics}
+        area={userPreferences.area}
+      />
 
       {/* ================= RAG ANALYTICS ================= */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
