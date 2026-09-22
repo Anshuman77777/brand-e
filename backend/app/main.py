@@ -13,6 +13,8 @@ from app.routers.studio import router as studio_router
 from app.routers.instagram import router as instagram_router
 from app.routers.products import router as products_router
 from app.routers.daily_intelligence import router as daily_intelligence_router
+from app.routers.analytics import router as analytics_router
+
 
 # Initialize FastAPI app
 app = FastAPI(title="Brand-E API", version="1.0.0")
@@ -43,5 +45,6 @@ app.include_router(agent_router)
 app.include_router(studio_router)
 app.include_router(instagram_router)
 app.include_router(products_router)
-daily_intelligence_router
 app.include_router(daily_intelligence_router)
+app.include_router(analytics_router)
+
