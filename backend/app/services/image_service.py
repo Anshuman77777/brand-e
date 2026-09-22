@@ -1,28 +1,24 @@
 """
-Modular image generation service.
+Modular AI image generation service.
 
-This service is intentionally provider-agnostic.  The `generate_marketing_image`
-function raises NotImplementedError until a real provider is configured, which
-the router converts into a clean 503 response.
+Currently supports:
+- Fal.ai
 
-To add a provider later, implement the function body and inject credentials
-via environment variables — no other code needs to change.
-
-Possible providers to plug in:
-  - Stability AI (https://platform.stability.ai)
-  - Replicate (https://replicate.com) — can run open-source models like SDXL
-  - Together AI image endpoints
-  - Local Stable Diffusion (e.g. via Automatic1111 API or ComfyUI)
-  - Fal.ai (has a generous free tier)
+The service returns raw image bytes so it can be used by the existing
+Brand-E backend without changing the rest of the application.
 """
+
 from __future__ import annotations
 
 import os
 from typing import Optional
+from urllib.request import urlopen
+
+import fal_client
 
 
-IMAGE_PROVIDER = os.getenv("IMAGE_GENERATION_PROVIDER", "")  # e.g. "stability", "replicate"
-IMAGE_API_KEY = os.getenv("IMAGE_GENERATION_API_KEY", "")
+IMAGE_PROVIDER = os.getenv("IMAGE_GENERATION_PROVIDER", "").strip().lower()
+IMAGE_API_KEY = os.getenv("IMAGE_GENERATION_API_KEY", "").strip()
 
 
 def is_image_generation_configured() -> bool:
@@ -38,69 +34,110 @@ def generate_marketing_image(
     """
     Generate a marketing image from a text prompt.
 
-    Args:
-        prompt:       The image generation prompt (from groq_service.generate_image_prompt).
-        aspect_ratio: Target aspect ratio (e.g. "1:1", "9:16", "16:9").
-        provider:     Override the default provider (optional).
-
     Returns:
-        Raw image bytes (PNG or JPEG).
-
-    Raises:
-        NotImplementedError: When no provider is configured.
-        RuntimeError:        On provider-level errors.
+        Raw image bytes.
     """
-    active_provider = provider or IMAGE_PROVIDER
+
+    active_provider = (
+        provider or IMAGE_PROVIDER
+    ).strip().lower()
 
     if not active_provider:
-        raise NotImplementedError(
-            "Image generation is not configured yet. "
-            "Set IMAGE_GENERATION_PROVIDER and IMAGE_GENERATION_API_KEY "
-            "in backend/.env to enable this feature. "
-            "Supported providers: stability, replicate, fal"
+        raise RuntimeError(
+            "Image generation is not configured. "
+            "Set IMAGE_GENERATION_PROVIDER and "
+            "IMAGE_GENERATION_API_KEY in backend.env."
         )
-
-    # ------------------------------------------------------------------
-    # Provider implementations — add new providers here
-    # ------------------------------------------------------------------
-    if active_provider == "stability":
-        return _generate_stability(prompt, aspect_ratio)
-
-    if active_provider == "replicate":
-        return _generate_replicate(prompt, aspect_ratio)
 
     if active_provider == "fal":
         return _generate_fal(prompt, aspect_ratio)
 
+    if active_provider == "stability":
+        raise NotImplementedError(
+            "Stability AI provider is not implemented yet."
+        )
+
+    if active_provider == "replicate":
+        raise NotImplementedError(
+            "Replicate provider is not implemented yet."
+        )
+
     raise NotImplementedError(
         f"Unknown image generation provider: '{active_provider}'. "
-        "Supported: stability, replicate, fal"
-    )
-
-
-# ---------------------------------------------------------------------------
-# Provider implementations (stubs — implement when provider is configured)
-# ---------------------------------------------------------------------------
-
-def _generate_stability(prompt: str, aspect_ratio: str) -> bytes:
-    """Stability AI image generation."""
-    raise NotImplementedError(
-        "Stability AI provider is not yet implemented. "
-        "See https://platform.stability.ai/docs/api-reference"
-    )
-
-
-def _generate_replicate(prompt: str, aspect_ratio: str) -> bytes:
-    """Replicate.com image generation (e.g. SDXL, Flux)."""
-    raise NotImplementedError(
-        "Replicate provider is not yet implemented. "
-        "See https://replicate.com/docs/reference/http"
+        "Supported providers: fal, stability, replicate."
     )
 
 
 def _generate_fal(prompt: str, aspect_ratio: str) -> bytes:
-    """Fal.ai image generation (free tier available)."""
-    raise NotImplementedError(
-        "Fal.ai provider is not yet implemented. "
-        "See https://fal.ai/models"
-    )
+    """
+    Generate an image using Fal.ai and return the image as bytes.
+    """
+
+    if not IMAGE_API_KEY:
+        raise RuntimeError(
+            "IMAGE_GENERATION_API_KEY is missing from backend.env."
+        )
+
+    # fal_client reads FAL_KEY from the environment.
+    os.environ["FAL_KEY"] = IMAGE_API_KEY
+
+    # Convert Brand-E aspect ratios into dimensions supported by the model.
+    size_map = {
+        "1:1": "square_hd",
+        "16:9": "landscape_16_9",
+        "9:16": "portrait_16_9",
+    }
+
+    image_size = size_map.get(aspect_ratio, "square_hd")
+
+    try:
+        result = fal_client.subscribe(
+            "fal-ai/flux/schnell",
+            arguments={
+                "prompt": prompt,
+                "image_size": image_size,
+                "num_images": 1,
+            },
+        )
+
+    except Exception as exc:
+        raise RuntimeError(
+            f"Fal.ai image generation failed: {exc}"
+        ) from exc
+
+    try:
+        images = result.get("images", [])
+
+        if not images:
+            raise RuntimeError(
+                "Fal.ai returned no images."
+            )
+
+        image_url = images[0].get("url")
+
+        if not image_url:
+            raise RuntimeError(
+                "Fal.ai returned an image without a URL."
+            )
+
+    except AttributeError as exc:
+        raise RuntimeError(
+            f"Unexpected Fal.ai response: {result}"
+        ) from exc
+
+    # Download the generated image.
+    try:
+        with urlopen(image_url, timeout=60) as response:
+            image_bytes = response.read()
+
+    except Exception as exc:
+        raise RuntimeError(
+            f"Could not download generated Fal.ai image: {exc}"
+        ) from exc
+
+    if not image_bytes:
+        raise RuntimeError(
+            "Fal.ai generated an empty image."
+        )
+
+    return image_bytes
