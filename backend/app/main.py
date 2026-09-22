@@ -21,6 +21,7 @@ from app.routers.daily_intelligence import router as daily_intelligence_router
 # Automation routers
 from app.routers.email_automation import router as email_automation_router
 from app.services.email_sender import run_email_scheduler
+from app.utils.youtube_searches import run_youtube_search_scheduler
 
 
 # ---------------------------------------------------------
@@ -31,8 +32,12 @@ from app.services.email_sender import run_email_scheduler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     scheduler_task = asyncio.create_task(run_email_scheduler())
+    youtube_search_scheduler_task = asyncio.create_task(
+        run_youtube_search_scheduler()
+    )
     yield
     scheduler_task.cancel()
+    youtube_search_scheduler_task.cancel()
 
 
 # Initialize FastAPI app
