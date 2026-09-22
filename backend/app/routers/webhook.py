@@ -7,6 +7,10 @@ from app.agent.llm_provider import AgentLLMProvider
 from app.analytics.instagram_users import run_instagram_user_analytics_safely
 from app.core.config import GROQ_API_KEY, GROQ_MODEL, VERIFY_TOKEN
 from app.repositories.instagram_accounts import get_by_business_id
+from app.services.email_recipient_capture import (
+    extract_emails,
+    save_recipient_emails,
+)
 from app.services.messaging import delete_comment, send_message, send_typing_action
 from app.utils.comment_moderation import has_moderation_rule_match
 
@@ -142,6 +146,27 @@ async def handle_dm(event: dict, instagram_business_id: str):
     sender_id = event["sender"]["id"]
     text = event["message"]["text"]
     print(f"DM received from sender {sender_id}")
+
+    # --------------------------------------------------------
+    # Capture any email address shared in the DM so email
+    # campaigns can be sent to this customer automatically.
+    # --------------------------------------------------------
+    try:
+        emails = extract_emails(text)
+        if emails:
+            result = await asyncio.to_thread(
+                save_recipient_emails,
+                account.user_id,
+                emails,
+                name=sender_id,
+            )
+            print(
+                f"Captured {result['inserted']} new email recipient(s) "
+                f"from DM {sender_id}: {emails}"
+            )
+    except Exception as exc:
+        print(f"Email capture from DM failed: {exc}")
+
     _schedule_instagram_user_analytics(account, event)
 
     provider = AgentLLMProvider(api_key=GROQ_API_KEY, model=GROQ_MODEL)
