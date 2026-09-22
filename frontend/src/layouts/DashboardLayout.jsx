@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
@@ -25,7 +26,7 @@ export default function DashboardLayout() {
         />
       </aside>
 
-      {/* ================= MAIN CONTENT AREA (OFFSET BY SIDEBAR, CENTERED) ================= */}
+      {/* ================= MAIN CONTENT AREA ================= */}
       <div
         className={`min-h-screen transition-[margin-left] duration-300 ease-in-out ${
           isSidebarHovered ? 'ml-[260px]' : 'ml-[68px]'

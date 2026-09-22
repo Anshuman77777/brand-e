@@ -1,18 +1,35 @@
+
 import { NavLink } from 'react-router-dom'
 
 const navigation = [
   {
     label: 'Overview',
     items: [
-      { name: 'Dashboard', path: '/', icon: 'grid' },
-      { name: 'AI Studio', path: '/studio', icon: 'sparkles' },
-      { name: 'Analytics', path: '/analytics', icon: 'chart' },
+      {
+        name: 'Dashboard',
+        path: '/',
+        icon: 'grid',
+      },
+      {
+        name: 'AI Studio',
+        path: '/studio',
+        icon: 'sparkles',
+      },
+      {
+        name: 'Analytics',
+        path: '/analytics',
+        icon: 'chart',
+      },
     ],
   },
   {
     label: 'Manage',
     items: [
-      { name: 'Leads', path: '/leads', icon: 'users' },
+      {
+        name: 'Leads',
+        path: '/leads',
+        icon: 'users',
+      },
       {
         name: 'Product Catalogue',
         path: '/product-catalogue',
@@ -23,12 +40,8 @@ const navigation = [
         path: '/comment-moderation',
         icon: 'message',
       },
-
-      // ==============================
-      // EMAIL AUTOMATION
-      // ==============================
       {
-        name: 'Email Automation',
+        name: 'Email Marketing',
         path: '/email-automation',
         icon: 'mail',
       },
@@ -115,9 +128,7 @@ function Icon({ type }) {
       </svg>
     ),
 
-    // =================================
-    // EMAIL ICON
-    // =================================
+    // Email Marketing
     mail: (
       <svg
         viewBox="0 0 24 24"
@@ -132,10 +143,10 @@ function Icon({ type }) {
           height="14"
           rx="2"
         />
-
-        <path d="m3 7 9 6 9-6" />
+        <path d="M3 7l9 6 9-6" />
       </svg>
     ),
+
 
     settings: (
       <svg
@@ -149,8 +160,14 @@ function Icon({ type }) {
         <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.1h-2.4v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L6 17l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H4v-2.4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9L5.3 8.6 7 6.9l.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.6v-.1h2.4v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.6 1h.1V14h-.1a1.7 1.7 0 00-1.6 1z" />
       </svg>
     ),
+
     help: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
         <path d="M5 4.5A2.5 2.5 0 017.5 2H20v17H7.5A2.5 2.5 0 015 21.5v-17z" />
         <path d="M5 4.5v17M9 6h7M9 10h7" />
       </svg>
@@ -164,14 +181,18 @@ function Icon({ type }) {
   )
 }
 
-export default function Sidebar({ user, onLogout, isExpanded = false }) {
+export default function Sidebar({
+  user,
+  onLogout,
+  isExpanded = false,
+}) {
   return (
     <div className="brand-sidebar flex h-screen flex-col justify-between overflow-hidden">
 
-      {/* ================= TOP SECTION (LOGO & NAVIGATION) ================= */}
+      {/* ================= TOP SECTION ================= */}
       <div className="flex flex-1 flex-col overflow-hidden min-h-0">
 
-        {/* Logo */}
+        {/* ================= LOGO ================= */}
         <div className="brand-logo flex items-center gap-3 overflow-hidden px-1 shrink-0">
           <div className="brand-logo-mark shrink-0">
             ✦
@@ -194,19 +215,28 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
           </div>
         </div>
 
-        {/* Scrollable Navigation */}
+        {/* ================= NAVIGATION ================= */}
         <nav className="flex-1 overflow-y-auto overflow-x-hidden pr-0.5">
+
           {navigation.map((section) => (
-            <div key={section.label} className="nav-section mb-4">
+            <div
+              key={section.label}
+              className="nav-section mb-4"
+            >
+
+              {/* Section title */}
               <p
                 className={`nav-section-title whitespace-nowrap transition-all duration-200 ${
-                  isExpanded ? 'opacity-100 h-auto mb-1.5' : 'opacity-0 h-0 mb-0 overflow-hidden'
+                  isExpanded
+                    ? 'opacity-100 h-auto mb-1.5'
+                    : 'opacity-0 h-0 mb-0 overflow-hidden'
                 }`}
               >
                 {section.label}
               </p>
 
               <div className="space-y-1">
+
                 {section.items.map((item) => (
                   <NavLink
                     key={item.path}
@@ -214,8 +244,14 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
                     end={item.path === '/'}
                     className={({ isActive }) =>
                       `nav-link ${
-                        isActive ? 'nav-link-active' : ''
-                      } ${!isExpanded ? 'justify-center px-0' : ''}`
+                        isActive
+                          ? 'nav-link-active'
+                          : ''
+                      } ${
+                        !isExpanded
+                          ? 'justify-center px-0'
+                          : ''
+                      }`
                     }
                     title={item.name}
                   >
@@ -232,31 +268,44 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
                     </span>
                   </NavLink>
                 ))}
+
               </div>
             </div>
           ))}
 
-          {/* Settings Section */}
+          {/* ================= SYSTEM SECTION ================= */}
           <div className="nav-section mb-3">
+
             <p
               className={`nav-section-title whitespace-nowrap transition-all duration-200 ${
-                isExpanded ? 'opacity-100 h-auto mb-1.5' : 'opacity-0 h-0 mb-0 overflow-hidden'
+                isExpanded
+                  ? 'opacity-100 h-auto mb-1.5'
+                  : 'opacity-0 h-0 mb-0 overflow-hidden'
               }`}
             >
               System
             </p>
 
             <div className="space-y-1">
+
+              {/* ================= SETTINGS ================= */}
               <NavLink
                 to="/settings"
                 className={({ isActive }) =>
                   `nav-link ${
-                    isActive ? 'nav-link-active' : ''
-                  } ${!isExpanded ? 'justify-center px-0' : ''}`
+                    isActive
+                      ? 'nav-link-active'
+                      : ''
+                  } ${
+                    !isExpanded
+                      ? 'justify-center px-0'
+                      : ''
+                  }`
                 }
                 title="Settings"
               >
                 <Icon type="settings" />
+
                 <span
                   className={`whitespace-nowrap transition-all duration-300 ease-in-out ${
                     isExpanded
@@ -268,16 +317,24 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
                 </span>
               </NavLink>
 
+              {/* ================= HELP CENTER ================= */}
               <NavLink
                 to="/help"
                 className={({ isActive }) =>
                   `nav-link ${
-                    isActive ? 'nav-link-active' : ''
-                  } ${!isExpanded ? 'justify-center px-0' : ''}`
+                    isActive
+                      ? 'nav-link-active'
+                      : ''
+                  } ${
+                    !isExpanded
+                      ? 'justify-center px-0'
+                      : ''
+                  }`
                 }
                 title="Help Center"
               >
                 <Icon type="help" />
+
                 <span
                   className={`whitespace-nowrap transition-all duration-300 ease-in-out ${
                     isExpanded
@@ -288,18 +345,27 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
                   Help Center
                 </span>
               </NavLink>
+
             </div>
           </div>
         </nav>
-
       </div>
 
-      {/* ================= USER FOOTER (PINNED TO BOTTOM) ================= */}
-      <div className={`sidebar-user shrink-0 overflow-hidden ${!isExpanded ? 'justify-center px-0' : ''}`}>
+      {/* ================= USER FOOTER ================= */}
+      <div
+        className={`sidebar-user shrink-0 overflow-hidden ${
+          !isExpanded
+            ? 'justify-center px-0'
+            : ''
+        }`}
+      >
+
+        {/* Avatar */}
         <div className="user-avatar shrink-0">
           {(user?.email?.[0] || 'U').toUpperCase()}
         </div>
 
+        {/* User Information */}
         <div
           className={`min-w-0 flex-1 transition-all duration-300 ease-in-out ${
             isExpanded
@@ -310,11 +376,13 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
           <p className="user-name whitespace-nowrap truncate">
             {user?.email?.split('@')[0] || 'User'}
           </p>
+
           <p className="user-email whitespace-nowrap truncate">
             {user?.email || 'Account'}
           </p>
         </div>
 
+        {/* Logout */}
         {isExpanded && (
           <button
             onClick={onLogout}
@@ -333,6 +401,7 @@ export default function Sidebar({ user, onLogout, isExpanded = false }) {
             </svg>
           </button>
         )}
+
       </div>
 
     </div>
