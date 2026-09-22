@@ -41,6 +41,9 @@ export function InstagramPostCard({ post, autoplay = false }) {
         <iframe ref={iframeRef} src={getYouTubeEmbedUrl(post.youtubeUrl, autoplay)} onLoad={autoplay ? startYouTubeShort : undefined} title={`${post.username} YouTube Short`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen scrolling="no" className="absolute inset-0 h-full w-full border-0" />
         <button type="button" onClick={togglePlayback} aria-label={isPlaying ? `Pause ${post.username} YouTube Short` : `Play ${post.username} YouTube Short`} className="absolute inset-0 z-10 cursor-pointer bg-transparent" />
       </div>
+      <a href={post.youtubeUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800">
+        Visit on YouTube
+      </a>
     </article>
   )
 }
