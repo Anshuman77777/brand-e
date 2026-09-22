@@ -188,7 +188,11 @@ def _utc_now_iso() -> str:
 def _send_due_campaigns_once() -> int:
     """Bulk-send every scheduled campaign whose time has come.
 
-    Returns the number of campaigns processed.
+    Exactly-once guarantee: the campaign is claimed atomically
+    (scheduled -> sending) BEFORE any email is sent, and is then
+    deactivated (sending -> sent/failed) AFTER exactly one send.
+    A claimed or deactivated campaign is never picked up again,
+    so it can never repeat-send on the next scheduler tick.
     """
     supabase = get_supabase_admin_client()
 
@@ -218,6 +222,40 @@ def _send_due_campaigns_once() -> int:
         if not campaign_id or not user_id or not subject or not content:
             continue
 
+        # ------------------------------------------------------
+        # CLAIM — atomically flip scheduled -> sending. If the
+        # row was already claimed (or its status changed), skip
+        # it so the campaign is never sent twice.
+        # ------------------------------------------------------
+        try:
+            claim = (
+                supabase.table("email_automations")
+                .update({"status": "sending"})
+                .eq("id", campaign_id)
+                .eq("status", "scheduled")
+                .execute()
+            )
+        except Exception as claim_exc:
+            print(
+                f"[email_scheduler] could not claim {campaign_id}: {claim_exc}"
+            )
+            print(
+                "[email_scheduler] If the error mentions "
+                "'email_automations_status_check', run the migration in "
+                "backend/sql/email_recipients.sql (section 4) to allow the "
+                "new statuses (sending/sent/failed)."
+            )
+            continue
+
+        if not (claim.data or []):
+            continue
+
+        # ------------------------------------------------------
+        # SEND exactly once
+        # ------------------------------------------------------
+        final_status = "failed"
+        extra_update = {}
+
         try:
 
             outcome = send_campaign_bulk(
@@ -227,18 +265,11 @@ def _send_due_campaigns_once() -> int:
                 automation_id=str(campaign_id),
             )
 
-            try:
-                supabase.table("email_automations").update(
-                    {
-                        "status": "sent",
-                        "last_sent_at": _utc_now_iso(),
-                        "sent_count": outcome["sent_count"],
-                    }
-                ).eq("id", campaign_id).execute()
-            except Exception as status_exc:
-                print(f"[email_scheduler] could not update status for {campaign_id}: {status_exc}")
-
-            processed += 1
+            final_status = "sent"
+            extra_update = {
+                "last_sent_at": _utc_now_iso(),
+                "sent_count": outcome["sent_count"],
+            }
 
             print(
                 f"[email_scheduler] campaign {campaign_id} sent: "
@@ -247,6 +278,37 @@ def _send_due_campaigns_once() -> int:
 
         except Exception as exc:
             print(f"[email_scheduler] campaign {campaign_id} failed: {exc}")
+
+        # ------------------------------------------------------
+        # DEACTIVATE — always move the campaign out of 'sending'
+        # so it can never be picked up again. Status-only update
+        # first (works even without the new stat columns), then
+        # best-effort write of send statistics.
+        # ------------------------------------------------------
+        try:
+
+            supabase.table("email_automations").update(
+                {"status": final_status}
+            ).eq("id", campaign_id).execute()
+
+            if extra_update:
+                try:
+                    supabase.table("email_automations").update(
+                        extra_update
+                    ).eq("id", campaign_id).execute()
+                except Exception as extra_exc:
+                    print(
+                        f"[email_scheduler] could not write send stats "
+                        f"for {campaign_id}: {extra_exc}"
+                    )
+
+        except Exception as finalize_exc:
+            print(
+                f"[email_scheduler] CRITICAL: could not deactivate "
+                f"{campaign_id}: {finalize_exc}"
+            )
+
+        processed += 1
 
     return processed
 

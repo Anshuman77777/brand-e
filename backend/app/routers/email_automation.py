@@ -744,16 +744,25 @@ async def activate_email_automation(
     try:
 
         supabase.table("email_automations").update(
+            {"status": "sent"}
+        ).eq("id", automation_id).eq("user_id", user_id).execute()
+
+    except Exception as status_exc:
+
+        print(f"[activate] could not mark campaign as sent: {status_exc}")
+
+    try:
+
+        supabase.table("email_automations").update(
             {
-                "status": "sent",
                 "last_sent_at": datetime.now(timezone.utc).isoformat(),
                 "sent_count": outcome["sent_count"],
             }
         ).eq("id", automation_id).eq("user_id", user_id).execute()
 
-    except Exception as status_exc:
+    except Exception as stats_exc:
 
-        print(f"[activate] could not update send status: {status_exc}")
+        print(f"[activate] could not write send stats: {stats_exc}")
 
     return {
         "success": True,
