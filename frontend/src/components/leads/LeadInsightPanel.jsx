@@ -11,7 +11,6 @@ import {
 } from 'recharts'
 import {
   loadLeadInsights,
-  getLatestLeadActivity,
   getInstagramAccountId,
   getMessagesByFilter,
 } from '../../services/leadInsightService'
@@ -78,6 +77,37 @@ function fmtDay(iso) {
 
 function Skeleton({ className = '' }) {
   return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
+}
+
+const SPAM_THRESHOLD = 0.7
+
+function SpamReviewControls({ spamScore }) {
+  const [reviewStatus, setReviewStatus] = useState(null)
+  const score = Number(spamScore ?? 0)
+
+  if (score <= SPAM_THRESHOLD) return null
+
+  if (reviewStatus === 'not-spam') {
+    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-600">Marked not spam</span>
+  }
+
+  if (reviewStatus === 'blocked') {
+    return <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">User blocked</span>
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
+        Might be spam · {Math.round(score * 100)}%
+      </span>
+      <button type="button" onClick={() => setReviewStatus('not-spam')} className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-50">
+        Not spam
+      </button>
+      <button type="button" onClick={() => setReviewStatus('blocked')} className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+        Block user
+      </button>
+    </div>
+  )
 }
 
 
@@ -334,7 +364,24 @@ function ActivityTrendChart({ trend, loading }) {
     return <Skeleton className="h-48 w-full" />
   }
 
-  const hasData = trend && trend.some((d) => d.total > 0)
+  const chartData = (trend ?? []).map((d) => {
+    const incoming = Number(d.incoming ?? 0)
+    const outgoing = Number(d.outgoing ?? 0)
+    const total = Math.max(
+      Number(d.total ?? 0),
+      Number(d.events ?? 0),
+      incoming + outgoing
+    )
+
+    return {
+      ...d,
+      incoming,
+      outgoing,
+      total: Number.isFinite(total) ? total : 0,
+      label: fmtDay(d.day),
+    }
+  })
+  const hasData = chartData.some((d) => d.total > 0)
 
   if (!hasData) {
     return (
@@ -344,8 +391,7 @@ function ActivityTrendChart({ trend, loading }) {
     )
   }
 
-  const chartData = trend.map((d) => ({ ...d, label: fmtDay(d.day) }))
-  const maxVal = Math.max(...trend.map((d) => d.total), 1)
+  const maxVal = Math.max(...chartData.map((d) => d.total), 1)
   const visibleTicks = chartData
     .filter((_, index) => index % Math.ceil(chartData.length / 8) === 0 || index === chartData.length - 1)
     .map((d) => d.day)
@@ -646,6 +692,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <SpamReviewControls spamScore={lead.spam_score} />
                 {lead.intent && (
                   <span
                     className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
@@ -755,6 +802,7 @@ function UrgentAlertsSection({ urgent, loading }) {
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <SpamReviewControls spamScore={alert.spam_score} />
                 {alert.sentiment && (
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${sentBg} ${sentText}`}>
                     {alert.sentiment}
@@ -872,6 +920,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <SpamReviewControls spamScore={lead.spam_score} />
                 {lead.intent && (
                   <span
                     className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
@@ -984,6 +1033,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-2">
+                <SpamReviewControls spamScore={lead.spam_score} />
                 {lead.intent && (
                   <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold text-white" style={{ background: accent }}>
                     {INTENT_LABELS[lead.intent] || lead.intent}
@@ -1089,11 +1139,9 @@ export default function LeadInsightPanel() {
         async (payload) => {
           if (payload.new?.direction && payload.new.direction !== 'incoming') return
 
-          const { data: freshLeads } = await getLatestLeadActivity(
-            payload.new.instagram_account_id
-          )
-          if (freshLeads) {
-            setInsights((prev) => ({ ...prev, hotLeads: freshLeads }))
+          const { insights: freshInsights } = await loadLeadInsights()
+          if (freshInsights) {
+            setInsights(freshInsights)
             setNewActivity(true)
             clearTimeout(newActivityTimerRef.current)
             newActivityTimerRef.current = setTimeout(() => setNewActivity(false), 4000)
@@ -1201,7 +1249,7 @@ export default function LeadInsightPanel() {
               </svg>
             }
             title="Activity Trend"
-            subtitle="Messages per day · last 10 days"
+            subtitle="Messages per day · last 30 days"
             badgeColor="bg-violet-50 text-violet-600"
           />
           <ActivityTrendChart trend={insights?.trend ?? []} loading={loading} />
