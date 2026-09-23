@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.analytics import instagram_users
+from app.analytics import instagram_analytics, instagram_users
 from app.analytics.enums import Intent, Sentiment
 from app.analytics.instagram_analytics import InstagramContentClassification
 
@@ -22,6 +22,10 @@ class FakeQuery:
         return self
 
     def eq(self, field, value):
+        self.client.filters[field] = value
+        return self
+
+    def gte(self, field, value):
         self.client.filters[field] = value
         return self
 
@@ -145,6 +149,7 @@ def test_writes_dm_analytics_with_structured_classification(monkeypatch):
         "sentiment": "neutral",
         "sentiment_confidence": 0.91,
         "intent": "pricing",
+        "spam_score": 0,
         "raw_data": event,
     }
 
@@ -208,6 +213,7 @@ def test_writes_comment_analytics(monkeypatch):
     assert client.insert_payload["event_type"] == "comment"
     assert client.insert_payload["content"] == "This arrived damaged"
     assert client.insert_payload["intent"] == "complaint"
+    assert client.insert_payload["spam_score"] == 0
 
 
 def test_classifier_failure_still_writes_event_without_ai_labels(monkeypatch):
@@ -246,3 +252,60 @@ def test_safe_wrapper_swallows_database_failures(monkeypatch):
     )
 
     instagram_users.run_instagram_user_analytics_safely(account, {})
+
+
+def test_spam_score_increases_for_repeated_messages_by_same_user():
+    score = instagram_analytics.compute_spam_score(
+        "Buy now!!!",
+        Intent.INQUIRY,
+        "user-row",
+        [
+            {
+                "instagram_user_id": "user-row",
+                "direction": "incoming",
+                "content": "Buy now",
+            },
+            {
+                "instagram_user_id": "user-row",
+                "direction": "incoming",
+                "content": "Buy now",
+            },
+        ],
+    )
+
+    assert score > 0
+
+
+def test_spam_score_increases_for_near_identical_messages_from_different_users():
+    score = instagram_analytics.compute_spam_score(
+        "Limited offer buy now",
+        Intent.INQUIRY,
+        "current-user",
+        [
+            {
+                "instagram_user_id": "other-user",
+                "direction": "incoming",
+                "content": "Limited offer, buy now!",
+            },
+            {
+                "instagram_user_id": "third-user",
+                "direction": "incoming",
+                "content": "Limited offer buy now",
+            },
+        ],
+    )
+
+    assert score > 0
+
+
+def test_complaint_and_support_spam_scores_are_zero():
+    for intent in (Intent.COMPLAINT, Intent.SUPPORT):
+        assert (
+            instagram_analytics.compute_spam_score(
+                "Please help with my order",
+                intent,
+                "user-row",
+                [{"instagram_user_id": "user-row", "content": "Please help with my order"}],
+            )
+            == 0
+        )

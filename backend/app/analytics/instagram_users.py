@@ -2,12 +2,17 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import requests
 from supabase import Client, create_client
 
-from app.analytics.instagram_analytics import classify_instagram_content
+from app.analytics.instagram_analytics import (
+    SPAM_WINDOW_SECONDS,
+    classify_instagram_content,
+    compute_spam_score,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -185,6 +190,27 @@ def write_instagram_analytics(
         except Exception:
             logger.exception("Instagram analytics classification failed")
 
+    recent_messages: list[dict[str, Any]] = []
+    if content and direction == "incoming" and instagram_user_row_id:
+        since = datetime.now(timezone.utc) - timedelta(seconds=SPAM_WINDOW_SECONDS)
+        recent_response = (
+            _get_client()
+            .table("instagram_analytics")
+            .select("instagram_user_id, direction, content, created_at")
+            .eq("instagram_account_id", account.id)
+            .eq("direction", "incoming")
+            .gte("created_at", since.isoformat())
+            .execute()
+        )
+        recent_messages = recent_response.data or []
+
+    spam_score = compute_spam_score(
+        content,
+        classification.intent if classification else None,
+        instagram_user_row_id,
+        recent_messages,
+    )
+
     payload = {
         "instagram_account_id": account.id,
         "instagram_user_id": instagram_user_row_id,
@@ -194,6 +220,7 @@ def write_instagram_analytics(
         "sentiment": classification.sentiment.value if classification else None,
         "sentiment_confidence": classification.sentiment_confidence if classification else None,
         "intent": classification.intent.value if classification else None,
+        "spam_score": spam_score,
         "raw_data": event,
     }
     _get_client().table("instagram_analytics").insert(payload).execute()

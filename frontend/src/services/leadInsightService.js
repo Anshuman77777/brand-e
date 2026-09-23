@@ -9,7 +9,7 @@
  *   instagram_users     → id, instagram_account_id, instagram_user_id, username, created_at
  *   instagram_analytics → id, instagram_account_id, instagram_user_id (FK→instagram_users),
  *                         event_type, direction, content, sentiment, sentiment_confidence,
- *                         raw_data, created_at, intent
+ *                         raw_data, created_at, intent, spam_score
  *
  * Return pattern: { data, error } — consistent with all other services.
  */
@@ -50,6 +50,7 @@ function groupConsecutiveMessages(messages) {
 
 function mapAnalyticsMessage(row) {
   return {
+    id: row.id,
     username:
       row.instagram_users?.username ||
       row.instagram_users?.instagram_user_id ||
@@ -60,6 +61,8 @@ function mapAnalyticsMessage(row) {
     sentiment: row.sentiment,
     sentiment_confidence: row.sentiment_confidence,
     intent: row.intent,
+    spam_score: Number(row.spam_score ?? 0),
+    spam_status: Number(row.spam_score ?? 0) > 0.7 ? 'flagged' : 'clear',
     direction: row.direction,
     created_at: row.created_at,
   }
@@ -248,10 +251,12 @@ export async function getLatestLeadActivity(accountId) {
     .from('instagram_analytics')
     .select(`
       instagram_user_id,
+      id,
       content,
       sentiment,
       sentiment_confidence,
       intent,
+      spam_score,
       direction,
       created_at,
       instagram_users (
@@ -273,9 +278,11 @@ export async function getLatestLeadActivity(accountId) {
       .from('instagram_analytics')
       .select(`
         content,
+        id,
         sentiment,
         sentiment_confidence,
         intent,
+        spam_score,
         direction,
         created_at,
         instagram_users (
@@ -364,10 +371,12 @@ export async function getHotLeads(accountId) {
     .from('instagram_analytics')
     .select(`
       instagram_user_id,
+      id,
       content,
       sentiment,
       sentiment_confidence,
       intent,
+      spam_score,
       created_at,
       instagram_users (
         username,
@@ -419,10 +428,12 @@ export async function getUrgentAlerts(accountId) {
     .from('instagram_analytics')
     .select(`
       instagram_user_id,
+      id,
       content,
       sentiment,
       sentiment_confidence,
       intent,
+      spam_score,
       created_at,
       instagram_users (
         username,
@@ -460,6 +471,7 @@ export async function getUrgentAlerts(accountId) {
 //   sentiment            text,
 //   sentiment_confidence numeric,
 //   intent               text,
+//   spam_score           numeric,
 //   created_at           timestamptz
 // )
 // LANGUAGE sql STABLE AS $$
@@ -470,6 +482,7 @@ export async function getUrgentAlerts(accountId) {
 //     ia.sentiment,
 //     ia.sentiment_confidence,
 //     ia.intent,
+//     ia.spam_score,
 //     ia.created_at
 //   FROM   instagram_analytics  ia
 //   LEFT JOIN instagram_users   iu ON iu.id = ia.instagram_user_id
@@ -511,19 +524,13 @@ export async function getUnansweredLeads(accountId) {
 
   if (error) return { data: null, error }
 
-  // Each RPC row represents one incoming event. Do not group by participant:
-  // a reply to one message must not hide other unanswered messages.
-  const result = (data ?? []).map((message) => ({
-    ...message,
-    message_count: 1,
-    grouped_messages: [message],
-  }))
-
-  return { data: result, error: null }
+  // The RPC determines unanswered status per message. Group only consecutive
+  // unanswered messages from the same user for the compact dashboard row.
+  return { data: groupConsecutiveMessages(data ?? []), error: null }
 }
 
 // ---------------------------------------------------------------------------
-// NEW Query D — Activity Trend (last 10 days, per-direction, client-side)
+// NEW Query D — Activity Trend (last 30 days, per-direction, client-side)
 // ---------------------------------------------------------------------------
 
 /**
@@ -537,15 +544,15 @@ export async function getUnansweredLeads(accountId) {
  *          COUNT(*)                                      AS total
  *   FROM instagram_analytics
  *   WHERE instagram_account_id = $1
- *     AND created_at >= NOW() - INTERVAL '10 days'
+ *     AND created_at >= NOW() - INTERVAL '30 days'
  *   GROUP BY day
  *   ORDER BY day ASC
  *
  * @param {string} accountId
- * @param {number} days  — default 10
+ * @param {number} days  — default 30
  * @returns {{ data: Array<{ day, incoming, outgoing, total }>, error }}
  */
-export async function getActivityTrend(accountId, days = 10) {
+export async function getActivityTrend(accountId, days = 30) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
 
   const { data, error } = await supabase
@@ -623,7 +630,7 @@ export async function loadLeadInsights() {
     getHotLeads(accountId),
     getUrgentAlerts(accountId),
     getUnansweredLeads(accountId),
-    getActivityTrend(accountId, 10),
+    getActivityTrend(accountId, 30),
   ])
 
   // Collect any errors without crashing — return best-effort data
@@ -687,6 +694,7 @@ export async function getMessagesByFilter(accountId, filterType, filterValue) {
       sentiment,
       sentiment_confidence,
       intent,
+      spam_score,
       direction,
       created_at,
       instagram_users (
