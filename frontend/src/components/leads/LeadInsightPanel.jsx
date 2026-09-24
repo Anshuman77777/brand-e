@@ -81,6 +81,17 @@ function Skeleton({ className = '' }) {
 
 const SPAM_THRESHOLD = 0.7
 
+function EventTypeBadge({ eventType }) {
+  const label = eventType === 'comment' ? 'Comment' : eventType === 'dm' ? 'DM' : null
+  if (!label) return null
+
+  return (
+    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+      {label}
+    </span>
+  )
+}
+
 function SpamReviewControls({ spamScore }) {
   const [reviewStatus, setReviewStatus] = useState(null)
   const score = Number(spamScore ?? 0)
@@ -225,6 +236,7 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
                   </div>
                   <span className="text-xs font-semibold text-slate-700">@{msg.username}</span>
                   <MessageCountBadge count={msg.message_count} messages={msg.grouped_messages} />
+                  <EventTypeBadge eventType={msg.event_type} />
                   {msg.direction === 'incoming' && (
                     <span className="flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-500">
                       ↑ in
@@ -678,6 +690,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
                 <p className="truncate text-sm font-semibold text-slate-900">@{lead.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
+                  <EventTypeBadge eventType={lead.event_type} />
                   {confPct > 0 && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
                       {confPct}% conf.
@@ -790,6 +803,7 @@ function UrgentAlertsSection({ urgent, loading }) {
                 <p className="truncate text-sm font-semibold text-slate-900">@{alert.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={alert.message_count} messages={alert.grouped_messages} />
+                  <EventTypeBadge eventType={alert.event_type} />
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badgeBg}`}>
                     {INTENT_LABELS[alert.intent] || alert.intent}
                   </span>
@@ -908,6 +922,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
                 </p>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
+                  <EventTypeBadge eventType={lead.event_type} />
                   <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-600">
                     No reply
                   </span>
@@ -1018,6 +1033,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
                 <p className="truncate text-sm font-semibold text-slate-900">@{lead.username}</p>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
+                  <EventTypeBadge eventType={lead.event_type} />
                   <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600">
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 19V5M5 12l7-7 7 7" />

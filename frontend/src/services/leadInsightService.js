@@ -51,6 +51,7 @@ function groupConsecutiveMessages(messages) {
 function mapAnalyticsMessage(row) {
   return {
     id: row.id,
+    event_type: row.event_type,
     username:
       row.instagram_users?.username ||
       row.instagram_users?.instagram_user_id ||
@@ -252,6 +253,7 @@ export async function getLatestLeadActivity(accountId) {
     .select(`
       instagram_user_id,
       id,
+      event_type,
       content,
       sentiment,
       sentiment_confidence,
@@ -279,6 +281,7 @@ export async function getLatestLeadActivity(accountId) {
       .select(`
         content,
         id,
+        event_type,
         sentiment,
         sentiment_confidence,
         intent,
@@ -372,6 +375,7 @@ export async function getHotLeads(accountId) {
     .select(`
       instagram_user_id,
       id,
+      event_type,
       content,
       sentiment,
       sentiment_confidence,
@@ -429,6 +433,7 @@ export async function getUrgentAlerts(accountId) {
     .select(`
       instagram_user_id,
       id,
+      event_type,
       content,
       sentiment,
       sentiment_confidence,
@@ -472,6 +477,7 @@ export async function getUrgentAlerts(accountId) {
 //   sentiment_confidence numeric,
 //   intent               text,
 //   spam_score           numeric,
+//   event_type           text,
 //   created_at           timestamptz
 // )
 // LANGUAGE sql STABLE AS $$
@@ -483,6 +489,7 @@ export async function getUrgentAlerts(accountId) {
 //     ia.sentiment_confidence,
 //     ia.intent,
 //     ia.spam_score,
+//     ia.event_type,
 //     ia.created_at
 //   FROM   instagram_analytics  ia
 //   LEFT JOIN instagram_users   iu ON iu.id = ia.instagram_user_id
@@ -690,6 +697,8 @@ export async function getMessagesByFilter(accountId, filterType, filterValue) {
     .from('instagram_analytics')
     .select(`
       instagram_user_id,
+      id,
+      event_type,
       content,
       sentiment,
       sentiment_confidence,
