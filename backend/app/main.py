@@ -1,10 +1,6 @@
-
 from dotenv import load_dotenv
 
 load_dotenv("backend.env")
-
-import asyncio
-from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,35 +13,12 @@ from app.routers.studio import router as studio_router
 from app.routers.instagram import router as instagram_router
 from app.routers.products import router as products_router
 from app.routers.daily_intelligence import router as daily_intelligence_router
-
-# Automation routers
-from app.routers.email_automation import router as email_automation_router
-from app.services.email_sender import run_email_scheduler
-
-
-# ---------------------------------------------------------
-# Lifespan - start the background email scheduler
-# ---------------------------------------------------------
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    scheduler_task = asyncio.create_task(run_email_scheduler())
-    yield
-    scheduler_task.cancel()
+from app.routers.analytics import router as analytics_router
 
 
 # Initialize FastAPI app
-app = FastAPI(
-    title="Brand-E API",
-    version="1.0.0",
-    lifespan=lifespan,
-)
+app = FastAPI(title="Brand-E API", version="1.0.0")
 
-
-# ---------------------------------------------------------
-# CORS
-# ---------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -64,9 +37,7 @@ app.add_middleware(
 )
 
 
-# ---------------------------------------------------------
-# Existing Brand-E routers
-# ---------------------------------------------------------
+# Mount routers
 app.include_router(webhook_router)
 app.include_router(knowledge_router)
 app.include_router(comment_moderation_router)
@@ -74,33 +45,6 @@ app.include_router(agent_router)
 app.include_router(studio_router)
 app.include_router(instagram_router)
 app.include_router(products_router)
-
-
-# ---------------------------------------------------------
-# Daily Intelligence router
-# ---------------------------------------------------------
 app.include_router(daily_intelligence_router)
+app.include_router(analytics_router)
 
-
-# ---------------------------------------------------------
-# Automation routers
-# ---------------------------------------------------------
-app.include_router(email_automation_router)
-
-
-# ---------------------------------------------------------
-# Health check
-# ---------------------------------------------------------
-@app.get("/")
-def root():
-    return {
-        "message": "Brand-E API is running",
-        "version": "1.0.0",
-    }
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "ok",
-    }

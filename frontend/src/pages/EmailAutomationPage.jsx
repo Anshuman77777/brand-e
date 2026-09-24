@@ -874,7 +874,8 @@ export default function EmailAutomationPage() {
 
       if (
         automation.status === 'active' ||
-        automation.status === 'scheduled'
+        automation.status === 'scheduled' ||
+        automation.status === 'sending'
       ) {
 
         const updated =
@@ -2029,6 +2030,9 @@ export default function EmailAutomationPage() {
                                     'scheduled'
                                   ? 'bg-blue-50 text-blue-600'
                                   : automation.status ===
+                                    'sending'
+                                  ? 'bg-amber-50 text-amber-600'
+                                  : automation.status ===
                                     'sent'
                                   ? 'bg-emerald-50 text-emerald-600'
                                   : 'bg-slate-200 text-slate-500'
@@ -2041,6 +2045,9 @@ export default function EmailAutomationPage() {
                                 : automation.status ===
                                   'scheduled'
                                 ? 'Scheduled'
+                                : automation.status ===
+                                  'sending'
+                                ? 'Sending...'
                                 : automation.status ===
                                   'sent'
                                 ? '✓ Sent'
@@ -2217,7 +2224,9 @@ export default function EmailAutomationPage() {
                             automation.status ===
                               'active' ||
                             automation.status ===
-                              'scheduled'
+                              'scheduled' ||
+                            automation.status ===
+                              'sending'
                               ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                               : 'bg-violet-600 text-white hover:bg-violet-700'
                           }`}
@@ -2226,7 +2235,9 @@ export default function EmailAutomationPage() {
                           {automation.status ===
                             'active' ||
                           automation.status ===
-                            'scheduled' ? (
+                            'scheduled' ||
+                          automation.status ===
+                            'sending' ? (
                             <>
                               <PauseIcon />
                               Pause

@@ -482,6 +482,7 @@ export default function HomePage() {
       <TrendingInstagramPosts
         topics={userPreferences.topics}
         area={userPreferences.area}
+        userId={userId}
       />
 
       {/* ================= RAG ANALYTICS ================= */}
