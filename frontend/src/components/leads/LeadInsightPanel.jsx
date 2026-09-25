@@ -79,7 +79,7 @@ function Skeleton({ className = '' }) {
   return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
 }
 
-const SPAM_THRESHOLD = 0.7
+const SPAM_THRESHOLD = 0.5
 
 function EventTypeBadge({ eventType }) {
   const label = eventType === 'comment' ? 'Comment' : eventType === 'dm' ? 'DM' : null
@@ -93,31 +93,14 @@ function EventTypeBadge({ eventType }) {
 }
 
 function SpamReviewControls({ spamScore }) {
-  const [reviewStatus, setReviewStatus] = useState(null)
   const score = Number(spamScore ?? 0)
 
   if (score <= SPAM_THRESHOLD) return null
 
-  if (reviewStatus === 'not-spam') {
-    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-600">Marked not spam</span>
-  }
-
-  if (reviewStatus === 'blocked') {
-    return <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">User blocked</span>
-  }
-
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
-        Might be spam · {Math.round(score * 100)}%
-      </span>
-      <button type="button" onClick={() => setReviewStatus('not-spam')} className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-50">
-        Not spam
-      </button>
-      <button type="button" onClick={() => setReviewStatus('blocked')} className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-        Block user
-      </button>
-    </div>
+    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
+      Might be spam · {Math.round(score * 100)}%
+    </span>
   )
 }
 
