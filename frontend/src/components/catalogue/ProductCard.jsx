@@ -11,10 +11,10 @@ export default function ProductCard({
   return (
     <div
       onClick={() => onClick(product)}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-violet-300 hover:shadow-md cursor-pointer"
+      className="group relative glass-surface-1 border-glass rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 cursor-pointer"
     >
       {/* Image Container */}
-      <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+      <div className="relative h-48 w-full overflow-hidden bg-white/45 backdrop-blur-md">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
@@ -79,7 +79,7 @@ export default function ProductCard({
           {product.description || 'No description available.'}
         </p>
 
-        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+        <div className="mt-3 flex items-center justify-between border-t border-white/50 pt-3">
           <p className="text-base font-bold text-violet-600">
             ₹{product.price}
           </p>

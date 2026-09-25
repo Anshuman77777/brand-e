@@ -295,12 +295,12 @@ export default function CommentModerationPage() {
   }, [ruleSearch, sortedRules])
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-12">
+    <div className="page-moderation mx-auto max-w-7xl space-y-6 pb-12">
 
       {/* ================= SUCCESS TOAST ================= */}
       {successMessage && (
         <div className="fixed right-5 top-5 z-[100]">
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-xl">
+          <div className="toast-glass flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
               ✓
             </span>
@@ -311,25 +311,25 @@ export default function CommentModerationPage() {
       )}
 
       {/* ================= PAGE HEADER ================= */}
-      <div>
-        <p className="text-sm font-medium text-violet-600">
+      <header className="hero-glass px-6 py-6 sm:px-8">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
           Safety & automation
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">
           Comment Moderation
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Automatically identify and manage comments that match
           your moderation rules.
         </p>
-      </div>
+      </header>
 
       {/* ================= OVERVIEW CARDS ================= */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-slate-500">
@@ -341,13 +341,13 @@ export default function CommentModerationPage() {
               </p>
             </div>
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip !h-11 !w-11">
               <ShieldIcon />
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-slate-500">
@@ -359,13 +359,13 @@ export default function CommentModerationPage() {
               </p>
             </div>
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="icon-chip !h-11 !w-11 !text-blue-600">
               %
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-slate-500">
@@ -381,7 +381,7 @@ export default function CommentModerationPage() {
               </div>
             </div>
 
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div className="icon-chip !h-11 !w-11 !text-emerald-600">
               ✓
             </div>
           </div>
@@ -390,12 +390,12 @@ export default function CommentModerationPage() {
       </div>
 
       {/* ================= CREATE RULE ================= */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="glass-panel rounded-[24px]">
 
-        <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
+        <div className="border-b border-white/50 px-5 py-5 sm:px-6">
           <div className="flex items-start gap-3">
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip shrink-0">
               <PlusIcon />
             </div>
 
@@ -431,7 +431,7 @@ export default function CommentModerationPage() {
               onChange={(event) =>
                 setForbiddenComment(event.target.value)
               }
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="textarea-glass"
             />
 
             <p className="mt-2 text-xs text-slate-400">
@@ -441,7 +441,7 @@ export default function CommentModerationPage() {
           </div>
 
           {/* Threshold */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="glass-panel-subtle rounded-xl p-4">
 
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -483,7 +483,7 @@ export default function CommentModerationPage() {
 
           {/* Error */}
           {error && (
-            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+            <div className="glass-panel rounded-xl !border-red-200/50 px-4 py-3 text-sm text-red-600">
               {error}
             </div>
           )}
@@ -496,7 +496,7 @@ export default function CommentModerationPage() {
                 loading ||
                 !forbiddenComment.trim()
               }
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="btn-glass-primary disabled:opacity-50"
             >
               <PlusIcon />
 
@@ -510,10 +510,10 @@ export default function CommentModerationPage() {
       </div>
 
       {/* ================= RULES ================= */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="glass-panel rounded-[24px]">
 
         {/* Rules Header */}
-        <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-4 border-b border-white/50 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -535,7 +535,7 @@ export default function CommentModerationPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
 
-            <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:w-56">
+            <label className="flex w-full items-center gap-2 glass-panel-subtle rounded-xl px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:w-56">
               <SearchIcon />
               <span className="sr-only">Search moderation rules</span>
               <input
@@ -551,7 +551,7 @@ export default function CommentModerationPage() {
               type="button"
               onClick={loadRules}
               disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700 disabled:opacity-50"
             >
               <RefreshIcon />
               Refresh
@@ -563,7 +563,7 @@ export default function CommentModerationPage() {
               disabled={
                 loading || rules.length === 0
               }
-              className="flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-4 py-2.5 text-sm font-semibold text-red-500 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-glass-danger disabled:opacity-40"
             >
               <TrashIcon />
               Delete All
@@ -577,7 +577,7 @@ export default function CommentModerationPage() {
 
           {loading && rules.length === 0 && (
             <div className="py-12 text-center">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-200 border-t-violet-600" />
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-white/60 border-t-violet-600" />
 
               <p className="mt-3 text-sm text-slate-500">
                 Loading moderation rules...
@@ -586,9 +586,9 @@ export default function CommentModerationPage() {
           )}
 
           {!loading && filteredRules.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-glass/40 bg-white/25 px-6 py-12 text-center backdrop-blur-md">
 
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
+              <div className="icon-chip !h-14 !w-14 !rounded-2xl text-[var(--text-muted)]">
                 <ShieldIcon className="h-6 w-6" />
               </div>
 
@@ -610,14 +610,14 @@ export default function CommentModerationPage() {
             {filteredRules.map((rule) => (
               <div
                 key={rule.id}
-                className="group rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-violet-200 hover:shadow-sm sm:p-5"
+                className="group glass-panel rounded-[24px] p-4 transition hover:border-white/75 hover:shadow-md sm:p-5"
               >
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 
                   <div className="flex min-w-0 gap-3">
 
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                    <div className="icon-chip shrink-0">
                       <ShieldIcon />
                     </div>
 
@@ -674,7 +674,7 @@ export default function CommentModerationPage() {
                     onClick={() =>
                       handleDelete(rule.id)
                     }
-                    className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-100 px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                    className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200/50 bg-red-50/40 px-3 py-2 text-xs font-semibold text-red-500 transition hover:bg-red-50/80 disabled:opacity-50"
                   >
                     <TrashIcon />
                     Delete

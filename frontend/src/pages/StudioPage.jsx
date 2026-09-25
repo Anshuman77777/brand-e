@@ -219,20 +219,20 @@ const BRAND_TONES = ['Professional', 'Casual & Friendly', 'Luxury & Premium', 'P
 const PLATFORMS = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'Twitter/X', 'Pinterest', 'YouTube']
 const IMAGE_PLATFORMS = ['Instagram Post', 'Instagram Reel Cover', 'Instagram Story', 'Facebook Post', 'LinkedIn Post', 'Twitter/X Post', 'Pinterest']
 const FORMAT_COLORS = {
-  'Reel': 'bg-pink-50 text-pink-700 border-pink-200',
-  'Carousel': 'bg-blue-50 text-blue-700 border-blue-200',
-  'Image Post': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'Story': 'bg-amber-50 text-amber-700 border-amber-200',
-  'Poll': 'bg-purple-50 text-purple-700 border-purple-200',
-  'Educational Post': 'bg-cyan-50 text-cyan-700 border-cyan-200',
-  'Promotional Post': 'bg-red-50 text-red-700 border-red-200',
-  'Behind-the-Scenes': 'bg-orange-50 text-orange-700 border-orange-200',
-  'Testimonial': 'bg-teal-50 text-teal-700 border-teal-200',
-  'Product Showcase': 'bg-violet-50 text-violet-700 border-violet-200',
+  'Reel': 'bg-pink-50/70 text-pink-700 border-pink-200/60',
+  'Carousel': 'bg-blue-50/70 text-blue-700 border-blue-200/60',
+  'Image Post': 'bg-emerald-50/70 text-emerald-700 border-emerald-200/60',
+  'Story': 'bg-amber-50/70 text-amber-700 border-amber-200/60',
+  'Poll': 'bg-purple-50/70 text-purple-700 border-purple-200/60',
+  'Educational Post': 'bg-cyan-50/70 text-cyan-700 border-cyan-200/60',
+  'Promotional Post': 'bg-red-50/70 text-red-700 border-red-200/60',
+  'Behind-the-Scenes': 'bg-orange-50/70 text-orange-700 border-orange-200/60',
+  'Testimonial': 'bg-teal-50/70 text-teal-700 border-teal-200/60',
+  'Product Showcase': 'bg-violet-50/70 text-violet-700 border-violet-200/60',
 }
 
 function formatBadgeClass(format) {
-  return FORMAT_COLORS[format] || 'bg-slate-50 text-slate-700 border-slate-200'
+  return FORMAT_COLORS[format] || 'bg-white/40 text-slate-700 border-white/50 backdrop-blur-md'
 }
 
 // ============================================================
@@ -242,13 +242,12 @@ function formatBadgeClass(format) {
 function LoadingDots({ message }) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16">
-      <div className="relative">
-        <div className="h-14 w-14 rounded-full border-4 border-violet-100 border-t-violet-600 animate-spin" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <SparklesIcon className="h-5 w-5 text-violet-400" />
-        </div>
+      <div className="ai-loading-orb" aria-hidden="true">
+        <span className="ai-loading-halo" />
+        <span className="ai-loading-core" />
+        <SparklesIcon className="h-5 w-5 text-violet-500 relative z-10" />
       </div>
-      <p className="text-sm font-medium text-slate-500 animate-pulse">{message}</p>
+      <p className="text-sm font-medium text-slate-500 ai-loading-label">{message}</p>
     </div>
   )
 }
@@ -256,7 +255,7 @@ function LoadingDots({ message }) {
 function ErrorBanner({ message, onDismiss }) {
   if (!message) return null
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <div className="glass-panel rounded-2xl !border-red-200/50 px-4 py-3 text-sm text-red-700">
       <AlertIcon className="h-5 w-5 shrink-0 mt-0.5 text-red-500" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold">Something went wrong</p>
@@ -271,7 +270,7 @@ function ErrorBanner({ message, onDismiss }) {
 
 function InfoBanner({ message }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+    <div className="glass-panel rounded-2xl !border-blue-200/50 px-4 py-3 text-sm text-blue-700">
       <AlertIcon className="h-5 w-5 shrink-0 mt-0.5 text-blue-500" />
       <p>{message}</p>
     </div>
@@ -287,7 +286,7 @@ function CopyButton({ text, id, label = 'Copy' }) {
       className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
         isCopied
           ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+          : 'bg-white/40 text-slate-600 hover:bg-white/70 border border-white/55 backdrop-blur-md'
       }`}
     >
       {isCopied ? <CheckIcon /> : <CopyIcon />}
@@ -394,8 +393,8 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
     onChange({ ...context, product_service: prod?.name || '' })
   }
 
-  const selectClass = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100'
-  const inputClass  = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100'
+  const selectClass = 'w-full select-glass !h-auto !py-2.5'
+  const inputClass  = 'w-full input-glass !h-auto !py-2.5'
 
   const selectedCatId = context.category_id
     ? String(context.category_id)
@@ -406,13 +405,13 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
     : ''
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="glass-panel rounded-[24px] overflow-hidden">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition-colors"
+        className="w-full flex items-center justify-between px-5 py-4 hover:bg-white/35 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+          <div className="icon-chip !h-9 !w-9">
             <SparklesIcon className="h-4 w-4" />
           </div>
           <div className="text-left">
@@ -426,7 +425,7 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
         </div>
         <div className="flex items-center gap-3">
           {isComplete && (
-            <span className="flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-600">
+            <span className="flex items-center gap-1.5 rounded-lg bg-emerald-50/70 px-2.5 py-1 text-xs font-semibold text-emerald-600 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Ready
             </span>
@@ -436,7 +435,7 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
       </button>
 
       {!collapsed && (
-        <div className="border-t border-slate-100 p-5">
+        <div className="border-t border-white/50 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
 
             {/* Category dropdown */}
@@ -467,7 +466,7 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
                   />
                   <button
                     onClick={() => setAddingCategory(false)}
-                    className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 hover:bg-slate-200 transition"
+                    className="btn-glass-ghost btn-sm shrink-0"
                   >
                     ↩
                   </button>
@@ -503,7 +502,7 @@ function BusinessContextForm({ context, onChange, collapsed, onToggle, userId })
                   />
                   <button
                     onClick={() => setAddingProduct(false)}
-                    className="shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 hover:bg-slate-200 transition"
+                    className="btn-glass-ghost btn-sm shrink-0"
                   >
                     ↩
                   </button>
@@ -580,7 +579,7 @@ function ContentIdeasTab({ context, onSelectIdea }) {
           onClick={handleGenerate}
           disabled={loading}
           id="generate-ideas-btn"
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-glass-primary"
         >
           <SparklesIcon className="h-4 w-4" />
           {loading ? 'Generating...' : ideas.length ? 'Regenerate Ideas' : 'Generate Ideas'}
@@ -593,7 +592,7 @@ function ContentIdeasTab({ context, onSelectIdea }) {
 
       {!loading && ideas.length === 0 && (
         <div className="rounded-2xl border border-dashed border-violet-200 bg-violet-50/40 px-6 py-14 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-violet-500 shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/50 text-violet-500 backdrop-blur-md">
             <LightbulbIcon className="h-7 w-7" />
           </div>
           <h4 className="font-semibold text-slate-800">No ideas generated yet</h4>
@@ -621,7 +620,7 @@ function IdeaCard({ idea, index, onSelect }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md overflow-hidden">
+    <div className="glass-panel rounded-[24px] transition hover:border-violet-200 hover:shadow-md overflow-hidden">
       <div className="p-5">
         <div className="flex items-start gap-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 text-xs font-bold">
@@ -643,15 +642,15 @@ function IdeaCard({ idea, index, onSelect }) {
 
             {expanded && (
               <div className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
-                <div className="rounded-lg bg-slate-50 p-3">
+                <div className="glass-panel-subtle rounded-lg p-3">
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Audience</p>
                   <p className="text-slate-700">{idea.target_audience}</p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3">
+                <div className="glass-panel-subtle rounded-lg p-3">
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Objective</p>
                   <p className="text-slate-700">{idea.marketing_objective}</p>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-3">
+                <div className="glass-panel-subtle rounded-lg p-3">
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">CTA</p>
                   <p className="text-slate-700">{idea.cta}</p>
                 </div>
@@ -665,14 +664,14 @@ function IdeaCard({ idea, index, onSelect }) {
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setExpanded(e => !e)}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="flex items-center gap-1.5 btn-glass-ghost btn-sm"
               >
                 <ChevronDownIcon className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                 {expanded ? 'Show Less' : 'More Details'}
               </button>
               <button
                 onClick={() => onSelect(idea, 'caption')}
-                className="flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100"
+                className="flex items-center gap-1.5 rounded-lg border border-violet-200/50 bg-violet-50/50 px-3 py-1.5 text-xs font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
               >
                 <PenIcon className="h-3.5 w-3.5" />
                 Write Caption
@@ -750,7 +749,7 @@ function CaptionTab({ context, selectedIdea }) {
           onClick={handleGenerate}
           disabled={loading}
           id="generate-caption-btn"
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-60"
+          className="btn-glass-primary"
         >
           <PenIcon className="h-4 w-4" />
           {loading ? 'Writing...' : caption ? 'Regenerate' : 'Write Caption'}
@@ -773,7 +772,7 @@ function CaptionTab({ context, selectedIdea }) {
             placeholder="Describe your post concept, e.g. 'Morning coffee ritual showcasing our new single-origin Ethiopian blend'..."
             value={customConcept}
             onChange={e => setCustomConcept(e.target.value)}
-            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="textarea-glass"
           />
         </div>
       )}
@@ -821,7 +820,7 @@ function CaptionTab({ context, selectedIdea }) {
           <div className="flex justify-end">
             <button
               onClick={handleGenerate}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="btn-glass-ghost"
             >
               <RefreshIcon />
               Regenerate
@@ -905,7 +904,7 @@ function HashtagsTab({ context, selectedIdea }) {
             onClick={handleGenerate}
             disabled={loading}
             id="generate-hashtags-btn"
-            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-60"
+            className="btn-glass-primary disabled:opacity-60"
           >
             <HashIcon className="h-4 w-4" />
             {loading ? 'Finding...' : hashtags ? 'Regenerate' : 'Find Hashtags'}
@@ -926,7 +925,7 @@ function HashtagsTab({ context, selectedIdea }) {
             placeholder="e.g. New product launch, Morning routine, Behind-the-scenes..."
             value={customConcept}
             onChange={e => setCustomConcept(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="input-glass"
           />
         </div>
       )}
@@ -981,10 +980,10 @@ function HashtagsTab({ context, selectedIdea }) {
 }
 
 const HASHTAG_COLORS = {
-  violet: { border: 'border-violet-200', bg: 'bg-violet-50', label: 'text-violet-700', tag: 'bg-white text-violet-700 border border-violet-200' },
-  blue: { border: 'border-blue-200', bg: 'bg-blue-50', label: 'text-blue-700', tag: 'bg-white text-blue-700 border border-blue-200' },
-  emerald: { border: 'border-emerald-200', bg: 'bg-emerald-50', label: 'text-emerald-700', tag: 'bg-white text-emerald-700 border border-emerald-200' },
-  amber: { border: 'border-amber-200', bg: 'bg-amber-50', label: 'text-amber-700', tag: 'bg-white text-amber-700 border border-amber-200' },
+  violet: { border: 'border-violet-200/50', bg: 'bg-violet-50/50 backdrop-blur-md', label: 'text-violet-700', tag: 'pill-glass !text-violet-700' },
+  blue: { border: 'border-blue-200/50', bg: 'bg-blue-50/50 backdrop-blur-md', label: 'text-blue-700', tag: 'pill-glass !text-blue-700' },
+  emerald: { border: 'border-emerald-200/50', bg: 'bg-emerald-50/50 backdrop-blur-md', label: 'text-emerald-700', tag: 'pill-glass !text-emerald-700' },
+  amber: { border: 'border-amber-200/50', bg: 'bg-amber-50/50 backdrop-blur-md', label: 'text-amber-700', tag: 'pill-glass !text-amber-700' },
 }
 
 function HashtagGroup({ label, description, tags, color, copy, copied, groupId }) {
@@ -1076,14 +1075,14 @@ function AssistantTab({ context }) {
       <ErrorBanner message={error} onDismiss={() => setError('')} />
 
       {messages.length === 0 && !loading && (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
+        <div className="glass-panel-subtle rounded-2xl border-dashed p-5">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-400">Quick Prompts</p>
           <div className="flex flex-wrap gap-2">
             {QUICK_PROMPTS.map((p, i) => (
               <button
                 key={i}
                 onClick={() => handleAsk(p)}
-                className="rounded-full border border-violet-200 bg-white px-3.5 py-1.5 text-xs font-medium text-violet-700 transition hover:bg-violet-50 hover:border-violet-300"
+                className="pill-glass !text-violet-700 hover:!border-violet-300 transition"
               >
                 {p}
               </button>
@@ -1093,7 +1092,7 @@ function AssistantTab({ context }) {
       )}
 
       {(messages.length > 0 || loading) && (
-        <div className="max-h-[520px] overflow-y-auto space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="max-h-[520px] overflow-y-auto space-y-4 glass-panel rounded-[24px] p-5">
           {messages.map((msg, i) => (
             <ChatMessage key={i} message={msg} />
           ))}
@@ -1117,7 +1116,7 @@ function AssistantTab({ context }) {
             <button
               key={i}
               onClick={() => handleAsk(p)}
-              className="rounded-full border border-violet-200 bg-white px-3 py-1 text-xs font-medium text-violet-700 transition hover:bg-violet-50"
+              className="pill-glass !text-violet-700 transition"
             >
               {p}
             </button>
@@ -1137,13 +1136,13 @@ function AssistantTab({ context }) {
               handleAsk()
             }
           }}
-          className="flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+          className="textarea-glass flex-1"
         />
         <button
           onClick={() => handleAsk()}
           disabled={loading || !question.trim()}
           id="assistant-send-btn"
-          className="flex h-full items-center gap-2 self-end rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-50"
+          className="btn-glass-primary h-full self-end px-4 py-3 text-sm disabled:opacity-50"
         >
           <SendIcon />
           <span className="hidden sm:inline">Send</span>
@@ -1160,14 +1159,14 @@ function ChatMessage({ message }) {
       <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
         isUser
           ? 'bg-violet-600 text-white'
-          : 'bg-slate-100 text-slate-600'
+          : 'icon-chip !h-8 !w-8 !rounded-full !text-[10px]'
       }`}>
         {isUser ? 'You' : <BotIcon className="h-4 w-4" />}
       </div>
       <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-6 ${
         isUser
           ? 'bg-violet-600 text-white rounded-tr-sm'
-          : 'bg-slate-50 border border-slate-200 text-slate-700 rounded-tl-sm'
+          : 'glass-panel rounded-tl-sm text-slate-700'
       }`}>
         <p className="whitespace-pre-wrap">{message.text}</p>
       </div>
@@ -1237,7 +1236,7 @@ function CalendarTab({ context }) {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex rounded-xl border border-slate-200 bg-white overflow-hidden">
+          <div className="flex rounded-xl glass-panel overflow-hidden">
             {[7, 14, 30].map(d => (
               <button
                 key={d}
@@ -1245,7 +1244,7 @@ function CalendarTab({ context }) {
                 className={`px-4 py-2 text-sm font-semibold transition ${
                   days === d
                     ? 'bg-violet-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-50'
+                    : 'text-slate-600 hover:bg-white/45'
                 }`}
               >
                 {d} Days
@@ -1256,7 +1255,7 @@ function CalendarTab({ context }) {
             onClick={handleGenerate}
             disabled={loading}
             id="generate-calendar-btn"
-            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-60"
+            className="btn-glass-primary disabled:opacity-60"
           >
             <CalendarIcon className="h-4 w-4" />
             {loading ? 'Generating...' : entries.length ? 'Regenerate' : 'Generate'}
@@ -1268,8 +1267,8 @@ function CalendarTab({ context }) {
       {loading && <LoadingDots message={loadingMsg} />}
 
       {!loading && entries.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-14 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
+        <div className="glass-panel rounded-[24px] border-dashed px-6 py-14 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/50 text-slate-400 backdrop-blur-md">
             <CalendarIcon className="h-7 w-7" />
           </div>
           <h4 className="font-semibold text-slate-800">No calendar generated yet</h4>
@@ -1301,7 +1300,7 @@ function CalendarEntryCard({ entry, saved, onToggleSave }) {
   const { copy, copied } = useCopyToClipboard()
 
   return (
-    <div className={`rounded-2xl border bg-white shadow-sm overflow-hidden transition ${saved ? 'border-emerald-300' : 'border-slate-200'}`}>
+    <div className={`rounded-2xl border glass-panel overflow-hidden transition ${saved ? 'border-emerald-300/70' : 'border-white/55'}`}>
       <div className="flex items-center gap-4 p-4">
         <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-violet-50 text-center">
           <span className="text-xs font-bold text-violet-600">{entry.date_label?.split('—')[0]?.trim() || `D${entry.day}`}</span>
@@ -1328,14 +1327,14 @@ function CalendarEntryCard({ entry, saved, onToggleSave }) {
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               saved
                 ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                : 'bg-white/45 text-slate-600 hover:bg-white/70 backdrop-blur-md'
             }`}
           >
             {saved ? 'Unsave' : 'Save'}
           </button>
           <button
             onClick={() => setExpanded(e => !e)}
-            className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 transition hover:bg-slate-100"
+            className="glass-panel-subtle rounded-lg p-1.5 transition"
           >
             <ChevronDownIcon className={`h-4 w-4 text-slate-500 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </button>
@@ -1343,7 +1342,7 @@ function CalendarEntryCard({ entry, saved, onToggleSave }) {
       </div>
 
       {expanded && (
-        <div className="border-t border-slate-100 p-4 space-y-4">
+        <div className="border-t border-white/50 p-4 space-y-4">
           <div className="rounded-xl bg-violet-50 p-3">
             <p className="text-xs font-bold text-violet-600 uppercase tracking-wide mb-1">Hook</p>
             <p className="text-sm italic text-violet-800">"{entry.hook}"</p>
@@ -1368,7 +1367,7 @@ function CalendarEntryCard({ entry, saved, onToggleSave }) {
                   <button
                     key={j}
                     onClick={() => copy(tag, `cal-tag-${entry.day}-${j}`)}
-                    className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 transition"
+                    className="rounded-full bg-white/55 px-2.5 py-0.5 text-xs font-medium text-slate-600 backdrop-blur-md hover:bg-white/80 transition"
                   >
                     {tag}
                   </button>
@@ -1450,7 +1449,7 @@ function ImageToolsTab({ context, selectedIdea }) {
             placeholder="e.g. Barista crafting latte art, luxury coffee setup on marble table..."
             value={customConcept}
             onChange={e => setCustomConcept(e.target.value)}
-            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="textarea-glass"
           />
         </div>
       )}
@@ -1461,7 +1460,7 @@ function ImageToolsTab({ context, selectedIdea }) {
           <select
             value={platform}
             onChange={e => setPlatform(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="select-glass focus:ring-4 focus:ring-violet-100"
           >
             {IMAGE_PLATFORMS.map(p => <option key={p}>{p}</option>)}
           </select>
@@ -1473,7 +1472,7 @@ function ImageToolsTab({ context, selectedIdea }) {
             placeholder="e.g. Dark moody, bright & airy, minimalist..."
             value={visualStyle}
             onChange={e => setVisualStyle(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+            className="input-glass"
           />
         </div>
       </div>
@@ -1483,7 +1482,7 @@ function ImageToolsTab({ context, selectedIdea }) {
           onClick={handleGenerate}
           disabled={loading}
           id="generate-image-prompt-btn"
-          className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-60"
+          className="btn-glass-primary disabled:opacity-60"
         >
           <ImageIcon className="h-4 w-4" />
           {loading ? 'Generating...' : result ? 'Regenerate Prompt' : 'Generate Image Prompt'}
@@ -1507,14 +1506,14 @@ function ImageToolsTab({ context, selectedIdea }) {
           </div>
 
           {result.style_notes && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="glass-panel-subtle rounded-2xl p-4">
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-1.5">Style Notes</p>
               <p className="text-sm leading-6 text-slate-600">{result.style_notes}</p>
             </div>
           )}
 
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+          <div className="glass-panel-subtle rounded-2xl border-dashed p-5 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
               <ImageIcon className="h-6 w-6" />
             </div>
             <p className="font-semibold text-slate-700">Generate Image</p>
@@ -1525,7 +1524,7 @@ function ImageToolsTab({ context, selectedIdea }) {
               <a href="https://stability.ai" target="_blank" rel="noreferrer" className="text-violet-600 hover:underline">Stable Diffusion</a>.
             </p>
             <p className="mt-3 text-xs text-slate-400">
-              To enable in-app generation: set <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-500">IMAGE_GENERATION_PROVIDER</code> in backend/.env
+              To enable in-app generation: set <code className="rounded bg-white/55 px-1.5 py-0.5 backdrop-blur-md font-mono text-slate-500">IMAGE_GENERATION_PROVIDER</code> in backend/.env
             </p>
           </div>
         </div>
@@ -1714,7 +1713,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
     <div className="space-y-6">
 
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between glass-surface-1">
         <div>
           <h3 className="font-bold text-slate-900">Post to Instagram</h3>
           <p className="mt-0.5 text-sm text-slate-500">
@@ -1725,15 +1724,15 @@ function InstagramComposerTab({ context, selectedIdea }) {
           {igStatus && (
             <span className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold ${
               igStatus.configured
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                ? 'glass-surface-3 border-glass-focus text-emerald-600/80'
+                : 'glass-surface-3 border-glass-focus text-amber-600/80'
             }`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${igStatus.configured ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${igStatus.configured ? 'bg-emerald-500/80' : 'bg-amber-500/80'}`} />
               {igStatus.configured ? 'Instagram Connected' : 'Instagram Not Configured'}
             </span>
           )}
           {igStatus?.upload_provider && (
-            <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
+            <span className="flex shrink-0 items-center gap-1.5 rounded-xl border border-glass/30 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600">
               Storage: <strong className="capitalize">{igStatus.upload_provider}</strong>
             </span>
           )}
@@ -1742,7 +1741,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
 
       {/* Instagram account connection warning */}
       {igStatus && !igStatus.configured && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="flex items-start gap-3 rounded-2xl border border-glass/30 bg-white/80 px-4 py-3 text-sm text-amber-800">
           <AlertIcon className="h-5 w-5 shrink-0 mt-0.5 text-amber-500" />
           <div>
             <p className="font-semibold">Instagram account not connected</p>
@@ -1757,7 +1756,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
       <div className="grid gap-6 lg:grid-cols-2">
 
         {/* ---- LEFT: Composer ---- */}
-        <div className="space-y-5">
+        <div className="space-y-5 glass-surface-1">
 
           {/* Image upload */}
           <div>
@@ -1772,10 +1771,10 @@ function InstagramComposerTab({ context, selectedIdea }) {
                 className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition ${
                   isDragOver
                     ? 'border-violet-400 bg-violet-50'
-                    : 'border-slate-300 bg-slate-50 hover:border-violet-300 hover:bg-violet-50/30'
+                    : 'border-white/60 bg-white/30 hover:border-violet-300/60 hover:bg-violet-50/40 backdrop-blur-md'
                 }`}
               >
-                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl transition ${isDragOver ? 'bg-violet-100 text-violet-600' : 'bg-white text-slate-400 shadow-sm'}`}>
+                <div className={`icon-chip !h-14 !w-14 !rounded-2xl transition ${isDragOver ? '!text-violet-600' : 'text-[var(--text-muted)]'}`}>
                   <UploadCloudIcon className="h-7 w-7" />
                 </div>
                 <div>
@@ -1784,7 +1783,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
                   <button
                     type="button"
                     onClick={e => { e.stopPropagation(); fileInputRef.current?.click() }}
-                    className="mt-2 rounded-xl border border-violet-200 bg-white px-4 py-1.5 text-sm font-semibold text-violet-600 transition hover:bg-violet-50"
+                    className="btn-glass-secondary btn-sm mt-2 !text-violet-600"
                   >
                     Select Photo
                   </button>
@@ -1793,14 +1792,14 @@ function InstagramComposerTab({ context, selectedIdea }) {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+                <div className="glass-panel-subtle overflow-hidden rounded-2xl">
                   <img
                     src={imagePreview}
                     alt="Selected"
                     className="max-h-64 w-full object-contain"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <div className="flex items-center justify-between gap-4 rounded-xl glass-panel px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-800">{imageFile?.name}</p>
                     {imageDimensions && (
@@ -1813,7 +1812,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
                   <div className="flex shrink-0 gap-2">
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                      className="btn-glass-ghost btn-sm"
                     >
                       Replace
                     </button>
@@ -1858,7 +1857,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
               <button
                 onClick={handleGenerateCaption}
                 disabled={generatingCaption}
-                className="flex items-center gap-1.5 rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg border border-violet-200/50 bg-violet-50/50 px-3 py-1.5 text-xs font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80 disabled:opacity-50"
               >
                 {generatingCaption
                   ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-violet-300 border-t-violet-600" />
@@ -1872,7 +1871,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
               placeholder="Write your Instagram caption..."
               value={caption}
               onChange={e => setCaption(e.target.value.slice(0, IG_CAPTION_LIMIT))}
-              className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="textarea-glass"
             />
             <div className="mt-1.5 flex items-center justify-between text-xs">
               <span className="text-slate-400">Caption only (hashtags are separate)</span>
@@ -1903,7 +1902,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
               placeholder="#coffee #cafe #coffeelover #weekendvibes"
               value={hashtagText}
               onChange={e => setHashtagText(e.target.value)}
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="textarea-glass"
             />
             <p className="mt-1 text-xs text-slate-400">Edit or add/remove hashtags before publishing.</p>
           </div>
@@ -1914,21 +1913,21 @@ function InstagramComposerTab({ context, selectedIdea }) {
           )}
 
           {publishSuccess && (
-            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+            <div className="flex items-start gap-3 rounded-2xl border border-emerald-200/60 bg-emerald-50/50 px-4 py-4 backdrop-blur-md">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
                 <CheckIcon className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-bold text-emerald-800">Posted to Instagram!</p>
-                <p className="mt-0.5 text-sm text-emerald-700">{publishSuccess.message}</p>
+                <p className="font-bold text-emerald-700">Posted to Instagram!</p>
+                <p className="mt-0.5 text-sm text-emerald-700/90">{publishSuccess.message}</p>
                 {publishSuccess.permalink && (
                   <a
                     href={publishSuccess.permalink}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:underline"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-700 underline hover:text-emerald-800"
                   >
-                    <ExternalLinkIcon />
+                    <ExternalLinkIcon className="h-3.5 w-3.5" />
                     View on Instagram
                   </a>
                 )}
@@ -1940,7 +1939,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
           <button
             onClick={handlePublish}
             disabled={!canPublish}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-pink-500 px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:shadow-lg hover:from-violet-700 hover:to-pink-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-glass-primary w-full justify-center gap-2.5 rounded-2xl px-6 py-3.5 text-sm font-bold disabled:opacity-50"
           >
             {publishing || uploading ? (
               <>
@@ -1949,7 +1948,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
               </>
             ) : (
               <>
-                <InstagramIcon className="h-4 w-4" />
+                <InstagramIcon className="h-4 w-4 glass-text-primary" />
                 Post to Instagram
               </>
             )}
@@ -1964,12 +1963,12 @@ function InstagramComposerTab({ context, selectedIdea }) {
         </div>
 
         {/* ---- RIGHT: Live Instagram Preview ---- */}
-        <div className="lg:sticky lg:top-6">
+        <div className="sticky-below-header">
           <label className="mb-2 block text-sm font-bold text-slate-700">Instagram Preview</label>
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md">
+          <div className="overflow-hidden glass-panel rounded-[28px] shadow-md">
 
             {/* Account bar */}
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-white/50 px-4 py-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-pink-500 text-xs font-bold text-white">
                 {(context.business_name?.[0] || 'B').toUpperCase()}
               </div>
@@ -1983,7 +1982,7 @@ function InstagramComposerTab({ context, selectedIdea }) {
             </div>
 
             {/* Image area */}
-            <div className="bg-slate-100">
+            <div className="bg-white/35 backdrop-blur-md">
               {imagePreview ? (
                 <img
                   src={imagePreview}
@@ -2081,20 +2080,32 @@ export default function StudioPage() {
   }, [])
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="page-studio space-y-6 pb-12">
 
       {/* ===================== PAGE HEADER ===================== */}
-      <div>
-        <p className="text-sm font-medium text-violet-600">Creative workspace</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">AI Content Studio</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-          Transform your brand profile into complete social media content — ideas, captions, hashtags, calendars, and image prompts.
-        </p>
-      </div>
+      <header className="hero-glass px-6 py-6 sm:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Creative workspace</p>
+            <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">AI Content Studio</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+              Transform your brand profile into complete social media content — ideas, captions, hashtags, calendars, and image prompts.
+            </p>
+            <div className="stat-line">
+              <div className="stat-line-item"><span className="label">Pipeline</span><span className="value text-base sm:text-lg">{TABS.length} tools</span></div>
+              <div className="stat-line-item"><span className="label">Brand</span><span className="value text-base sm:text-lg">{context?.business_name ? 'Set' : 'Setup'}</span></div>
+              <div className="stat-line-item"><span className="label">Mode</span><span className="value text-base sm:text-lg">AI</span></div>
+            </div>
+          </div>
+          <div className="hero-orb shrink-0" aria-hidden>
+            <SparklesIcon className="h-7 w-7" />
+          </div>
+        </div>
+      </header>
 
       {/* ===================== GROQ STATUS BANNER ===================== */}
       {status && !status.groq_configured && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200/60 bg-amber-50/50 backdrop-blur-md px-4 py-3 text-sm text-amber-800">
           <AlertIcon className="h-5 w-5 shrink-0 mt-0.5 text-amber-500" />
           <div>
             <p className="font-semibold">Groq API key not configured</p>
@@ -2119,7 +2130,7 @@ export default function StudioPage() {
 
       {/* ===================== CONTENT PIPELINE HINT ===================== */}
       {selectedIdea && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+        <div className="flex items-center gap-3 glass-panel rounded-2xl !border-emerald-200/60 px-4 py-3 text-sm">
           <CheckIcon className="h-5 w-5 shrink-0 text-emerald-500" />
           <div className="flex-1 min-w-0">
             <span className="font-semibold text-emerald-800">Idea selected:</span>
@@ -2128,13 +2139,13 @@ export default function StudioPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab('caption')}
-              className="flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-200 transition"
+              className="flex items-center gap-1 rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-2.5 py-1 text-xs font-semibold text-emerald-700 backdrop-blur-md transition hover:border-emerald-300/70 hover:bg-emerald-50/80"
             >
               Caption <ArrowRightIcon className="h-3 w-3" />
             </button>
             <button
               onClick={() => setActiveTab('hashtags')}
-              className="flex items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-200 transition"
+              className="flex items-center gap-1 rounded-lg border border-emerald-200/60 bg-emerald-50/50 px-2.5 py-1 text-xs font-semibold text-emerald-700 backdrop-blur-md transition hover:border-emerald-300/70 hover:bg-emerald-50/80"
             >
               Hashtags <ArrowRightIcon className="h-3 w-3" />
             </button>
@@ -2148,29 +2159,32 @@ export default function StudioPage() {
         </div>
       )}
 
-      {/* ===================== TAB BAR ===================== */}
-      <div className="overflow-x-auto">
-        <div className="flex min-w-max gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-          {TABS.map(tab => (
-            <button
-              key={tab.id}
-              id={`tab-${tab.id}`}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-violet-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <tab.Icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
+      {/* ===================== TAB BAR (docks under floating header) ===================== */}
+      <div className="tool-nav-dock">
+        <div className="tool-nav-scroll" role="tablist" aria-label="Studio tools">
+          <div className="tabs-glass">
+            {TABS.map(tab => (
+              <button
+                key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls="studio-tab-panel"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id ? 'active' : ''}`}
+              >
+                <tab.Icon className="h-4 w-4" aria-hidden />
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ===================== TAB CONTENT ===================== */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      {/* ===================== TAB CONTENT — studio canvas ===================== */}
+      <div id="studio-tab-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="studio-canvas p-6 sm:p-8">
+        <div key={activeTab} className="studio-panel">
         {activeTab === 'instagram' && (
           <InstagramComposerTab context={context} selectedIdea={selectedIdea} />
         )}
@@ -2195,7 +2209,7 @@ export default function StudioPage() {
         {activeTab === 'stories' && (
           <StoryGeneratorTab />
         )}
-        
+        </div>
       </div>
 
     </div>

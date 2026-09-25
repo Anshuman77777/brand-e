@@ -406,12 +406,12 @@ export default function ProductCataloguePage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-12">
+    <div className="page-catalogue mx-auto max-w-7xl space-y-6 pb-12">
 
       {/* ================= TOAST ================= */}
       {toastMsg && (
         <div className="fixed right-5 top-5 z-[100]">
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-100 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-xl">
+          <div className="toast-glass flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
               ✓
             </span>
@@ -422,23 +422,23 @@ export default function ProductCataloguePage() {
       )}
 
       {/* ================= PAGE HEADER ================= */}
-      <div>
-        <p className="text-sm font-medium text-violet-600">
+      <header className="hero-glass px-6 py-6 sm:px-8">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
           Brand inventory
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">
           Product Catalogue
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Organize your products into categories and manage your
           catalogue from one place.
         </p>
-      </div>
+      </header>
 
       {error && categories.length > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm text-amber-800 shadow-sm">
+        <div className="flex items-center justify-between gap-3 glass-panel rounded-2xl !border-amber-200/60 px-4 py-3 text-sm text-amber-800">
           <div className="flex items-center gap-2.5">
             <svg className="h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
@@ -468,7 +468,7 @@ export default function ProductCataloguePage() {
       )}
 
       {/* ================= CONTROLS ================= */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="space-y-3 stat-tile p-4 sm:p-5">
 
         {/* Top Controls: Search, Selectors, View Toggle & Actions */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -491,7 +491,7 @@ export default function ProductCataloguePage() {
               placeholder="Search by name, description, or category..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="input-glass !pl-10"
             />
 
             {searchQuery && (
@@ -513,7 +513,7 @@ export default function ProductCataloguePage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             >
               <option value="ALL">All Categories</option>
               {categories.map((cat) => (
@@ -527,7 +527,7 @@ export default function ProductCataloguePage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
             >
               <option value="NEWEST">Sort: Newest</option>
               <option value="PRICE_ASC">Price: Low to High</option>
@@ -538,14 +538,14 @@ export default function ProductCataloguePage() {
             </select>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <div className="tabs-glass !p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('CATEGORIES')}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   viewMode === 'CATEGORIES'
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'active !text-violet-700'
+                    : ''
                 }`}
                 title="Category Grouped View"
               >
@@ -556,8 +556,8 @@ export default function ProductCataloguePage() {
                 onClick={() => setViewMode('PRODUCTS')}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   viewMode === 'PRODUCTS'
-                    ? 'bg-white text-violet-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'active !text-violet-700'
+                    : ''
                 }`}
                 title="Flat All-Products Grid"
               >
@@ -571,7 +571,7 @@ export default function ProductCataloguePage() {
                 type="button"
                 onClick={handleExportCSV}
                 title="Export catalogue products to CSV"
-                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                className="flex items-center gap-1.5 rounded-xl glass-panel px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-white/65 hover:bg-white/55"
               >
                 <span>📥</span>
                 <span>Export CSV</span>
@@ -581,7 +581,7 @@ export default function ProductCataloguePage() {
                 type="button"
                 onClick={() => setIsBulkImportModalOpen(true)}
                 title="Bulk import products from CSV"
-                className="flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-2.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 hover:border-violet-300"
+                className="flex items-center gap-1.5 rounded-xl border border-violet-200/50 bg-violet-50/50 px-3 py-2.5 text-xs font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
               >
                 <span>📤</span>
                 <span>Import CSV</span>
@@ -590,7 +590,7 @@ export default function ProductCataloguePage() {
               <button
                 type="button"
                 onClick={() => setIsAddCategoryModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700"
+                className="flex items-center gap-1.5 rounded-xl glass-panel px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700"
               >
                 <span>＋</span> Category
               </button>
@@ -598,7 +598,7 @@ export default function ProductCataloguePage() {
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow"
+                className="flex items-center gap-1.5 btn-glass-primary btn-sm"
               >
                 <span>＋</span> Product
               </button>
@@ -608,7 +608,7 @@ export default function ProductCataloguePage() {
         </div>
 
         {/* Quick Stock Filters & Filter State Indicator */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/50 pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-xs font-medium text-slate-400">Stock:</span>
 
@@ -618,7 +618,7 @@ export default function ProductCataloguePage() {
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 stockFilter === 'ALL'
                   ? 'bg-slate-900 text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  : 'bg-white/45 text-slate-600 hover:bg-white/70 backdrop-blur-md'
               }`}
             >
               All ({products.length})
@@ -670,7 +670,7 @@ export default function ProductCataloguePage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200"
+                className="rounded-lg bg-white/55 px-2 py-1 text-xs font-semibold text-slate-600 backdrop-blur-md hover:bg-white/80"
               >
                 Reset filters ✕
               </button>
@@ -683,13 +683,13 @@ export default function ProductCataloguePage() {
       {/* ================= CATEGORY SUMMARY ================= */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="stat-tile p-4">
           <p className="text-xs font-medium text-slate-500">
             Categories
           </p>
 
           {isLoading ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded-md bg-slate-200" />
+            <div className="mt-2 h-7 w-12 skeleton-shimmer rounded-md bg-white/55 backdrop-blur-md" />
           ) : (
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {categories.length}
@@ -697,13 +697,13 @@ export default function ProductCataloguePage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="stat-tile p-4">
           <p className="text-xs font-medium text-slate-500">
             Products
           </p>
 
           {isLoading ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded-md bg-slate-200" />
+            <div className="mt-2 h-7 w-12 skeleton-shimmer rounded-md bg-white/55 backdrop-blur-md" />
           ) : (
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {products.length}
@@ -711,13 +711,13 @@ export default function ProductCataloguePage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="stat-tile p-4">
           <p className="text-xs font-medium text-slate-500">
             Low / Out of Stock
           </p>
 
           {isLoading ? (
-            <div className="mt-2 h-7 w-12 animate-pulse rounded-md bg-slate-200" />
+            <div className="mt-2 h-7 w-12 skeleton-shimmer rounded-md bg-white/55 backdrop-blur-md" />
           ) : (
             <div className="mt-1 flex items-center gap-2">
               <p className="text-2xl font-bold text-slate-900">
@@ -740,13 +740,13 @@ export default function ProductCataloguePage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="stat-tile p-4">
           <p className="text-xs font-medium text-slate-500">
             Catalogue Status
           </p>
 
           {isLoading ? (
-            <div className="mt-2 h-7 w-16 animate-pulse rounded-md bg-slate-200" />
+            <div className="mt-2 h-7 w-16 skeleton-shimmer rounded-md bg-white/55 backdrop-blur-md" />
           ) : error && categories.length === 0 ? (
             <div className="mt-2 flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
@@ -774,7 +774,7 @@ export default function ProductCataloguePage() {
           ))}
         </div>
       ) : error && categories.length === 0 ? (
-        <div className="rounded-3xl border border-amber-200 bg-white px-6 py-14 text-center shadow-sm">
+        <div className="rounded-3xl border border-amber-200/50 bg-white/45 px-6 py-14 text-center shadow-sm backdrop-blur-md">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
             <svg
               className="h-7 w-7"
@@ -801,7 +801,7 @@ export default function ProductCataloguePage() {
             <button
               type="button"
               onClick={() => loadCatalogue(true)}
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow"
+              className="flex items-center gap-2 btn-glass-primary hover:shadow"
             >
               <svg
                 className="h-4 w-4"
@@ -819,7 +819,7 @@ export default function ProductCataloguePage() {
           </div>
         </div>
       ) : categories.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+        <div className="glass-panel rounded-[28px] border-dashed px-6 py-14 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
             <svg
               className="h-6 w-6"
@@ -848,7 +848,7 @@ export default function ProductCataloguePage() {
             <button
               type="button"
               onClick={() => setIsAddCategoryModalOpen(true)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700"
+              className="rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700"
             >
               ＋ Add Category
             </button>
@@ -856,16 +856,16 @@ export default function ProductCataloguePage() {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+              className="btn-glass-primary"
             >
               ＋ Add Product
             </button>
           </div>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+        <div className="glass-panel rounded-[28px] border-dashed px-6 py-14 text-center">
 
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/50 text-slate-400 backdrop-blur-md">
             <svg
               className="h-6 w-6"
               viewBox="0 0 24 24"
@@ -889,7 +889,7 @@ export default function ProductCataloguePage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 rounded-xl bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700 transition hover:bg-violet-100"
+            className="mt-4 rounded-xl border border-violet-200/50 bg-violet-50/50 px-4 py-2 text-sm font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
           >
             Clear all filters
           </button>

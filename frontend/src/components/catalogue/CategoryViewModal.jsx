@@ -29,17 +29,17 @@ export default function CategoryViewModal({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center glass-surface-modal p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose()
         }
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div className="relative flex max-h-[90vh] w-full max-w-5xl glass-surface-1 border-glass flex-col overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
+        <div className="flex items-center justify-between border-b border-white/50 px-6 py-5 sm:px-7">
           <div className="flex items-center gap-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
@@ -62,7 +62,7 @@ export default function CategoryViewModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/55 hover:text-slate-700"
           >
             <svg
               className="h-5 w-5"
@@ -78,11 +78,11 @@ export default function CategoryViewModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto bg-slate-50/50 p-6 sm:p-7">
+        <div className="flex-1 overflow-y-auto bg-white/25 p-6 backdrop-blur-md sm:p-7">
           {products.length === 0 ? (
             <div className="flex min-h-[350px] flex-col items-center justify-center text-center">
 
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/45 text-slate-400 backdrop-blur-md">
                 <svg
                   className="h-6 w-6"
                   viewBox="0 0 24 24"
@@ -117,10 +117,10 @@ export default function CategoryViewModal({
                   key={prod.id}
                   type="button"
                   onClick={() => onProductClick(prod)}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md"
+                  className="group overflow-hidden glass-panel rounded-[24px] text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-white/75 hover:shadow-md"
                 >
                   {/* Image */}
-                  <div className="relative h-44 overflow-hidden bg-slate-100">
+                  <div className="relative h-44 overflow-hidden bg-white/45 backdrop-blur-md">
                     {prod.imageUrl ? (
                       <img
                         src={prod.imageUrl}
@@ -185,7 +185,7 @@ export default function CategoryViewModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-start border-t border-slate-100 bg-white px-6 py-4 sm:px-7">
+        <div className="flex justify-start border-t border-white/50 bg-white px-6 py-4 sm:px-7">
           <button
             type="button"
             onClick={() => setIsDeleteConfirmOpen(true)}
@@ -198,7 +198,7 @@ export default function CategoryViewModal({
 
         {isDeleteConfirmOpen && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/30 p-5 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+            <div className="w-full max-w-sm glass-panel rounded-[24px] p-5 shadow-2xl">
               <h3 className="text-base font-bold text-slate-900">
                 Delete {categoryName}?
               </h3>
@@ -210,7 +210,7 @@ export default function CategoryViewModal({
                   type="button"
                   onClick={() => setIsDeleteConfirmOpen(false)}
                   disabled={isDeleting}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-xl border border-white/55 bg-white/40 px-4 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md hover:bg-white/60 disabled:opacity-50"
                 >
                   Cancel
                 </button>

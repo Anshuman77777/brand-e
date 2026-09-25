@@ -1,10 +1,10 @@
 export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="overflow-hidden glass-panel rounded-[24px]">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-left">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/70">
+            <tr className="border-b border-white/50 bg-white/40 backdrop-blur-md">
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-slate-400">
                 Customer
               </th>
@@ -35,7 +35,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
             {leads.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-5 py-12 text-center">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-500 backdrop-blur-md">
                     <svg
                       className="h-5 w-5"
                       viewBox="0 0 24 24"
@@ -72,8 +72,8 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
                     : status === 'contacted'
                       ? 'bg-blue-50 text-blue-600'
                       : status === 'lost'
-                        ? 'bg-red-50 text-red-600'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-red-50/70 text-red-600 backdrop-blur-md'
+                        : 'bg-white/50 text-slate-600 backdrop-blur-md'
 
               return (
                 <tr
@@ -82,7 +82,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
                   className={`cursor-pointer transition ${
                     isSelected
                       ? 'bg-violet-50/60'
-                      : 'hover:bg-slate-50'
+                      : 'hover:bg-white/55'
                   }`}
                 >
                   {/* Customer */}
@@ -113,7 +113,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
 
                   {/* Source */}
                   <td className="px-5 py-4">
-                    <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium capitalize text-slate-600">
+                    <span className="rounded-full bg-white/55 px-3 py-1.5 text-xs font-medium capitalize text-slate-600 backdrop-blur-md">
                       {lead.source || 'Unknown'}
                     </span>
                   </td>
@@ -132,7 +132,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
                         {lead.interest_score ?? 0}
                       </span>
 
-                      <div className="h-1.5 w-12 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-1.5 w-12 overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
                         <div
                           className="h-full rounded-full bg-violet-500"
                           style={{

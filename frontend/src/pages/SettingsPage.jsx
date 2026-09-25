@@ -149,28 +149,28 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-12">
+    <div className="page-settings mx-auto max-w-7xl space-y-6 pb-12">
 
       {/* ================= PAGE HEADER ================= */}
-      <div>
-        <p className="text-sm font-medium text-violet-600">
+      <header className="hero-glass px-6 py-6 sm:px-8">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
           Workspace preferences
         </p>
 
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">
           Settings
         </h1>
 
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Customize how your AI assistant behaves and how
           notifications are written for your brand.
         </p>
-      </div>
+      </header>
 
       {/* ================= STATUS ================= */}
       {success && (
-        <div className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white">
+        <div className="glass-panel rounded-2xl !border-emerald-200/60 px-4 py-3 text-sm font-medium text-emerald-700">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/60 backdrop-blur-md">
             <CheckIcon />
           </span>
 
@@ -179,19 +179,19 @@ export default function SettingsPage() {
       )}
 
       {error && (
-        <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">
+        <div className="glass-panel rounded-2xl !border-red-200/50 px-4 py-3 text-sm text-red-600">
           {error}
         </div>
       )}
 
       {/* ================= ACCOUNT STATUS ================= */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="glass-surface-1 border-glass rounded-2xl p-5 sm:p-6">
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
           <div className="flex items-center gap-4">
 
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip !h-12 !w-12">
               <SettingsIcon />
             </div>
 
@@ -232,20 +232,20 @@ export default function SettingsPage() {
 
       {/* ================= PLAN USAGE ================= */}
       <section className="grid gap-6 lg:grid-cols-[1fr_1.35fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="stat-tile p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Account usage</p>
               <h2 className="mt-1 text-base font-bold text-slate-900">Credits used</h2>
             </div>
-            <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">Mock data</span>
+            <span className="rounded-lg border border-amber-200/50 bg-amber-50/50 px-2.5 py-1 text-xs font-bold text-amber-700 backdrop-blur-md">Mock data</span>
           </div>
 
           <div className="mt-6 flex items-end justify-between">
-            <p className="text-4xl font-bold tracking-tight text-slate-900">68<span className="text-2xl text-slate-400">%</span></p>
+            <p className="text-4xl font-bold tracking-[-0.03em] text-slate-900">68<span className="text-2xl text-slate-400">%</span></p>
             <p className="text-sm text-slate-500">6,800 / 10,000 credits</p>
           </div>
-          <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
+          <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
             <div className="h-full w-[68%] rounded-full bg-violet-600" />
           </div>
           <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
@@ -254,18 +254,18 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm sm:p-6">
+        <div className="hero-glass p-5 sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="inline-flex rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-violet-700">CURRENT PLAN · STARTER</span>
-              <h2 className="mt-3 text-xl font-bold text-slate-900">Make more room for your brand.</h2>
+              <span className="pill-glass !text-violet-700 font-bold">CURRENT PLAN · STARTER</span>
+              <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-slate-900">Make more room for your brand.</h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Upgrade for more AI credits, larger knowledge collections, and faster retrieval across your workspace.</p>
             </div>
-            <button type="button" className="shrink-0 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md">
+            <button type="button" className="btn-glass-primary shrink-0">
               Upgrade membership
             </button>
           </div>
-          <div className="mt-5 grid gap-2 border-t border-violet-200 pt-4 text-sm text-slate-700 sm:grid-cols-3">
+          <div className="mt-5 grid gap-2 border-t border-white/55 pt-4 text-sm text-slate-700 sm:grid-cols-3">
             <span className="flex items-center gap-2"><CheckIcon /> 25,000 credits</span>
             <span className="flex items-center gap-2"><CheckIcon /> Unlimited documents</span>
             <span className="flex items-center gap-2"><CheckIcon /> Priority assistance</span>
@@ -276,15 +276,15 @@ export default function SettingsPage() {
       {/* ================= PROMPT FORM ================= */}
       <form
         onSubmit={handleSave}
-        className="rounded-2xl border border-slate-200 bg-white shadow-sm"
+        className="glass-panel rounded-[24px]"
       >
 
         {/* Form Header */}
-        <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
+        <div className="border-b border-white/50 px-5 py-5 sm:px-6">
 
           <div className="flex items-start gap-3">
 
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip shrink-0">
               <SparklesIcon />
             </div>
 
@@ -305,7 +305,7 @@ export default function SettingsPage() {
 
         <div className="space-y-6 p-5 sm:p-6">
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div className="glass-surface-1 border-glass rounded-2xl p-4 sm:p-5">
 
             <div className="mb-3 flex items-start justify-between gap-4">
 
@@ -322,8 +322,8 @@ export default function SettingsPage() {
               <span
                 className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                   aboutMe.length >= ABOUT_MAX_LENGTH
-                    ? 'bg-red-50 text-red-600'
-                    : 'bg-white text-slate-500'
+                    ? 'bg-red-50/70 text-red-600 backdrop-blur-md'
+                    : 'bg-white/55 text-slate-500 backdrop-blur-md'
                 }`}
               >
                 {aboutMe.length}/{ABOUT_MAX_LENGTH}
@@ -341,7 +341,7 @@ export default function SettingsPage() {
               disabled={loading}
               rows={5}
               placeholder="what is the business about?"
-              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+              className="textarea-glass disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <div className="mt-3 flex items-center justify-between">
@@ -359,7 +359,7 @@ export default function SettingsPage() {
           </div>
 
           {/* ================= SYSTEM PROMPT ================= */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div className="glass-surface-1 border-glass rounded-2xl p-4 sm:p-5">
 
             <div className="mb-3 flex items-start justify-between gap-4">
 
@@ -378,8 +378,8 @@ export default function SettingsPage() {
                 className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                   systemPrompt.length >=
                   SYSTEM_MAX_LENGTH
-                    ? 'bg-red-50 text-red-600'
-                    : 'bg-white text-slate-500'
+                    ? 'bg-red-50/70 text-red-600 backdrop-blur-md'
+                    : 'bg-white/55 text-slate-500 backdrop-blur-md'
                 }`}
               >
                 {systemPrompt.length}/
@@ -401,7 +401,7 @@ export default function SettingsPage() {
               disabled={loading}
               rows={7}
               placeholder="Example: You are a helpful brand assistant. Always respond professionally, clearly, and in a friendly tone..."
-              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+              className="textarea-glass disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <div className="mt-3 flex items-center justify-between">
@@ -419,13 +419,13 @@ export default function SettingsPage() {
           </div>
 
           {/* ================= NOTIFICATION PROMPT ================= */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div className="glass-panel-subtle rounded-2xl p-4 sm:p-5">
 
             <div className="mb-3 flex items-start justify-between gap-4">
 
               <div className="flex gap-3">
 
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <div className="icon-chip !h-9 !w-9 !rounded-xl !text-blue-600 shrink-0">
                   <BellIcon />
                 </div>
 
@@ -446,8 +446,8 @@ export default function SettingsPage() {
                 className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                   notifyPrompt.length >=
                   NOTIFY_MAX_LENGTH
-                    ? 'bg-red-50 text-red-600'
-                    : 'bg-white text-slate-500'
+                    ? 'bg-red-50/70 text-red-600 backdrop-blur-md'
+                    : 'bg-white/55 text-slate-500 backdrop-blur-md'
                 }`}
               >
                 {notifyPrompt.length}/
@@ -469,7 +469,7 @@ export default function SettingsPage() {
               disabled={loading}
               rows={5}
               placeholder="Example: Keep notifications short, friendly, and action-oriented..."
-              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+              className="textarea-glass disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <div className="mt-3 flex items-center justify-between">
@@ -487,7 +487,7 @@ export default function SettingsPage() {
           </div>
 
           {/* ================= SAVE ================= */}
-          <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-white/50 pt-5 sm:flex-row sm:items-center sm:justify-between">
 
             <div className="text-sm text-slate-500">
               {loading
@@ -502,7 +502,7 @@ export default function SettingsPage() {
                 loading ||
                 !userId
               }
-              className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-glass-primary px-6 py-3 text-sm disabled:opacity-50"
             >
               {saving ? (
                 <>

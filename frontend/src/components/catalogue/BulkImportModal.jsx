@@ -330,12 +330,12 @@ export default function BulkImportModal({
         }
       }}
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden glass-panel rounded-[28px] shadow-2xl">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip !h-11 !w-11">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
@@ -357,7 +357,7 @@ export default function BulkImportModal({
             onClick={handleClose}
             disabled={isSubmitting}
             aria-label="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/55 hover:text-slate-700 disabled:opacity-50"
           >
             ✕
           </button>
@@ -396,7 +396,7 @@ export default function BulkImportModal({
                 className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
                   isDragging
                     ? 'border-violet-500 bg-violet-100/80 ring-4 ring-violet-200/80 scale-[1.01] shadow-lg'
-                    : 'border-slate-200 bg-slate-50/70 hover:border-violet-300 hover:bg-violet-50/30'
+                    : 'border-white/55 bg-white/35 backdrop-blur-md hover:border-violet-300 hover:bg-violet-50/30'
                 }`}
               >
                 <div
@@ -421,7 +421,7 @@ export default function BulkImportModal({
                   {isDragging ? 'Release the file to start importing products' : 'Supports standard comma-separated (.csv) files'}
                 </p>
 
-                <label className="mt-5 cursor-pointer rounded-xl bg-violet-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">
+                <label className="mt-5 cursor-pointer btn-glass-primary btn-sm">
                   Choose CSV File
                   <input
                     type="file"
@@ -433,7 +433,7 @@ export default function BulkImportModal({
               </div>
 
               {/* Template Download Banner */}
-              <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex items-center justify-between glass-panel-subtle rounded-2xl p-4">
                 <div className="flex items-center gap-3">
                   <span className="text-xl">📄</span>
                   <div>
@@ -445,7 +445,7 @@ export default function BulkImportModal({
                 <button
                   type="button"
                   onClick={downloadSampleCSVTemplate}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-violet-700"
+                  className="rounded-xl glass-panel px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-white/55 hover:text-violet-700"
                 >
                   Download Template
                 </button>
@@ -473,7 +473,7 @@ export default function BulkImportModal({
             <div className="space-y-4">
 
               {/* Summary Stats Pill Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 glass-panel-subtle rounded-2xl p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                     ✓ {validRows.length} Valid Products
@@ -539,7 +539,7 @@ export default function BulkImportModal({
                             <span className="truncate text-xs font-semibold text-slate-800" title={csvCat}>
                               {csvCat}
                             </span>
-                            <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                            <span className="shrink-0 rounded bg-white/55 px-1.5 py-0.5 backdrop-blur-md text-[10px] font-medium text-slate-500">
                               {count} {count === 1 ? 'item' : 'items'}
                             </span>
                           </div>
@@ -581,10 +581,10 @@ export default function BulkImportModal({
               )}
 
               {/* Preview Table */}
-              <div className="overflow-hidden rounded-2xl border border-slate-200">
+              <div className="overflow-hidden rounded-2xl border border-white/55 backdrop-blur-md">
                 <div className="max-h-64 overflow-y-auto">
                   <table className="w-full text-left text-xs text-slate-600">
-                    <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-700">
+                    <thead className="sticky top-0 bg-white/55 text-[11px] font-bold uppercase text-slate-700 backdrop-blur-md">
                       <tr>
                         <th className="px-4 py-3">Status</th>
                         <th className="px-4 py-3">Product Name</th>
@@ -596,7 +596,7 @@ export default function BulkImportModal({
                     </thead>
                     <tbody className="divide-y divide-slate-100 bg-white">
                       {activeRows.map((row) => (
-                        <tr key={row.id} className={row.isValid ? 'hover:bg-slate-50/70' : 'bg-red-50/30'}>
+                        <tr key={row.id} className={row.isValid ? 'hover:bg-white/55/70' : 'bg-red-50/30'}>
                           <td className="px-4 py-2.5">
                             {row.isValid ? (
                               <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
@@ -618,7 +618,7 @@ export default function BulkImportModal({
                                   ? 'bg-emerald-100 text-emerald-800 font-semibold'
                                   : row.isNewCategory
                                   ? 'bg-violet-100 text-violet-700 font-semibold'
-                                  : 'bg-slate-100 text-slate-700'
+                                  : 'bg-white/55 text-slate-700 backdrop-blur-md'
                               }`}>
                                 {row.category}
                                 {row.isNewCategory && ' (new)'}
@@ -656,12 +656,12 @@ export default function BulkImportModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-white px-6 py-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-white/50 bg-white px-6 py-4 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+            className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 disabled:opacity-50 sm:w-auto"
           >
             Cancel
           </button>
@@ -670,7 +670,7 @@ export default function BulkImportModal({
             type="button"
             onClick={handleSubmit}
             disabled={validRows.length === 0 || isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto"
+            className="flex w-full items-center justify-center gap-2 btn-glass-primary disabled:opacity-50"
           >
             {isSubmitting ? (
               <>

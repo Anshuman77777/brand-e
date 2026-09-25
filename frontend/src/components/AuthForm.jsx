@@ -18,12 +18,12 @@ export default function AuthForm({
   const isLogin = mode === 'login'
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
 
         {/* Brand / Logo */}
         <div className="mb-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-lg shadow-violet-200">
+          <div className="brand-logo-mark !h-14 !w-14 !rounded-2xl mx-auto">
             <svg
               className="h-7 w-7"
               viewBox="0 0 24 24"
@@ -48,7 +48,7 @@ export default function AuthForm({
         </div>
 
         {/* Auth Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="glass-panel rounded-[28px] p-6 sm:p-8">
 
           {/* Heading */}
           <div className="text-center">
@@ -85,7 +85,7 @@ export default function AuthForm({
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 autoComplete="email"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                className="input-glass"
               />
             </div>
 
@@ -106,7 +106,7 @@ export default function AuthForm({
                 onChange={(event) => setPassword(event.target.value)}
                 required
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                className="input-glass"
               />
             </div>
 
@@ -123,7 +123,7 @@ export default function AuthForm({
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+              className="btn-glass-primary w-full justify-center rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-4 focus:ring-violet-200/70 disabled:opacity-45"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -157,11 +157,11 @@ export default function AuthForm({
 
           {/* Divider */}
           <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-100" />
+            <div className="h-px flex-1 bg-white/55" />
             <span className="text-xs font-medium text-slate-400">
               OR
             </span>
-            <div className="h-px flex-1 bg-slate-100" />
+            <div className="h-px flex-1 bg-white/55" />
           </div>
 
           {/* Toggle */}

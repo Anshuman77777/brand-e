@@ -90,7 +90,7 @@ function MessageCountBadge({ count, messages = [] }) {
         ref={buttonRef}
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-600 transition hover:bg-violet-100"
+        className="rounded-full border border-violet-200/50 bg-violet-50/50 px-2 py-0.5 text-xs font-semibold text-violet-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
         aria-expanded={expanded}
       >
         {count} messages {expanded ? '↑' : '↓'}
@@ -123,7 +123,7 @@ function MessageCountBadge({ count, messages = [] }) {
             {messages.map((message, index) => (
               <span
                 key={message.id ?? index}
-                className="block border-b border-slate-100 pb-2 last:border-0 last:pb-0"
+                className="block border-b border-white/50 pb-2 last:border-0 last:pb-0"
               >
                 <span className="mb-1 flex items-center justify-between text-[10px] text-slate-400">
                   <span className="flex items-center gap-1">
@@ -141,7 +141,7 @@ function MessageCountBadge({ count, messages = [] }) {
                 </span>
                 {message.intent && (
                   <span
-                    className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${INTENT_COLORS[message.intent] ?? 'bg-slate-100 text-slate-500'}`}
+                    className={`mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${INTENT_COLORS[message.intent] ?? 'bg-white/55 text-slate-500 backdrop-blur-md'}`}
                   >
                     {message.intent.replace('_', ' ')}
                   </span>
