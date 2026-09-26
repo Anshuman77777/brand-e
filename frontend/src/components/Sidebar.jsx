@@ -1,4 +1,3 @@
-
 import { NavLink } from 'react-router-dom'
 
 const navigation = [
@@ -50,132 +49,87 @@ const navigation = [
 ]
 
 function Icon({ type }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+  }
   const icons = {
     grid: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
+      <svg {...common}>
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
       </svg>
     ),
 
     sparkles: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M12 3l1.4 4.6L18 9l-4.6 1.4L12 15l-1.4-4.6L6 9l4.6-1.4L12 3z" />
-        <path d="M19 14l.7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14z" />
+      <svg {...common}>
+        <path d="M12 3.5l1.5 4.8 4.8 1.5-4.8 1.5L12 16.1l-1.5-4.8L5.7 9.8l4.8-1.5L12 3.5z" />
+        <path d="M18.8 14.4l.7 2.2 2.2.7-2.2.7-.7 2.2-.7-2.2-2.2-.7 2.2-.7.7-2.2z" />
       </svg>
     ),
 
     chart: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
+      <svg {...common}>
         <path d="M4 19V5" />
-        <path d="M4 19h17" />
-        <path d="M7 15l4-4 3 2 6-7" />
+        <path d="M4 19h16" />
+        <path d="M7.5 14.5l3.2-3.2 2.6 1.8 5-6" />
+        <circle cx="18.3" cy="7.1" r="1.1" fill="currentColor" stroke="none" />
       </svg>
     ),
 
     users: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 00-3-3.87" />
-        <path d="M16 3.13a4 4 0 010 7.75" />
+      <svg {...common}>
+        <path d="M15.5 20v-1.6a3.4 3.4 0 00-3.4-3.4H6.4A3.4 3.4 0 003 18.4V20" />
+        <circle cx="9.2" cy="7.4" r="3.4" />
+        <path d="M21 20v-1.6a3.4 3.4 0 00-2.6-3.3" />
+        <path d="M15.8 4.2a3.4 3.4 0 010 6.5" />
       </svg>
     ),
 
     box: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M21 8l-9-5-9 5 9 5 9-5z" />
-        <path d="M3 8v8l9 5 9-5V8" />
-        <path d="M12 13v8" />
+      <svg {...common}>
+        <path d="M20.5 8.2l-8-4.4-8 4.4 8 4.4 8-4.4z" />
+        <path d="M3.5 8.2v7.6l8 4.4 8-4.4V8.2" />
+        <path d="M11.5 12.6v7.6" />
       </svg>
     ),
 
     message: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M21 11.5a8.4 8.4 0 01-9 8.5 9.8 9.8 0 01-4-.8L3 21l1.8-4.5A8.3 8.3 0 013 11.5 8.5 8.5 0 0112 3a8.5 8.5 0 019 8.5z" />
+      <svg {...common}>
+        <path d="M20.5 11.6a7.7 7.7 0 01-8.3 7.7 8.8 8.8 0 01-3.4-.7L4 20.5l1.7-4.1a7.6 7.6 0 01-1.2-4.8 7.8 7.8 0 018.1-7.6 7.8 7.8 0 017.9 7.6z" />
       </svg>
     ),
 
-    // Email Marketing
     mail: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <rect
-          x="3"
-          y="5"
-          width="18"
-          height="14"
-          rx="2"
-        />
-        <path d="M3 7l9 6 9-6" />
+      <svg {...common}>
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+        <path d="M4.5 8l7.5 5 7.5-5" />
       </svg>
     ),
-
 
     settings: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
+      <svg {...common}>
         <circle cx="12" cy="12" r="3" />
-
-        <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.6v.1h-2.4v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1L6 17l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.6-1H4v-2.4h.1a1.7 1.7 0 001.6-1 1.7 1.7 0 00-.3-1.9L5.3 8.6 7 6.9l.1.1a1.7 1.7 0 001.9.3 1.7 1.7 0 001-1.6v-.1h2.4v.1a1.7 1.7 0 001 1.6 1.7 1.7 0 001.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 00-.3 1.9 1.7 1.7 0 001.6 1h.1V14h-.1a1.7 1.7 0 00-1.6 1z" />
+        <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" />
       </svg>
     ),
 
     help: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M5 4.5A2.5 2.5 0 017.5 2H20v17H7.5A2.5 2.5 0 015 21.5v-17z" />
-        <path d="M5 4.5v17M9 6h7M9 10h7" />
+      <svg {...common}>
+        <path d="M5.5 5A2.5 2.5 0 018 2.5h10.5v15H8A2.5 2.5 0 005.5 20V5z" />
+        <path d="M5.5 5v15M9.5 7h6M9.5 11h6" />
       </svg>
     ),
   }
 
   return (
-    <span className="nav-icon">
+    <span className="nav-icon" aria-hidden>
       {icons[type]}
     </span>
   )
@@ -193,9 +147,13 @@ export default function Sidebar({
       <div className="flex flex-1 flex-col overflow-hidden min-h-0">
 
         {/* ================= LOGO ================= */}
-        <div className="brand-logo flex items-center gap-3 overflow-hidden px-1 shrink-0">
-          <div className="brand-logo-mark shrink-0">
-            ✦
+          <div className="brand-logo flex items-center gap-3 overflow-hidden px-1 shrink-0">
+
+          <div className="brand-logo-mark shrink-0" aria-hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3.5l1.6 5.2 5.2 1.6-5.2 1.6L12 17.1l-1.6-5.2L5.2 10.3l5.2-1.6L12 3.5z" />
+              <path d="M18.5 15.2l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7.7-2.3z" opacity="0.9" />
+            </svg>
           </div>
 
           <div
@@ -235,7 +193,7 @@ export default function Sidebar({
                 {section.label}
               </p>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
 
                 {section.items.map((item) => (
                   <NavLink
@@ -243,14 +201,8 @@ export default function Sidebar({
                     to={item.path}
                     end={item.path === '/'}
                     className={({ isActive }) =>
-                      `nav-link ${
-                        isActive
-                          ? 'nav-link-active'
-                          : ''
-                      } ${
-                        !isExpanded
-                          ? 'justify-center px-0'
-                          : ''
+                      `nav-link ${isActive ? 'nav-link-active' : ''} ${
+                        !isExpanded ? 'justify-center px-0' : ''
                       }`
                     }
                     title={item.name}
@@ -286,7 +238,7 @@ export default function Sidebar({
               System
             </p>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
 
               {/* ================= SETTINGS ================= */}
               <NavLink

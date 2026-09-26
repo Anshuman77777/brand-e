@@ -163,7 +163,7 @@ function mediaTypeIcon(t) {
 function mediaTypeBadgeClass(t) {
   if (t === 'VIDEO') return 'bg-violet-50 text-violet-600'
   if (t === 'CAROUSEL_ALBUM') return 'bg-blue-50 text-blue-600'
-  return 'bg-slate-100 text-slate-600'
+  return 'bg-white/50 text-slate-600 backdrop-blur-md'
 }
 
 const CATEGORY_COLORS = {
@@ -188,7 +188,7 @@ function categoryColor(cat) {
 // ============================================================
 
 function Skeleton({ className = '' }) {
-  return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
+  return <div className={`glass-panel-subtle rounded-xl skeleton-shimmer ${className}`} aria-hidden="true" />
 }
 
 // ============================================================
@@ -204,14 +204,15 @@ function MetricCard({ label, value, icon: Icon, color = 'violet', tooltip }) {
     pink: 'bg-pink-50 text-pink-600',
   }
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" title={tooltip}>
+    <div className="stat-tile p-5" title={tooltip}>
       <div className="flex items-center justify-between">
         <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors[color] || colors.violet}`}>
           <Icon className="h-5 w-5" />
         </div>
+        <span className="h-1.5 w-1.5 rounded-full bg-white/80 shadow-[0_0_8px_rgba(124,58,237,0.55)]" aria-hidden />
       </div>
-      <p className="mt-5 text-sm text-slate-500">{label}</p>
-      <h3 className="mt-1 text-2xl font-bold text-slate-900">{value}</h3>
+      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">{label}</p>
+      <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.03em] text-slate-900">{value}</h3>
     </div>
   )
 }
@@ -222,9 +223,9 @@ function MetricCard({ label, value, icon: Icon, color = 'violet', tooltip }) {
 
 function EmptyState({ title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-white/55 bg-white/22 px-6 py-16 text-center backdrop-blur-md" role="status">
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-400">
-        <ChartIcon className="h-7 w-7" />
+        <ChartIcon className="h-7 w-7" aria-hidden />
       </div>
       <h3 className="mt-4 text-base font-semibold text-slate-800">{title}</h3>
       <p className="mt-2 max-w-sm text-sm text-slate-500">{description}</p>
@@ -239,7 +240,7 @@ function EmptyState({ title, description, action }) {
 
 function ErrorBanner({ message, onDismiss }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div className="glass-panel rounded-2xl !border-red-200/60 px-4 py-3 text-sm text-red-800">
       <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
       <div className="flex-1">{message}</div>
       {onDismiss && (
@@ -260,10 +261,10 @@ function PostCard({ post, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md hover:border-violet-300 text-left"
+      className="group relative flex flex-col overflow-hidden glass-panel rounded-[24px] transition hover:border-white/75 hover:shadow-md text-left interactive-glass"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-square w-full overflow-hidden bg-slate-100">
+      <div className="relative aspect-square w-full overflow-hidden bg-white/45 backdrop-blur-md">
         {thumb ? (
           <img src={thumb} alt="Post thumbnail" className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
         ) : (
@@ -299,7 +300,7 @@ function PostCard({ post, onClick }) {
             { label: 'Likes', value: ins.likes },
             { label: 'ER%', value: ins.engagement_rate != null ? `${ins.engagement_rate.toFixed(1)}%` : null },
           ].map(m => (
-            <div key={m.label} className="rounded-lg bg-slate-50 px-1 py-1.5">
+            <div key={m.label} className="rounded-lg bg-white/45 px-1 py-1.5 backdrop-blur-md">
               <p className="text-xs font-semibold text-slate-800">{m.value != null ? (typeof m.value === 'string' ? m.value : fmt(m.value)) : 'N/A'}</p>
               <p className="text-[10px] text-slate-400">{m.label}</p>
             </div>
@@ -334,19 +335,19 @@ function PostDetailModal({ post, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
-        className="relative w-full max-w-xl overflow-auto rounded-3xl bg-white shadow-2xl max-h-[90vh]"
+        className="sheet-glass relative w-full max-w-xl overflow-auto rounded-3xl max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200"
+          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/55 text-slate-500 backdrop-blur-md hover:bg-white/80"
         >
           ✕
         </button>
 
         {/* Thumbnail */}
         {thumb && (
-          <div className="aspect-square w-full overflow-hidden rounded-t-3xl bg-slate-100">
+          <div className="aspect-square w-full overflow-hidden rounded-t-3xl bg-white/45 backdrop-blur-md">
             <img src={thumb} alt="Post" className="h-full w-full object-cover" />
           </div>
         )}
@@ -373,7 +374,7 @@ function PostDetailModal({ post, onClose }) {
           {/* Metrics grid */}
           <div className="grid grid-cols-3 gap-3">
             {metrics.map(m => (
-              <div key={m.label} className="rounded-xl bg-slate-50 p-3 text-center">
+              <div key={m.label} className="glass-panel-subtle rounded-xl p-3 text-center">
                 <p className="text-lg font-bold text-slate-900">
                   {m.value != null ? (typeof m.value === 'string' ? m.value : fmt(m.value)) : 'N/A'}
                 </p>
@@ -388,7 +389,7 @@ function PostDetailModal({ post, onClose }) {
               href={post.permalink}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition"
+              className="btn-glass-primary mt-4 justify-center gap-2 px-4 py-2.5 text-sm"
             >
               View on Instagram <ExternalLinkIcon />
             </a>
@@ -520,6 +521,15 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
     )
   }
 
+  if (!posts?.length) {
+    return (
+      <EmptyState
+        title="No Instagram posts synced yet"
+        description="Connect and sync your account to see real reach, engagement, and trend charts. Empty metrics are not shown as zeros."
+      />
+    )
+  }
+
   const hasRecentActivity = timeRange !== '7d' || chartData.some(d => (d[chartMetric] || 0) > 0)
 
   return (
@@ -539,18 +549,19 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
         <MetricCard label="Total Posts" value={overview?.post_count ?? 0} icon={ImageIcon} color="violet" />
       </div>
 
-      {/* Performance Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      {/* Performance Chart — integrated glass data surface */}
+      <div className="chart-glass p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Performance Over Time</h3>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-violet)]">Trend</p>
+            <h3 className="mt-1 text-[15px] font-bold tracking-[-0.02em] text-slate-900">Performance Over Time</h3>
             <p className="text-xs text-slate-500 mt-0.5">
               {timeRange === '7d' ? 'Recent 7 days' : timeRange === '30d' ? 'Last 30 days' : `All ${posts?.length || 0} posts`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {/* Time range switcher */}
-            <div className="flex rounded-xl bg-slate-100 p-0.5">
+            <div className="tabs-glass !p-1">
               {[
                 { id: '7d', label: 'Recent 7 Days' },
                 { id: '30d', label: '30 Days' },
@@ -561,8 +572,8 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
                   onClick={() => setTimeRange(t.id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                     timeRange === t.id
-                      ? 'bg-white text-slate-900 shadow-sm font-semibold'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'active !bg-white !text-slate-900'
+                      : ''
                   }`}
                 >
                   {t.label}
@@ -571,15 +582,15 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
             </div>
 
             {/* Metric switcher */}
-            <div className="flex gap-1">
+            <div className="tabs-glass !p-1">
               {['reach', 'likes', 'engagement', 'saves'].map(m => (
                 <button
                   key={m}
                   onClick={() => setChartMetric(m)}
                   className={`rounded-lg px-3 py-1 text-xs font-medium capitalize transition ${
                     chartMetric === m
-                      ? 'bg-violet-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'active !bg-white !text-violet-600'
+                      : ''
                   }`}
                 >
                   {m}
@@ -590,26 +601,45 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
         </div>
 
         {chartData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={260}>
+          <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
               <defs>
                 <linearGradient id="colorMetric" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.15} />
+                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.28} />
                   <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} tickFormatter={fmt} />
+              <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} tickFormatter={fmt} width={48} />
               <Tooltip
-                contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }}
+                contentStyle={{
+                  borderRadius: 12,
+                  border: '1px solid rgba(255,255,255,0.10)',
+                  fontSize: '12px',
+                  background: 'rgba(20,10,38,0.94)',
+                  boxShadow: '0 16px 48px rgba(0,0,0,0.35)',
+                  color: '#F8FAFC',
+                  backdropFilter: 'blur(16px)',
+                }}
                 formatter={v => [fmt(v), chartMetric.charAt(0).toUpperCase() + chartMetric.slice(1)]}
               />
-              <Area type="monotone" dataKey={chartMetric} stroke="#7c3aed" strokeWidth={2} fill="url(#colorMetric)" dot={{ r: 3, fill: '#7c3aed' }} />
+              <Area type="monotone" dataKey={chartMetric} stroke="#7C3AED" strokeWidth={2.25} fill="url(#colorMetric)" dot={{ r: 3, fill: '#7C3AED', strokeWidth: 0 }} activeDot={{ r: 5, fill: '#A855F7', stroke: '#fff', strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
+        ) : !posts?.length ? (
+          <EmptyState
+            title="No performance data yet"
+            description="Sync your Instagram account to populate reach, likes, and engagement trends. No sample or placeholder numbers are shown."
+            action={
+              <span className="text-xs text-slate-400">Use “Sync Instagram Data” above once connected.</span>
+            }
+          />
         ) : (
-          <div className="flex h-40 items-center justify-center text-sm text-slate-400">No data — sync your Instagram account first.</div>
+          <div className="flex h-40 flex-col items-center justify-center gap-1 text-center">
+            <p className="text-sm font-medium text-slate-500">No data in this time range</p>
+            <p className="text-xs text-slate-400">Try another range, or sync your Instagram account first.</p>
+          </div>
         )}
 
         {/* Helpful notice when 7-day window has no posts */}
@@ -631,15 +661,15 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
 
       {/* Content Type Comparison */}
       {contentTypes?.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <h3 className="text-sm font-bold text-slate-900 mb-5">Content Type Performance</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={contentTypes} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis dataKey="media_type" tickFormatter={mediaTypeLabel} tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
               <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} tickFormatter={fmt} />
               <Tooltip
-                contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }}
+                contentStyle={{ borderRadius: '12px', border: '1px solid rgba(255,255,255,0.10)', background: 'rgba(20,10,38,0.94)', color: '#F8FAFC', fontSize: '12px' }}
                 formatter={(v, name) => [fmt(v), name]}
                 labelFormatter={mediaTypeLabel}
               />
@@ -652,7 +682,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
           <div className="mt-5 overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-slate-100">
+                <tr className="border-b border-white/50">
                   {['Type', 'Posts', 'Avg Reach', 'Avg Likes', 'Avg Saves', 'Avg ER%'].map(h => (
                     <th key={h} className="py-2 pr-4 text-left font-semibold text-slate-500">{h}</th>
                   ))}
@@ -660,7 +690,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
               </thead>
               <tbody>
                 {contentTypes.map(ct => (
-                  <tr key={ct.media_type} className="border-b border-slate-50">
+                  <tr key={ct.media_type} className="border-b border-white/45">
                     <td className="py-2 pr-4 font-medium text-slate-800">{mediaTypeLabel(ct.media_type)}</td>
                     <td className="py-2 pr-4 text-slate-600">{ct.post_count}</td>
                     <td className="py-2 pr-4 text-slate-600">{fmt(ct.avg_reach)}</td>
@@ -731,12 +761,12 @@ function PostsTab({ posts, loading }) {
           placeholder="Search captions…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
         />
         <select
           value={dateFilter}
           onChange={e => setDateFilter(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
         >
           <option value="all">All Dates ({posts.length})</option>
           <option value="7d">Recent 7 Days</option>
@@ -745,7 +775,7 @@ function PostsTab({ posts, loading }) {
         <select
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
         >
           <option value="all">All types</option>
           <option value="IMAGE">Image</option>
@@ -755,7 +785,7 @@ function PostsTab({ posts, loading }) {
         <select
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
         >
           <option value="timestamp">Latest first</option>
           <option value="reach">Highest reach</option>
@@ -767,12 +797,12 @@ function PostsTab({ posts, loading }) {
 
       {/* Empty in selected date range */}
       {filtered.length === 0 && posts.length > 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+        <div className="glass-panel rounded-[24px] border-dashed p-8 text-center text-sm text-[var(--text-muted)]">
           No posts found matching the current filters ({dateFilter === '7d' ? 'last 7 days' : dateFilter === '30d' ? 'last 30 days' : 'search'}).
           <div className="mt-3">
             <button
               onClick={() => { setDateFilter('all'); setFilterType('all'); setSearch('') }}
-              className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-violet-700"
+              className="btn-glass-primary btn-sm"
             >
               Reset Filters & Show All Posts ({posts.length})
             </button>
@@ -828,17 +858,17 @@ function ContentInsightsTab({ posts, contentTypes, loading }) {
   return (
     <div className="space-y-6">
       {/* Category breakdown chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="stat-tile p-5">
         <h3 className="text-sm font-bold text-slate-900 mb-1">Content Category Distribution</h3>
         <p className="text-xs text-slate-500 mb-5">AI-classified from your post captions</p>
         <div className="flex flex-wrap gap-3">
           {catList.map(c => {
             const pct = Math.round((c.count / (posts?.length || 1)) * 100)
             return (
-              <div key={c.name} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <div key={c.name} className="flex items-center gap-2 glass-panel-subtle rounded-xl px-3 py-2">
                 <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: categoryColor(c.name) }} />
                 <span className="text-xs font-medium text-slate-700">{c.name}</span>
-                <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 border border-slate-200">{c.count} posts · {pct}%</span>
+                <span className="pill-glass !px-2 text-[10px]">{c.count} posts · {pct}%</span>
               </div>
             )
           })}
@@ -846,12 +876,12 @@ function ContentInsightsTab({ posts, contentTypes, loading }) {
       </div>
 
       {/* Category performance table */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="stat-tile p-5">
         <h3 className="text-sm font-bold text-slate-900 mb-5">Performance by Content Category</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-100">
+              <tr className="border-b border-white/50">
                 {['Category', 'Posts', 'Avg Reach', 'Avg ER%', 'Avg Saves'].map(h => (
                   <th key={h} className="py-2 pr-5 text-left font-semibold text-slate-500">{h}</th>
                 ))}
@@ -859,7 +889,7 @@ function ContentInsightsTab({ posts, contentTypes, loading }) {
             </thead>
             <tbody>
               {catList.map((c, i) => (
-                <tr key={c.name} className="border-b border-slate-50 hover:bg-slate-50 transition">
+                <tr key={c.name} className="border-b border-white/45 hover:bg-white/40 transition">
                   <td className="py-3 pr-5">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: categoryColor(c.name) }} />
@@ -880,15 +910,15 @@ function ContentInsightsTab({ posts, contentTypes, loading }) {
 
       {/* Engagement bar chart by type */}
       {contentTypes?.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <h3 className="text-sm font-bold text-slate-900 mb-5">Avg Engagement Rate by Content Type</h3>
           <ResponsiveContainer width="100%" height={180}>
             <BarChart data={contentTypes} layout="vertical" margin={{ top: 0, right: 20, left: 60, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(255,255,255,0.05)" />
               <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} tickLine={false} axisLine={false} tickFormatter={v => `${v}%`} />
               <YAxis type="category" dataKey="media_type" tickFormatter={mediaTypeLabel} tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} width={55} />
               <Tooltip
-                contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', fontSize: '12px' }}
+                contentStyle={{ borderRadius: '12px', border: '1px solid rgba(255,255,255,0.10)', background: 'rgba(20,10,38,0.94)', color: '#F8FAFC', fontSize: '12px' }}
                 formatter={v => [`${v?.toFixed(2)}%`, 'Avg ER']}
                 labelFormatter={mediaTypeLabel}
               />
@@ -926,11 +956,11 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
 
       {/* AI Insights */}
       {insights.insights?.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
           <h3 className="text-sm font-bold text-slate-900 mb-4">What We're Seeing</h3>
           <div className="space-y-4">
             {insights.insights.map((ins, i) => (
-              <div key={i} className="flex gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div key={i} className="flex gap-3 rounded-xl border border-glass/35 bg-white/35 p-4 backdrop-blur-md">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
                   {i + 1}
                 </div>
@@ -954,7 +984,7 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-slate-900">Recommended Content</h3>
           {insights.recommendations.map((rec, i) => (
-            <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div key={i} className="stat-tile p-5">
               <div className="flex items-start gap-3">
                 <span className="text-2xl">{rec.emoji}</span>
                 <div className="flex-1">
@@ -964,16 +994,16 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
                   </span>
                   <p className="mt-2 text-sm text-slate-600">{rec.reason}</p>
                   <div className="mt-3 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-slate-50 p-3">
+                    <div className="glass-panel-subtle rounded-xl p-3">
                       <p className="text-xs font-semibold text-slate-500 mb-1">Suggested Format</p>
                       <p className="text-xs text-slate-700">{rec.suggested_format}</p>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-3">
+                    <div className="glass-panel-subtle rounded-xl p-3">
                       <p className="text-xs font-semibold text-slate-500 mb-1">Frequency</p>
                       <p className="text-xs text-slate-700">{rec.suggested_frequency}</p>
                     </div>
                   </div>
-                  <div className="mt-3 rounded-xl border border-violet-100 bg-violet-50 p-3">
+                  <div className="mt-3 rounded-xl border border-violet-200/50 bg-violet-50/50 p-3 backdrop-blur-md">
                     <p className="text-xs font-semibold text-violet-700 mb-1">💡 Example Idea</p>
                     <p className="text-xs text-violet-800">{rec.example_idea}</p>
                   </div>
@@ -985,14 +1015,14 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
       )}
 
       {/* Generate Ideas button */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center">
+      <div className="glass-panel rounded-[24px] p-6 text-center">
         <LightbulbIcon className="mx-auto h-8 w-8 text-amber-400 mb-3" />
         <h3 className="text-sm font-bold text-slate-900 mb-1">Generate Content Ideas</h3>
         <p className="text-xs text-slate-500 mb-4">AI creates specific post ideas based on your best-performing content patterns.</p>
         <button
           onClick={onGenerateIdeas}
           disabled={ideasLoading}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:opacity-90 disabled:opacity-60 transition"
+              className="btn-glass-primary px-5 py-2.5 text-sm disabled:opacity-60"
         >
           {ideasLoading ? (
             <><span className="animate-spin">◌</span> Generating…</>
@@ -1007,7 +1037,7 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-slate-900">Your Content Ideas</h3>
           {ideas.map((idea, i) => (
-            <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div key={i} className="stat-tile p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">{idea.format}</p>
@@ -1024,7 +1054,7 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
                   <p className="text-xs font-semibold text-slate-500 mb-1">📝 Concept</p>
                   <p className="text-xs text-slate-700">{idea.concept}</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
+                <div className="glass-panel-subtle rounded-xl p-3">
                   <p className="text-xs font-semibold text-slate-500 mb-1">Suggested Caption</p>
                   <p className="text-xs text-slate-700">{idea.suggested_caption}</p>
                 </div>
@@ -1136,26 +1166,40 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="page-analytics space-y-6 pb-12">
       {/* ── Page Header ─────────────────────────────────────── */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
+      <div className="hero-glass flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-sm font-medium text-violet-600">Instagram Performance</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Analytics & Content Intelligence</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Instagram Performance</p>
+          <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">Analytics & Content Intelligence</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             Real Instagram insights from your connected account — synced data, AI categorization, and actionable recommendations.
           </p>
+          <div className="stat-line">
+            <div className="stat-line-item">
+              <span className="label">Account</span>
+              <span className="value text-base sm:text-lg">Connected</span>
+            </div>
+            <div className="stat-line-item">
+              <span className="label">Posts</span>
+              <span className="value">{posts?.length ?? 0}</span>
+            </div>
+            <div className="stat-line-item">
+              <span className="label">Window</span>
+              <span className="value text-base sm:text-lg">Live</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
           {overview?.last_synced && (
-            <span className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500 shadow-xs">
-              Last synced: <span className="font-semibold text-slate-800">{fmtLastSynced(overview.last_synced)}</span>
+            <span className="pill-glass !py-2 !text-xs">
+              Last synced: <span className="ml-1 font-bold text-slate-800">{fmtLastSynced(overview.last_synced)}</span>
             </span>
           )}
           <button
             onClick={handleSync}
             disabled={syncing}
-            className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-violet-700 disabled:opacity-60 transition"
+            className="btn-glass-primary disabled:opacity-60"
           >
             <RefreshIcon className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing…' : 'Sync Instagram Data'}
@@ -1165,7 +1209,7 @@ export default function AnalyticsPage() {
 
       {/* ── Sync message / error ────────────────────────────── */}
       {syncMsg && (
-        <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-start gap-3 glass-panel rounded-2xl !border-emerald-200/60 px-4 py-3 text-sm text-emerald-800">
           <span>✓</span> {syncMsg}
           <button className="ml-auto text-emerald-400 hover:text-emerald-600" onClick={() => setSyncMsg(null)}>✕</button>
         </div>
@@ -1173,25 +1217,31 @@ export default function AnalyticsPage() {
       {syncError && <ErrorBanner message={syncError} onDismiss={() => setSyncError(null)} />}
       {globalError && <ErrorBanner message={globalError} onDismiss={() => setGlobalError(null)} />}
 
-      {/* ── Tab bar ─────────────────────────────────────────── */}
-      <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
-        {TABS.map(({ id, label, Icon }) => (
-          <button
-            key={id}
-            onClick={() => setActiveTab(id)}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition ${
-              activeTab === id
-                ? 'bg-violet-600 text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
+      {/* ── Tab bar (docks under floating header) ───────────── */}
+      <div className="tool-nav-dock">
+        <div className="tool-nav-scroll" role="tablist" aria-label="Analytics views">
+          <div className="tabs-glass">
+            {TABS.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`analytics-tab-${id}`}
+                aria-selected={activeTab === id}
+                aria-controls="analytics-tab-panel"
+                onClick={() => setActiveTab(id)}
+                className={`flex shrink-0 items-center gap-2 px-4 py-2 text-sm font-semibold transition ${activeTab === id ? 'active' : ''}`}
+              >
+                <Icon className="h-4 w-4 glass-text-primary" aria-hidden />
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* ── Tab content ─────────────────────────────────────── */}
+      <div id="analytics-tab-panel" role="tabpanel" aria-labelledby={`analytics-tab-${activeTab}`} key={activeTab} className="panel-enter">
       {activeTab === 'overview' && (
         <OverviewTab overview={overview} posts={posts} contentTypes={contentTypes} loading={loadingOverview} />
       )}
@@ -1210,6 +1260,7 @@ export default function AnalyticsPage() {
           ideas={ideas}
         />
       )}
+      </div>
     </div>
   )
 }

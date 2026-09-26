@@ -6,10 +6,10 @@ export default function CategoryCard({
   const previewProducts = products.slice(0, 4)
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <div className="glass-surface-1 border-glass rounded-2xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5">
 
       {/* Category Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div className="flex items-center justify-between border-b border-white/50 px-5 py-4">
         <div className="min-w-0">
           <h3 className="truncate text-base font-semibold text-slate-900">
             {categoryName}
@@ -28,8 +28,8 @@ export default function CategoryCard({
       {/* Product Preview */}
       <div className="p-5">
         {products.length === 0 ? (
-          <div className="flex h-44 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+          <div className="flex h-44 flex-col items-center justify-center rounded-xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
               <svg
                 className="h-5 w-5"
                 viewBox="0 0 24 24"
@@ -58,7 +58,7 @@ export default function CategoryCard({
             {previewProducts.map((prod) => (
               <div
                 key={prod.id}
-                className="group relative h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                className="group relative h-28 overflow-hidden rounded-xl border border-white/55 bg-white/40 backdrop-blur-md"
               >
                 {prod.imageUrl ? (
                   <img
@@ -111,7 +111,7 @@ export default function CategoryCard({
             }).map((_, idx) => (
               <div
                 key={`empty-${idx}`}
-                className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50"
+                className="flex h-28 items-center justify-center rounded-xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md"
               >
                 <span className="text-xs text-slate-300">
                   Empty
@@ -127,7 +127,7 @@ export default function CategoryCard({
         <button
           type="button"
           onClick={() => onClickViewAll(categoryName)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-600"
+          className="flex w-full items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-600"
         >
           View all products
 

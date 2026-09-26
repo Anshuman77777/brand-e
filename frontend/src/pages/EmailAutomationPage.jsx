@@ -1028,36 +1028,30 @@ export default function EmailAutomationPage() {
   ======================================================= */
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="page-email mx-auto max-w-7xl space-y-6">
 
       {/* =================================================
           HEADER
       ================================================= */}
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="hero-glass p-6 sm:p-8">
 
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 
           <div>
 
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-violet-600">
-
-              <SparklesIcon />
-
-              AI EMAIL MARKETING
-
-            </div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+              AI Email Marketing
+            </p>
 
 
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-
+            <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">
               Create marketing campaigns
               that feel like your brand.
-
             </h1>
 
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
 
               Create promotional campaigns,
               launch new products, announce offers,
@@ -1069,7 +1063,7 @@ export default function EmailAutomationPage() {
           </div>
 
 
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+          <div className="icon-chip !h-14 !w-14 !rounded-2xl shrink-0">
 
             <MailIcon />
 
@@ -1086,7 +1080,7 @@ export default function EmailAutomationPage() {
 
       {error && (
 
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-700">
+        <div className="flex items-start justify-between gap-4 rounded-2xl border border-red-200/50 bg-red-50/50 backdrop-blur-md px-5 py-4 text-sm text-red-700">
 
           <span>
             {error}
@@ -1109,7 +1103,7 @@ export default function EmailAutomationPage() {
 
       {success && (
 
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm text-emerald-700">
+        <div className="glass-panel rounded-2xl !border-emerald-200/60 px-5 py-4 text-sm text-emerald-700">
 
           <span>
             {success}
@@ -1136,7 +1130,7 @@ export default function EmailAutomationPage() {
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
 
           <p className="text-xs font-medium text-slate-500">
             Total campaigns
@@ -1149,7 +1143,7 @@ export default function EmailAutomationPage() {
         </div>
 
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
 
           <p className="text-xs font-medium text-slate-500">
             Active campaigns
@@ -1162,7 +1156,7 @@ export default function EmailAutomationPage() {
         </div>
 
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
 
           <p className="text-xs font-medium text-slate-500">
             Scheduled
@@ -1175,7 +1169,7 @@ export default function EmailAutomationPage() {
         </div>
 
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="stat-tile p-5">
 
           <p className="text-xs font-medium text-slate-500">
             Customers to email
@@ -1194,13 +1188,13 @@ export default function EmailAutomationPage() {
           CREATE CAMPAIGN
       ================================================= */}
 
-      <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <section className="glass-panel rounded-[28px]">
 
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
+        <div className="border-b border-white/50 px-6 py-5 sm:px-7">
 
           <div className="flex items-center gap-3">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <div className="icon-chip">
 
               <PlusIcon />
 
@@ -1248,7 +1242,7 @@ export default function EmailAutomationPage() {
                 )
               }
               placeholder="Summer Sale — 50% OFF"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
+              className="input-glass"
             />
 
           </div>
@@ -1273,7 +1267,7 @@ export default function EmailAutomationPage() {
                     event.target.value
                   )
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
+                className="select-glass"
               >
 
                 {CAMPAIGN_TYPES.map(
@@ -1309,7 +1303,7 @@ export default function EmailAutomationPage() {
                     event.target.value
                   )
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white"
+                className="select-glass"
               >
 
                 {AUDIENCES.map(
@@ -1334,7 +1328,7 @@ export default function EmailAutomationPage() {
 
           {/* PRODUCT */}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div className="glass-panel-subtle rounded-2xl p-5">
 
             <div className="mb-4">
 
@@ -1368,7 +1362,7 @@ export default function EmailAutomationPage() {
                   )
                 }
                 placeholder="e.g. 50% OFF, Buy 1 Get 1 Free"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+                className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
               />
 
             </div>
@@ -1424,7 +1418,7 @@ export default function EmailAutomationPage() {
               {!catalogueLoading &&
                 catalogueProducts.length === 0 && (
 
-                  <p className="rounded-xl bg-white px-4 py-3 text-xs text-slate-500">
+                  <p className="glass-panel-subtle rounded-xl px-4 py-3 text-xs text-[var(--text-muted)]">
                     No products in your catalogue yet. Add
                     products in the Product Catalogue module
                     — the AI will then use them in your
@@ -1457,14 +1451,14 @@ export default function EmailAutomationPage() {
                               product.id
                             )
                           }
-                          className={`flex flex-col overflow-hidden rounded-xl border bg-white text-left transition ${
+                          className={`flex flex-col overflow-hidden rounded-xl border bg-white/70 text-left backdrop-blur-md transition ${
                             isSelected
                               ? 'border-violet-500 ring-2 ring-violet-200'
-                              : 'border-slate-200 hover:border-violet-300'
+                              : 'border-white/55 hover:border-violet-300'
                           }`}
                         >
 
-                          <div className="flex h-20 w-full items-center justify-center overflow-hidden bg-slate-50">
+                          <div className="flex h-20 w-full items-center justify-center overflow-hidden bg-white/45 backdrop-blur-md">
 
                             {product.imageUrl ? (
 
@@ -1512,7 +1506,7 @@ export default function EmailAutomationPage() {
                               className={`mt-1 w-fit rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                                 isSelected
                                   ? 'bg-violet-100 text-violet-700'
-                                  : 'bg-slate-100 text-slate-500'
+                                  : 'bg-white/45 text-slate-500 backdrop-blur-md'
                               }`}
                             >
 
@@ -1599,7 +1593,7 @@ export default function EmailAutomationPage() {
               type="button"
               onClick={handleGenerate}
               disabled={generating}
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-glass-primary px-5 py-3 text-sm disabled:opacity-50"
             >
 
               <SparklesIcon />
@@ -1675,7 +1669,7 @@ export default function EmailAutomationPage() {
             form.emailSubject ||
             form.emailContent) && (
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="glass-panel-subtle rounded-2xl p-5">
 
               <div className="mb-5 flex items-center justify-between">
 
@@ -1700,7 +1694,7 @@ export default function EmailAutomationPage() {
                       !showPreview
                     )
                   }
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600"
+                  className="rounded-lg glass-panel px-3 py-2 text-xs font-medium text-slate-600"
                 >
 
                   {showPreview
@@ -1733,7 +1727,7 @@ export default function EmailAutomationPage() {
                       )
                     }
                     placeholder="Your exclusive 50% OFF offer is here"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium outline-none focus:border-violet-400"
+                    className="w-full rounded-xl glass-panel px-4 py-3 text-sm font-medium outline-none focus:border-violet-400"
                   />
 
                 </div>
@@ -1755,7 +1749,7 @@ export default function EmailAutomationPage() {
                           !showTextEditor
                         )
                       }
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                      className="rounded-lg glass-panel px-3 py-2 text-xs font-medium text-slate-600 hover:bg-white/55"
                     >
 
                       {showTextEditor
@@ -1774,7 +1768,7 @@ export default function EmailAutomationPage() {
                   </p>
 
 
-                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div className="overflow-hidden rounded-xl glass-panel shadow-sm">
 
                     <iframe
                       title="Email preview"
@@ -1806,7 +1800,7 @@ export default function EmailAutomationPage() {
                         )
                       }
                       placeholder="Write the email in your own words..."
-                      className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
+                      className="w-full resize-y rounded-xl glass-panel px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
                     />
 
                   </div>
@@ -1825,11 +1819,11 @@ export default function EmailAutomationPage() {
 
           {/* SCHEDULE */}
 
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div className="glass-panel-subtle rounded-2xl p-5">
 
             <div className="mb-4 flex items-center gap-3">
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-violet-600 shadow-sm">
+              <div className="flex h-9 w-9 items-center justify-center icon-chip !h-9 !w-9 !rounded-lg">
 
                 <CalendarIcon />
 
@@ -1862,7 +1856,7 @@ export default function EmailAutomationPage() {
                   event.target.value
                 )
               }
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+              className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
             />
 
           </div>
@@ -1881,7 +1875,7 @@ export default function EmailAutomationPage() {
             <button
               type="submit"
               disabled={saving || sendingCampaign}
-              className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-glass-primary px-6 py-3 text-sm disabled:opacity-50"
             >
 
               <PlusIcon />
@@ -1902,7 +1896,7 @@ export default function EmailAutomationPage() {
                 !form.emailSubject.trim() ||
                 !form.emailContent.trim()
               }
-              className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-glass-primary px-6 py-3 text-sm disabled:opacity-50"
             >
 
               <SendIcon />
@@ -1924,9 +1918,9 @@ export default function EmailAutomationPage() {
           CAMPAIGNS
       ================================================= */}
 
-      <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <section className="glass-panel rounded-[28px]">
 
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
+        <div className="flex items-center justify-between border-b border-white/50 px-6 py-5 sm:px-7">
 
           <div>
 
@@ -1941,7 +1935,7 @@ export default function EmailAutomationPage() {
           </div>
 
 
-          <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-slate-100 px-2 text-xs font-semibold text-slate-600">
+          <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-white/55 px-2 text-xs font-semibold text-slate-600 backdrop-blur-md">
 
             {automations.length}
 
@@ -1964,9 +1958,9 @@ export default function EmailAutomationPage() {
           {!loading &&
             sortedAutomations.length === 0 && (
 
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
+              <div className="rounded-2xl border border-dashed border-glass/40 bg-white/25 px-6 py-12 text-center backdrop-blur-md">
 
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
 
                   <MailIcon />
 
@@ -1994,7 +1988,7 @@ export default function EmailAutomationPage() {
 
                 <div
                   key={automation.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-violet-200 hover:bg-white hover:shadow-sm"
+                   className="glass-panel-subtle rounded-2xl p-5 transition hover:border-white/75 hover:bg-white/55 hover:shadow-sm"
                 >
 
                   <div className="flex flex-col gap-5">
@@ -2005,7 +1999,7 @@ export default function EmailAutomationPage() {
 
                       <div className="flex min-w-0 gap-4">
 
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-600 shadow-sm">
+                        <div className="icon-chip !h-11 !w-11 shrink-0">
 
                           <MailIcon />
 
@@ -2035,7 +2029,7 @@ export default function EmailAutomationPage() {
                                   : automation.status ===
                                     'sent'
                                   ? 'bg-emerald-50 text-emerald-600'
-                                  : 'bg-slate-200 text-slate-500'
+                                  : 'bg-white/55 text-slate-500 backdrop-blur-md'
                               }`}
                             >
 
@@ -2099,7 +2093,7 @@ export default function EmailAutomationPage() {
 
                     <div className="grid gap-3 md:grid-cols-3">
 
-                      <div className="rounded-xl bg-white p-4">
+                      <div className="glass-panel-subtle rounded-xl p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
@@ -2125,7 +2119,7 @@ export default function EmailAutomationPage() {
                       </div>
 
 
-                      <div className="rounded-xl bg-white p-4">
+                      <div className="glass-panel-subtle rounded-xl p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
@@ -2149,7 +2143,7 @@ export default function EmailAutomationPage() {
                       </div>
 
 
-                      <div className="rounded-xl bg-white p-4">
+                      <div className="glass-panel-subtle rounded-xl p-4">
 
                         <div className="flex items-center gap-2 text-violet-600">
 
@@ -2178,7 +2172,7 @@ export default function EmailAutomationPage() {
 
                     {automation.email_subject && (
 
-                      <div className="rounded-xl bg-white p-4">
+                      <div className="glass-panel-subtle rounded-xl p-4">
 
                         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                           Email subject
@@ -2196,7 +2190,7 @@ export default function EmailAutomationPage() {
 
                     {/* ACTIONS */}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/50 pt-4">
 
                       <p className="text-xs text-slate-400">
 
@@ -2227,8 +2221,8 @@ export default function EmailAutomationPage() {
                               'scheduled' ||
                             automation.status ===
                               'sending'
-                              ? 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                              : 'bg-violet-600 text-white hover:bg-violet-700'
+                              ? 'glass-panel text-slate-600'
+                              : 'btn-glass-primary !py-2 !text-xs'
                           }`}
                         >
 

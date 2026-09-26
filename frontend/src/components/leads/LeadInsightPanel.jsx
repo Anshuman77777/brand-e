@@ -27,7 +27,7 @@ const KNOWN_ACCOUNT_ID = 'af3ee901-6afb-40f6-bbd4-8999b2183469'
 function sentimentColor(s) {
   if (s === 'positive') return { bar: '#10b981', text: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100', ring: 'ring-emerald-200' }
   if (s === 'negative') return { bar: '#f43f5e', text: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-100', ring: 'ring-rose-200' }
-  return { bar: '#94a3b8', text: 'text-slate-500', bg: 'bg-slate-50', border: 'border-slate-200', ring: 'ring-slate-200' }
+  return { bar: '#94a3b8', text: 'text-slate-500', bg: 'bg-white/45', border: 'border-white/55', ring: 'ring-white/70' }
 }
 
 const INTENT_LABELS = {
@@ -76,7 +76,7 @@ function fmtDay(iso) {
 }
 
 function Skeleton({ className = '' }) {
-  return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
+  return <div className={`glass-panel-subtle rounded-xl skeleton-shimmer ${className}`} aria-hidden="true" />
 }
 
 const SPAM_THRESHOLD = 0.7
@@ -92,7 +92,7 @@ function SpamReviewControls({ spamScore }) {
   }
 
   if (reviewStatus === 'blocked') {
-    return <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">User blocked</span>
+    return <span className="pill-glass">User blocked</span>
   }
 
   return (
@@ -103,7 +103,7 @@ function SpamReviewControls({ spamScore }) {
       <button type="button" onClick={() => setReviewStatus('not-spam')} className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-50">
         Not spam
       </button>
-      <button type="button" onClick={() => setReviewStatus('blocked')} className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+      <button type="button" onClick={() => setReviewStatus('blocked')} className="rounded-full glass-panel px-2 py-0.5 text-xs font-semibold text-slate-600 hover:bg-white/60">
         Block user
       </button>
     </div>
@@ -170,7 +170,7 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
     : sentimentColor(filterValue).bar
 
   return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
+    <div className="mt-3 overflow-hidden glass-panel rounded-[24px] shadow-md">
       {/* Header */}
       <div
         className="flex items-center justify-between px-5 py-3"
@@ -182,14 +182,14 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
             Messages — {label}
           </p>
           {!loading && (
-            <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 shadow-sm">
+            <span className="pill-glass">
               {messages.length}
             </span>
           )}
         </div>
         <button
           onClick={onClose}
-          className="rounded-lg p-1 text-slate-400 transition hover:bg-white hover:text-slate-700"
+          className="rounded-lg p-1 text-slate-400 transition hover:bg-white/60 hover:text-slate-700"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M18 6L6 18M6 6l12 12" />
@@ -217,7 +217,7 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
           const { text: sentText, bg: sentBg } = sentimentColor(msg.sentiment)
           const confPct = Math.round((msg.sentiment_confidence ?? 0) * 100)
           return (
-            <div key={i} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 hover:bg-white transition">
+            <div key={i} className="rounded-xl border border-white/55 bg-white/40 p-3 backdrop-blur-md transition hover:bg-white/60">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2">
                   <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-600">
@@ -339,7 +339,7 @@ function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) 
   return (
     <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {stats.map((s) => (
-        <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div key={s.label} className="stat-tile p-4">
           <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${s.accent}`}>
             {s.icon}
           </div>
@@ -385,7 +385,7 @@ function ActivityTrendChart({ trend, loading }) {
 
   if (!hasData) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50">
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md">
         <p className="text-sm text-slate-400 italic">No activity data yet.</p>
       </div>
     )
@@ -408,7 +408,7 @@ function ActivityTrendChart({ trend, loading }) {
           <span className="text-xs font-medium text-slate-600">Outgoing</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="h-2.5 w-5 rounded-full" style={{ background: '#e2e8f0' }} />
+          <div className="h-2.5 w-5 rounded-full" style={{ background: 'rgba(255,255,255,0.18)' }} />
           <span className="text-xs font-medium text-slate-500">Total</span>
         </div>
       </div>
@@ -427,7 +427,7 @@ function ActivityTrendChart({ trend, loading }) {
               </linearGradient>
             </defs>
 
-            <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="4 3" />
+            <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="4 3" />
             <XAxis
               dataKey="day"
               ticks={visibleTicks}
@@ -445,17 +445,19 @@ function ActivityTrendChart({ trend, loading }) {
               tick={{ fill: '#94a3b8', fontSize: 10 }}
             />
             <Tooltip
-              cursor={{ stroke: '#cbd5e1', strokeDasharray: '4 3' }}
+              cursor={{ stroke: 'rgba(255,255,255,0.16)', strokeDasharray: '4 3' }}
               contentStyle={{
                 borderRadius: 12,
-                border: '1px solid #e2e8f0',
-                boxShadow: '0 8px 24px rgba(15, 23, 42, 0.08)',
+                border: '1px solid rgba(255,255,255,0.10)',
+                background: 'rgba(20,10,38,0.94)',
+                color: '#F8FAFC',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
               }}
               formatter={(value, name) => [value, name.charAt(0).toUpperCase() + name.slice(1)]}
               labelFormatter={(label) => fmtDay(label)}
             />
 
-            <Area type="monotone" dataKey="total" stroke="#cbd5e1" fill="#e2e8f0" fillOpacity={0.5} strokeDasharray="5 3" strokeWidth={1.5} />
+            <Area type="monotone" dataKey="total" stroke="rgba(255,255,255,0.22)" fill="rgba(255,255,255,0.08)" fillOpacity={0.5} strokeDasharray="5 3" strokeWidth={1.5} />
             <Area type="monotone" dataKey="outgoing" stroke="#06b6d4" fill="url(#trend-grad-out)" strokeWidth={2} />
             <Area type="monotone" dataKey="incoming" stroke="#7c3aed" fill="url(#trend-grad-in)" strokeWidth={2.5} />
 
@@ -532,7 +534,7 @@ function SentimentBar({ sentiment, loading, selectedSentiment, onSelectSentiment
               <div className="h-2.5 w-2.5 rounded-full" style={{ background: bar }} />
               <span className={`text-sm font-medium capitalize ${text}`}>{s}</span>
               {isSelected && (
-                <span className="rounded-full bg-white px-1.5 py-0.5 text-xs font-semibold text-slate-500 shadow-sm">
+                <span className="pill-glass">
                   Click to close ↑
                 </span>
               )}
@@ -585,7 +587,7 @@ function IntentList({ intents, loading, selectedIntent, onSelectIntent }) {
             className={`w-full flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition
               ${isSelected
                 ? 'border-violet-200 bg-violet-50 shadow-sm ring-2 ring-violet-100 scale-[1.01]'
-                : 'border-slate-100 bg-slate-50/70 hover:border-slate-200 hover:bg-white hover:shadow-sm'
+                : 'border-white/50 bg-white/35 backdrop-blur-md hover:border-white/70 hover:bg-white/55'
               }`}
           >
             <span className="w-5 text-center text-xs font-bold text-slate-300">
@@ -600,7 +602,7 @@ function IntentList({ intents, loading, selectedIntent, onSelectIntent }) {
               <span className="text-xs text-slate-400">close ↑</span>
             )}
 
-            <div className="w-24 overflow-hidden rounded-full bg-slate-200" style={{ height: 5 }}>
+            <div className="w-24 overflow-hidden rounded-full bg-white/55 backdrop-blur-md" style={{ height: 5 }}>
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{ width: `${pct}%`, background: accent }}
@@ -661,7 +663,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-amber-100 bg-gradient-to-r from-amber-50/60 to-white p-4 shadow-sm transition hover:shadow-md hover:border-amber-200"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-amber-200/50 bg-gradient-to-r from-amber-50/60 to-white/45 p-4 backdrop-blur-md transition hover:shadow-md hover:border-amber-300/60"
           >
             {/* Hot badge stripe */}
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-amber-400 to-orange-500" />
@@ -868,8 +870,8 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
 
   if (!unanswered || unanswered.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" />
           </svg>
@@ -892,7 +894,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50/50 to-white p-4 shadow-sm transition hover:shadow-md hover:border-orange-200"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-orange-200/50 bg-gradient-to-r from-orange-50/50 to-white/45 p-4 backdrop-blur-md transition hover:shadow-md hover:border-orange-300/60"
           >
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-orange-400 to-amber-500" />
 
@@ -970,8 +972,8 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
 
   if (!hotLeads || hotLeads.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-200 py-8 text-center">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400">
+      <div className="rounded-2xl border border-dashed border-glass/40 py-8 text-center backdrop-blur-md">
+        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
@@ -1000,7 +1002,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className={`group flex items-start gap-3 rounded-2xl border p-4 shadow-sm transition hover:shadow-md ${isNew ? 'border-violet-200 bg-violet-50/40' : 'border-slate-100 bg-white hover:border-violet-200'
+            className={`group flex items-start gap-3 rounded-2xl border p-4 transition hover:shadow-md ${isNew ? 'border-violet-200/60 bg-violet-50/40 backdrop-blur-md' : 'border-white/55 bg-white/45 backdrop-blur-md hover:border-white/75 hover:bg-white/60'
               }`}
           >
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-600">
@@ -1159,10 +1161,10 @@ export default function LeadInsightPanel() {
   // ── No Instagram account linked ──────────────────────────────────────────
   if (!loading && !accountLinked) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-7">
+      <div className="glass-panel rounded-[28px]">
+        <div className="border-b border-white/50 px-6 py-5 sm:px-7">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">✦</div>
+            <div className="icon-chip">✦</div>
             <div>
               <h3 className="font-semibold text-slate-900">Lead Insight</h3>
               <p className="text-xs text-slate-500">Instagram analytics · Last 30 days</p>
@@ -1170,7 +1172,7 @@ export default function LeadInsightPanel() {
           </div>
         </div>
         <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/50 text-slate-400 backdrop-blur-md">
             <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -1188,12 +1190,12 @@ export default function LeadInsightPanel() {
 
   // ── Main Panel ────────────────────────────────────────────────────────────
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div className="glass-panel rounded-[28px]">
 
       {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-7">
+      <div className="flex items-center justify-between border-b border-white/50 px-6 py-5 sm:px-7">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">✦</div>
+          <div className="icon-chip">✦</div>
           <div>
             <h3 className="font-semibold text-slate-900">Lead Insight</h3>
             <p className="text-xs text-slate-500">Instagram analytics · Last 30 days</p>
@@ -1241,7 +1243,7 @@ export default function LeadInsightPanel() {
         />
 
         {/* ── Activity Trend Line Chart ── */}
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
+        <div className="rounded-2xl border border-white/55 bg-white/40 p-5 backdrop-blur-md">
           <SectionHeader
             icon={
               <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1259,7 +1261,7 @@ export default function LeadInsightPanel() {
         <div className="grid gap-6 lg:grid-cols-2">
 
           {/* Sentiment distribution — clickable */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
+          <div className="rounded-2xl border border-white/55 bg-white/40 p-5 backdrop-blur-md">
             <SectionHeader
               icon={
                 <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1289,7 +1291,7 @@ export default function LeadInsightPanel() {
           </div>
 
           {/* Top intents — clickable */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-5">
+          <div className="rounded-2xl border border-white/55 bg-white/40 p-5 backdrop-blur-md">
             <SectionHeader
               icon={
                 <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
