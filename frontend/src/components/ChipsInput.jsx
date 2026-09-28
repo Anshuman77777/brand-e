@@ -23,7 +23,7 @@ export default function ChipsInput({ chips, onAdd, onRemove, disabled = false })
   }
 
   return (
-    <div className={`flex min-h-11 flex-wrap items-center gap-2 rounded-xl border bg-white px-3 py-2 transition focus-within:ring-4 ${disabled ? 'border-slate-200 opacity-70' : 'border-slate-200 focus-within:border-violet-400 focus-within:ring-violet-100'}`}>
+    <div className={`input-glass flex min-h-11 flex-wrap items-center gap-2 rounded-xl px-3 py-2 transition focus-within:ring-4 ${disabled ? 'opacity-70' : 'focus-within:border-violet-400 focus-within:ring-violet-100'}`}>
       {chips.map((chip) => (
         <span key={chip} className="inline-flex max-w-full items-center gap-1 rounded-lg bg-violet-100 px-2.5 py-1 text-sm font-medium text-violet-700">
           <span className="max-w-60 truncate">{chip}</span>

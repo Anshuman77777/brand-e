@@ -1,5 +1,5 @@
 function Skeleton({ className = '' }) {
-  return <div className={`animate-pulse rounded-xl bg-slate-100 ${className}`} />
+  return <div className={`glass-panel-subtle rounded-xl skeleton-shimmer ${className}`} aria-hidden="true" />
 }
 
 function getScoreStyle(score) {
@@ -62,8 +62,8 @@ export default function BrandHealthCard({ score, summary, loading }) {
 
   if (score === null || score === undefined) {
     return (
-      <div className="flex items-center gap-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-slate-100 text-2xl font-bold text-slate-300">
+      <div className="flex items-center gap-4 glass-panel-subtle rounded-2xl border-dashed p-5">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white/50 text-2xl font-bold text-slate-300 backdrop-blur-md">
           —
         </div>
         <div>
@@ -82,7 +82,7 @@ export default function BrandHealthCard({ score, summary, loading }) {
     <div className={`flex items-center gap-5 rounded-2xl border ${style.border} bg-gradient-to-br ${style.bg} p-5`}>
       <div className="relative shrink-0">
         <svg width="80" height="80" viewBox="0 0 80 80">
-          <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="7" />
+          <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="7" />
           <circle
             cx="40"
             cy="40"
@@ -112,7 +112,7 @@ export default function BrandHealthCard({ score, summary, loading }) {
         <p className="mt-0.5 text-xs text-slate-400">
           Based on {summary?.totalEvents ?? 0} events · {summary?.uniqueUsers ?? 0} unique users
         </p>
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
           <div
             className="h-full rounded-full transition-all duration-1000"
             style={{ width: `${score}%`, background: style.color }}

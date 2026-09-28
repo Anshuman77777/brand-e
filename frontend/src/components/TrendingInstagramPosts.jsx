@@ -148,16 +148,18 @@ export default function TrendingInstagramPosts({ topics, area, userId, posts = t
   }
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-100 bg-linear-to-r from-violet-50 via-white to-amber-50 px-6 py-5 sm:px-7">
+    <section className="overflow-hidden glass-panel rounded-[28px]">
+      <div className="relative border-b border-white/60 bg-gradient-to-r from-violet-50/70 via-white/60 to-amber-50/50 backdrop-blur px-6 py-5 sm:px-7">
         <div className="flex items-center justify-between gap-3">
           <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-violet-600">Discovery</p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Trending in {area}</h2>
           </div>
+          <span className="hidden sm:inline-flex rounded-full bg-white/70 border border-white/60 px-3 py-1 text-xs font-semibold text-slate-600">YouTube Shorts</span>
         </div>
       </div>
-      <div className="p-6 sm:p-7">
-        <div className="mb-6 rounded-2xl border border-violet-100 bg-violet-50/50 p-4 sm:p-5">
+      <div className="relative p-6 sm:p-7">
+        <div className="mb-6 glass-panel-subtle rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-semibold text-slate-900">YouTube search keywords</h3>
@@ -178,7 +180,7 @@ export default function TrendingInstagramPosts({ topics, area, userId, posts = t
             {youtubePosts.map((post, index) => <InstagramPostCard key={post.id} post={post} autoplay={index === 0} />)}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-sm text-slate-500">No YouTube Shorts are available yet.</p>
+          <p className="rounded-2xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md px-5 py-8 text-center text-sm text-slate-500">No YouTube Shorts are available yet.</p>
         )}
       </div>
     </section>

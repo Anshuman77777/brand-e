@@ -54,17 +54,17 @@ export default function ProductDetailModal({
         }
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden glass-panel rounded-[28px] shadow-2xl">
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+        <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
           <div className="flex min-w-0 items-center gap-3">
             {onBack && (
               <button
                 type="button"
                 onClick={onBack}
                 aria-label="Back to category"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/55 hover:text-slate-700"
               >
                 <svg
                   className="h-5 w-5"
@@ -94,7 +94,7 @@ export default function ProductDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/55 hover:text-slate-700"
           >
             <svg
               className="h-5 w-5"
@@ -113,7 +113,7 @@ export default function ProductDetailModal({
         <div className="overflow-y-auto p-6">
 
           {/* Product Image */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+          <div className="relative overflow-hidden rounded-2xl border border-white/55 bg-white/40 backdrop-blur-md">
             {product.imageUrl ? (
               <img
                 src={product.imageUrl}
@@ -197,7 +197,7 @@ export default function ProductDetailModal({
                     onClick={() => handleStockChange(stockQty - 1)}
                     disabled={stockQty <= 0 || isUpdatingStock}
                     aria-label="Decrease stock"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
+                    className="btn-glass-ghost btn-sm !w-8 !px-0 disabled:opacity-40"
                   >
                     -
                   </button>
@@ -211,7 +211,7 @@ export default function ProductDetailModal({
                     onClick={() => handleStockChange(stockQty + 1)}
                     disabled={isUpdatingStock}
                     aria-label="Increase stock"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-700 transition hover:bg-slate-100 disabled:opacity-40"
+                    className="btn-glass-ghost btn-sm !w-8 !px-0 disabled:opacity-40"
                   >
                     +
                   </button>
@@ -225,7 +225,7 @@ export default function ProductDetailModal({
                 Description
               </p>
 
-              <div className="mt-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div className="mt-2 glass-panel-subtle rounded-2xl p-4">
                 <p className="text-sm leading-6 text-slate-600">
                   {product.description || 'No description available.'}
                 </p>
@@ -236,7 +236,7 @@ export default function ProductDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-slate-100 bg-white px-6 py-4">
+        <div className="flex items-center justify-between border-t border-white/50 bg-white px-6 py-4">
 
           <button
             type="button"
@@ -265,7 +265,7 @@ export default function ProductDetailModal({
           <button
             type="button"
             onClick={() => onEdit(product)}
-            className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+            className="flex items-center gap-2 btn-glass-primary"
           >
             <svg
               className="h-4 w-4"
@@ -285,7 +285,7 @@ export default function ProductDetailModal({
 
         {isDeleteConfirmOpen && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/30 p-5 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+            <div className="w-full max-w-sm glass-panel rounded-[24px] p-5 shadow-2xl">
               <h3 className="text-base font-bold text-slate-900">
                 Delete {product.name}?
               </h3>
@@ -297,7 +297,7 @@ export default function ProductDetailModal({
                   type="button"
                   onClick={() => setIsDeleteConfirmOpen(false)}
                   disabled={isDeleting}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-xl border border-white/55 bg-white/40 px-4 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md hover:bg-white/60 disabled:opacity-50"
                 >
                   Cancel
                 </button>
