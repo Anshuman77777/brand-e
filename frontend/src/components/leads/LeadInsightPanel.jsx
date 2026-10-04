@@ -93,30 +93,15 @@ function EventTypeBadge({ eventType }) {
 }
 
 function SpamReviewControls({ spamScore }) {
-  const score = Number(spamScore ?? 0)
+  const rawScore = Number(spamScore ?? 0)
+  const score = rawScore > 1 ? rawScore / 100 : rawScore
 
-  if (score <= SPAM_THRESHOLD) return null
-
-  if (reviewStatus === 'not-spam') {
-    return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-600">Marked not spam</span>
-  }
-
-  if (reviewStatus === 'blocked') {
-    return <span className="pill-glass">User blocked</span>
-  }
+  if (!Number.isFinite(score) || score < SPAM_THRESHOLD) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
-        Might be spam · {Math.round(score * 100)}%
-      </span>
-      <button type="button" onClick={() => setReviewStatus('not-spam')} className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-xs font-semibold text-emerald-600 hover:bg-emerald-50">
-        Not spam
-      </button>
-      <button type="button" onClick={() => setReviewStatus('blocked')} className="rounded-full glass-panel px-2 py-0.5 text-xs font-semibold text-slate-600 hover:bg-white/60">
-        Block user
-      </button>
-    </div>
+    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
+      Might be spam · {Math.round(score * 100)}%
+    </span>
   )
 }
 
