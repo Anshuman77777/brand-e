@@ -44,6 +44,11 @@ const navigation = [
         path: '/email-automation',
         icon: 'mail',
       },
+      {
+        name: 'Explore',
+        path: '/explore',
+        icon: 'sparkles',
+      },
     ],
   },
 ]

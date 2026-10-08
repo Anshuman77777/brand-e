@@ -11,6 +11,7 @@ const PAGE_META = {
   '/product-catalogue': { section: 'Manage', title: 'Product Catalogue', subtitle: 'Products & categories', context: 'Inventory' },
   '/comment-moderation': { section: 'Manage', title: 'Comment Moderation', subtitle: 'Rules & automated safety', context: 'Safety' },
   '/email-automation': { section: 'Manage', title: 'Email Marketing', subtitle: 'Campaigns & audiences', context: 'Outreach' },
+  '/explore': { section: 'Manage', title: 'Explore', subtitle: 'Trending content discovery', context: 'Discovery' },
   '/settings': { section: 'System', title: 'Settings', subtitle: 'Assistant & notifications', context: 'Preferences' },
   '/help': { section: 'System', title: 'Help Center', subtitle: 'User manual & guides', context: 'Support' },
 }

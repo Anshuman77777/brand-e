@@ -11,6 +11,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import LeadsPage from './pages/LeadsPage'
 import ProductCataloguePage from './pages/ProductCataloguePage'
 import UserManualPage from './pages/UserManualPage'
+import ExplorePage from './pages/ExplorePage'
 
 /*
 |--------------------------------------------------------------------------
@@ -176,6 +177,11 @@ export default function AppRoutes() {
           element={
             <EmailAutomationPage />
           }
+        />
+
+        <Route
+          path="/explore"
+          element={<ExplorePage />}
         />
 
 
