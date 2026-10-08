@@ -23,6 +23,12 @@ import { supabase } from './supabaseClient'
 
 const KNOWN_INSTAGRAM_ACCOUNT_ID = 'af3ee901-6afb-40f6-bbd4-8999b2183469'
 
+function normalizeSpamScore(value) {
+  const score = Number(value ?? 0)
+  if (!Number.isFinite(score)) return 0
+  return score > 1 ? score / 100 : score
+}
+
 function groupConsecutiveMessages(messages) {
   const groups = []
 
@@ -34,6 +40,10 @@ function groupConsecutiveMessages(messages) {
     if (groupKey && previous?._groupKey === groupKey) {
       previous.message_count += 1
       previous.grouped_messages.push(message)
+      if (message.spam_score > previous.spam_score) {
+        previous.spam_score = message.spam_score
+        previous.spam_status = message.spam_status
+      }
       continue
     }
 
@@ -62,8 +72,8 @@ function mapAnalyticsMessage(row) {
     sentiment: row.sentiment,
     sentiment_confidence: row.sentiment_confidence,
     intent: row.intent,
-    spam_score: Number(row.spam_score ?? 0),
-    spam_status: Number(row.spam_score ?? 0) > 0.7 ? 'flagged' : 'clear',
+    spam_score: normalizeSpamScore(row.spam_score),
+    spam_status: normalizeSpamScore(row.spam_score) >= 0.5 ? 'flagged' : 'clear',
     direction: row.direction,
     created_at: row.created_at,
   }
