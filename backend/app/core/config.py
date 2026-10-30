@@ -8,10 +8,6 @@ load_dotenv()
 # Webhook Configuration
 VERIFY_TOKEN = os.getenv("SECRET_TOKEN")
 
-# Hugging Face Configuration
-HF_TOKEN = os.getenv("HF_TOKEN")
-HF_MODEL_ID = os.getenv("HF_MODEL_ID", "BAAI/bge-m3")
-
 # LLM Configuration
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
