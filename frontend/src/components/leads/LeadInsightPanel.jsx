@@ -25,9 +25,9 @@ const KNOWN_ACCOUNT_ID = 'af3ee901-6afb-40f6-bbd4-8999b2183469'
 // ---------------------------------------------------------------------------
 
 function sentimentColor(s) {
-  if (s === 'positive') return { bar: '#10b981', text: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100', ring: 'ring-emerald-200' }
-  if (s === 'negative') return { bar: '#f43f5e', text: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-100', ring: 'ring-rose-200' }
-  return { bar: '#94a3b8', text: 'text-slate-500', bg: 'bg-white/45', border: 'border-white/55', ring: 'ring-white/70' }
+  if (s === 'positive') return { bar: '#10b981', text: 'text-emerald-300', bg: 'bg-emerald-500/10', border: 'border-emerald-500/25', ring: 'ring-emerald-400/30' }
+  if (s === 'negative') return { bar: '#f43f5e', text: 'text-rose-300', bg: 'bg-rose-500/10', border: 'border-rose-500/25', ring: 'ring-rose-400/30' }
+  return { bar: '#94a3b8', text: 'text-slate-500', bg: 'bg-white/5', border: 'border-white/10', ring: 'ring-white/15' }
 }
 
 const INTENT_LABELS = {
@@ -45,7 +45,7 @@ const INTENT_LABELS = {
 
 function intentAccent(intent) {
   const map = {
-    purchase_intent: '#7c3aed',
+    purchase_intent: '#0f9d8f',
     pricing: '#6366f1',
     availability: '#0ea5e9',
     inquiry: '#64748b',
@@ -99,7 +99,7 @@ function SpamReviewControls({ spamScore }) {
   if (!Number.isFinite(score) || score < SPAM_THRESHOLD) return null
 
   return (
-    <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600">
+    <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-semibold text-rose-300">
       Might be spam · {Math.round(score * 100)}%
     </span>
   )
@@ -215,14 +215,14 @@ function DrilldownPanel({ filterType, filterValue, label, onClose }) {
             <div key={i} className="rounded-xl border border-white/55 bg-white/40 p-3 backdrop-blur-md transition hover:bg-white/60">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-xs font-bold text-violet-600">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-xs font-bold text-teal-600">
                     {(msg.username || '?').charAt(0).toUpperCase()}
                   </div>
                   <span className="text-xs font-semibold text-slate-700">@{msg.username}</span>
                   <MessageCountBadge count={msg.message_count} messages={msg.grouped_messages} />
                   <EventTypeBadge eventType={msg.event_type} />
                   {msg.direction === 'incoming' && (
-                    <span className="flex items-center gap-0.5 rounded-full bg-blue-50 px-1.5 py-0.5 text-xs font-medium text-blue-500">
+                    <span className="flex items-center gap-0.5 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-xs font-medium text-blue-300">
                       ↑ in
                     </span>
                   )}
@@ -274,7 +274,7 @@ function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) 
           <path d="M4 19V5" /><path d="M4 19h16" /><path d="M7 16v-5M12 16V8M17 16V5" />
         </svg>
       ),
-      accent: 'bg-violet-50 text-violet-600',
+      accent: 'bg-teal-50 text-teal-600',
     },
     {
       label: 'Unique Users',
@@ -306,7 +306,7 @@ function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) 
           <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
         </svg>
       ),
-      accent: 'bg-amber-50 text-amber-600',
+      accent: 'bg-amber-500/15 text-amber-300',
     },
     {
       label: 'Urgent Alerts',
@@ -317,7 +317,7 @@ function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) 
           <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
         </svg>
       ),
-      accent: 'bg-rose-50 text-rose-600',
+      accent: 'bg-rose-500/15 text-rose-300',
     },
     {
       label: 'Unanswered',
@@ -328,7 +328,7 @@ function StatRow({ summary, sentiment, hotLeads, urgent, unanswered, loading }) 
           <path d="M9 10h.01M15 10h.01M12 10h.01" />
         </svg>
       ),
-      accent: 'bg-orange-50 text-orange-600',
+      accent: 'bg-orange-500/15 text-orange-300',
     },
   ]
 
@@ -381,7 +381,7 @@ function ActivityTrendChart({ trend, loading }) {
 
   if (!hasData) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md">
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.03] backdrop-blur-md">
         <p className="text-sm text-slate-400 italic">No activity data yet.</p>
       </div>
     )
@@ -396,7 +396,7 @@ function ActivityTrendChart({ trend, loading }) {
     <div className="w-full">
       <div className="mb-3 flex items-center gap-5 px-1">
         <div className="flex items-center gap-1.5">
-          <div className="h-2.5 w-5 rounded-full" style={{ background: '#7c3aed' }} />
+          <div className="h-2.5 w-5 rounded-full" style={{ background: '#0f9d8f' }} />
           <span className="text-xs font-medium text-slate-600">Incoming</span>
         </div>
         <div className="flex items-center gap-1.5">
@@ -414,8 +414,8 @@ function ActivityTrendChart({ trend, loading }) {
           <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 2, bottom: 12 }}>
             <defs>
               <linearGradient id="trend-grad-in" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
+                <stop offset="0%" stopColor="#0f9d8f" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#0f9d8f" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="trend-grad-out" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.13" />
@@ -455,11 +455,11 @@ function ActivityTrendChart({ trend, loading }) {
 
             <Area type="monotone" dataKey="total" stroke="rgba(255,255,255,0.22)" fill="rgba(255,255,255,0.08)" fillOpacity={0.5} strokeDasharray="5 3" strokeWidth={1.5} />
             <Area type="monotone" dataKey="outgoing" stroke="#06b6d4" fill="url(#trend-grad-out)" strokeWidth={2} />
-            <Area type="monotone" dataKey="incoming" stroke="#7c3aed" fill="url(#trend-grad-in)" strokeWidth={2.5} />
+            <Area type="monotone" dataKey="incoming" stroke="#0f9d8f" fill="url(#trend-grad-in)" strokeWidth={2.5} />
 
             {/* <Line type="monotone" dataKey="total" stroke="#cbd5e1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} />
             <Line type="monotone" dataKey="outgoing" stroke="#06b6d4" strokeWidth={2} dot={{ r: 3, fill: '#06b6d4', stroke: '#fff', strokeWidth: 1.5 }} />
-            <Line type="monotone" dataKey="incoming" stroke="#7c3aed" strokeWidth={2.5} dot={{ r: 3.5, fill: '#7c3aed', stroke: '#fff', strokeWidth: 1.5 }} /> */}
+            <Line type="monotone" dataKey="incoming" stroke="#0f9d8f" strokeWidth={2.5} dot={{ r: 3.5, fill: '#0f9d8f', stroke: '#fff', strokeWidth: 1.5 }} /> */}
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -582,7 +582,7 @@ function IntentList({ intents, loading, selectedIntent, onSelectIntent }) {
             onClick={() => onSelectIntent(intent)}
             className={`w-full flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition
               ${isSelected
-                ? 'border-violet-200 bg-violet-50 shadow-sm ring-2 ring-violet-100 scale-[1.01]'
+                ? 'border-teal-200 bg-teal-50 shadow-sm ring-2 ring-teal-100 scale-[1.01]'
                 : 'border-white/50 bg-white/35 backdrop-blur-md hover:border-white/70 hover:bg-white/55'
               }`}
           >
@@ -635,14 +635,14 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
 
   if (!hotLeadsFiltered || hotLeadsFiltered.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 py-10 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-500">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-amber-500/25 bg-amber-500/[0.06] py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
           </svg>
         </div>
-        <p className="text-sm font-medium text-amber-700">No hot leads right now</p>
-        <p className="text-xs text-amber-500/80">High-intent messages with ≥ 70% confidence will appear here.</p>
+        <p className="text-sm font-medium text-amber-200">No hot leads right now</p>
+        <p className="text-xs text-amber-300/70">High-intent messages with ≥ 70% confidence will appear here.</p>
       </div>
     )
   }
@@ -659,13 +659,13 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-amber-200/50 bg-gradient-to-r from-amber-50/60 to-white/45 p-4 backdrop-blur-md transition hover:shadow-md hover:border-amber-300/60"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/[0.08] to-white/[0.03] p-4 backdrop-blur-md transition hover:shadow-md hover:border-amber-400/45"
           >
             {/* Hot badge stripe */}
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-amber-400 to-orange-500" />
 
             {/* Avatar */}
-            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-sm font-bold text-amber-700">
+            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-sm font-bold text-amber-300">
               {(lead.username || '?').charAt(0).toUpperCase()}
               {/* Fire icon overlay */}
               <span className="absolute -right-1 -top-1 text-sm leading-none">🔥</span>
@@ -678,7 +678,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   <EventTypeBadge eventType={lead.event_type} />
                   {confPct > 0 && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-300">
                       {confPct}% conf.
                     </span>
                   )}
@@ -714,7 +714,7 @@ function HotLeadsSection({ hotLeadsFiltered, loading }) {
       {hotLeadsFiltered.length > 4 && (
         <button
           onClick={() => setExpanded((e) => !e)}
-          className="w-full rounded-xl border border-amber-100 bg-amber-50/50 py-2 text-xs font-semibold text-amber-600 transition hover:bg-amber-100"
+          className="w-full rounded-xl border border-amber-500/25 bg-amber-500/[0.08] py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/15"
         >
           {expanded ? '↑ Show less' : `↓ Show ${hotLeadsFiltered.length - 4} more hot leads`}
         </button>
@@ -740,14 +740,14 @@ function UrgentAlertsSection({ urgent, loading }) {
 
   if (!urgent || urgent.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-rose-200 bg-rose-50/40 py-10 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-400">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-rose-500/25 bg-rose-500/[0.06] py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-300">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" />
           </svg>
         </div>
-        <p className="text-sm font-medium text-rose-600">No urgent alerts</p>
-        <p className="text-xs text-rose-400/80">Complaints and support requests will appear here.</p>
+        <p className="text-sm font-medium text-rose-200">No urgent alerts</p>
+        <p className="text-xs text-rose-300/70">Complaints and support requests will appear here.</p>
       </div>
     )
   }
@@ -760,13 +760,13 @@ function UrgentAlertsSection({ urgent, loading }) {
         const confPct = Math.round((alert.sentiment_confidence ?? 0) * 100)
         const isComplaint = alert.intent === 'complaint'
         const accentBg = isComplaint
-          ? 'from-rose-50/70 to-white border-rose-100'
-          : 'from-cyan-50/60 to-white border-cyan-100'
+          ? 'from-rose-500/[0.08] to-white/[0.03] border-rose-500/25'
+          : 'from-cyan-500/[0.08] to-white/[0.03] border-cyan-500/25'
         const stripeColor = isComplaint
           ? 'bg-gradient-to-b from-rose-400 to-rose-600'
           : 'bg-gradient-to-b from-cyan-400 to-cyan-600'
-        const avatarBg = isComplaint ? 'bg-rose-100 text-rose-700' : 'bg-cyan-100 text-cyan-700'
-        const badgeBg = isComplaint ? 'bg-rose-100 text-rose-600' : 'bg-cyan-100 text-cyan-600'
+        const avatarBg = isComplaint ? 'bg-rose-500/15 text-rose-300' : 'bg-cyan-500/15 text-cyan-300'
+        const badgeBg = isComplaint ? 'bg-rose-500/15 text-rose-300' : 'bg-cyan-500/15 text-cyan-300'
         const { text: sentText, bg: sentBg } = sentimentColor(alert.sentiment)
 
         return (
@@ -820,7 +820,7 @@ function UrgentAlertsSection({ urgent, loading }) {
       {urgent.length > 4 && (
         <button
           onClick={() => setExpanded((e) => !e)}
-          className="w-full rounded-xl border border-rose-100 bg-rose-50/50 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-100"
+          className="w-full rounded-xl border border-rose-500/25 bg-rose-500/[0.08] py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/15"
         >
           {expanded ? '↑ Show less' : `↓ Show ${urgent.length - 4} more alerts`}
         </button>
@@ -847,18 +847,18 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
   // RPC not deployed yet
   if (unansweredError) {
     return (
-      <div className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 p-5">
+      <div className="rounded-2xl border border-dashed border-orange-500/25 bg-orange-500/[0.06] p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-500">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" />
               <path d="M12 8v4M12 16h.01" />
             </svg>
           </div>
           <div>
-            <p className="text-sm font-semibold text-orange-700">RPC function not deployed</p>
-            <p className="mt-0.5 text-xs leading-5 text-orange-500">
-              Run <code className="rounded bg-orange-100 px-1 font-mono">get_unanswered_leads</code> in your Supabase SQL Editor to enable this section.
+            <p className="text-sm font-semibold text-orange-200">RPC function not deployed</p>
+            <p className="mt-0.5 text-xs leading-5 text-orange-300/80">
+              Run <code className="rounded bg-orange-500/15 px-1 font-mono">get_unanswered_leads</code> in your Supabase SQL Editor to enable this section.
             </p>
           </div>
         </div>
@@ -868,8 +868,8 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
 
   if (!unanswered || unanswered.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-glass/40 bg-white/25 backdrop-blur-md py-10 text-center">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-white/10 bg-white/[0.03] backdrop-blur-md py-10 text-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-slate-400 backdrop-blur-md">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" />
           </svg>
@@ -892,11 +892,11 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-orange-200/50 bg-gradient-to-r from-orange-50/50 to-white/45 p-4 backdrop-blur-md transition hover:shadow-md hover:border-orange-300/60"
+            className="group relative flex items-start gap-3 overflow-visible rounded-2xl border border-orange-500/25 bg-gradient-to-r from-orange-500/[0.08] to-white/[0.03] p-4 backdrop-blur-md transition hover:shadow-md hover:border-orange-400/45"
           >
             <div className="absolute left-0 top-0 h-full w-1 rounded-l-2xl bg-gradient-to-b from-orange-400 to-amber-500" />
 
-            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-sm font-bold text-orange-700">
+            <div className="relative ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-sm font-bold text-orange-300">
               {(lead.username || lead.external_user_id || '?').charAt(0).toUpperCase()}
               <span className="absolute -right-1 -top-1 text-sm leading-none">💬</span>
             </div>
@@ -909,7 +909,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   <EventTypeBadge eventType={lead.event_type} />
-                  <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-600">
+                  <span className="rounded-full bg-orange-500/15 px-2 py-0.5 text-xs font-semibold text-orange-300">
                     No reply
                   </span>
                   <span className="text-xs text-slate-400">{timeAgo(lead.created_at)}</span>
@@ -947,7 +947,7 @@ function UnansweredLeadsSection({ unanswered, unansweredError, loading }) {
       {unanswered.length > 5 && (
         <button
           onClick={() => setExpanded((e) => !e)}
-          className="w-full rounded-xl border border-orange-100 bg-orange-50/50 py-2 text-xs font-semibold text-orange-600 transition hover:bg-orange-100"
+          className="w-full rounded-xl border border-orange-500/25 bg-orange-500/[0.08] py-2 text-xs font-semibold text-orange-300 transition hover:bg-orange-500/15"
         >
           {expanded ? '↑ Show less' : `↓ Show ${unanswered.length - 5} more unanswered`}
         </button>
@@ -971,8 +971,8 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
 
   if (!hotLeads || hotLeads.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-glass/40 py-8 text-center backdrop-blur-md">
-        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white/50 text-slate-400 backdrop-blur-md">
+      <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.03] py-8 text-center backdrop-blur-md">
+        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-slate-400 backdrop-blur-md">
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
@@ -986,8 +986,8 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
   return (
     <div className="space-y-3">
       {newActivity && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-2.5 text-xs font-medium text-emerald-300">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
           New incoming activity — feed updated
         </div>
       )}
@@ -1001,10 +1001,10 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
         return (
           <div
             key={`${lead.created_at}-${i}`}
-            className={`group flex items-start gap-3 rounded-2xl border p-4 transition hover:shadow-md ${isNew ? 'border-violet-200/60 bg-violet-50/40 backdrop-blur-md' : 'border-white/55 bg-white/45 backdrop-blur-md hover:border-white/75 hover:bg-white/60'
+            className={`group flex items-start gap-3 rounded-2xl border p-4 transition hover:shadow-md ${isNew ? 'border-teal-400/40 bg-teal-500/[0.08] backdrop-blur-md' : 'border-white/10 bg-white/[0.04] backdrop-blur-md hover:border-white/20 hover:bg-white/[0.06]'
               }`}
           >
-            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-600">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-sm font-bold text-teal-300">
               {(lead.username || '?').charAt(0).toUpperCase()}
               {isNew && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
@@ -1020,7 +1020,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
                 <div className="flex shrink-0 items-center gap-1.5">
                   <MessageCountBadge count={lead.message_count} messages={lead.grouped_messages} />
                   <EventTypeBadge eventType={lead.event_type} />
-                  <span className="flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-600">
+                  <span className="flex items-center gap-1 rounded-full bg-blue-500/15 px-2 py-0.5 text-xs font-medium text-blue-300">
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 19V5M5 12l7-7 7 7" />
                     </svg>
@@ -1062,7 +1062,7 @@ function RecentLeadFeed({ hotLeads, loading, newActivity }) {
 // Section header helper
 // ---------------------------------------------------------------------------
 
-function SectionHeader({ icon, title, badge, badgeColor = 'bg-violet-50 text-violet-600', subtitle, action }) {
+function SectionHeader({ icon, title, badge, badgeColor = 'bg-teal-50 text-teal-600', subtitle, action }) {
   return (
     <div className="mb-4 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
@@ -1252,7 +1252,7 @@ export default function LeadInsightPanel() {
             }
             title="Activity Trend"
             subtitle="Messages per day · last 30 days"
-            badgeColor="bg-violet-50 text-violet-600"
+            badgeColor="bg-teal-50 text-teal-600"
           />
           <ActivityTrendChart trend={insights?.trend ?? []} loading={loading} />
         </div>
@@ -1301,7 +1301,7 @@ export default function LeadInsightPanel() {
               }
               title="Top User Intents"
               subtitle="Last 30 days"
-              badgeColor="bg-violet-50 text-violet-600"
+              badgeColor="bg-teal-50 text-teal-600"
               action={<span className="text-xs text-slate-400">Click to explore</span>}
             />
             <IntentList
@@ -1323,7 +1323,7 @@ export default function LeadInsightPanel() {
         </div>
 
         {/* ── Hot Leads ── */}
-        <div className="rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50/40 to-white p-5">
+        <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/[0.07] to-white/[0.02] p-5 backdrop-blur-md">
           <SectionHeader
             icon={
               <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1332,7 +1332,7 @@ export default function LeadInsightPanel() {
             }
             title="Hot Leads"
             badge={!loading ? (insights?.hotLeadsFiltered?.length ?? 0) : undefined}
-            badgeColor="bg-amber-100 text-amber-700"
+            badgeColor="bg-amber-500/15 text-amber-300"
             subtitle="High-intent · ≥ 70% confidence · incoming"
           />
           <HotLeadsSection
@@ -1342,7 +1342,7 @@ export default function LeadInsightPanel() {
         </div>
 
         {/* ── Urgent Alerts ── */}
-        <div className="rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50/40 to-white p-5">
+        <div className="rounded-2xl border border-rose-500/20 bg-gradient-to-br from-rose-500/[0.07] to-white/[0.02] p-5 backdrop-blur-md">
           <SectionHeader
             icon={
               <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1352,7 +1352,7 @@ export default function LeadInsightPanel() {
             }
             title="Urgent / At-Risk Alerts"
             badge={!loading ? (insights?.urgent?.length ?? 0) : undefined}
-            badgeColor="bg-rose-100 text-rose-700"
+            badgeColor="bg-rose-500/15 text-rose-300"
             subtitle="Complaints & support requests · needs follow-up"
           />
           <UrgentAlertsSection
@@ -1362,7 +1362,7 @@ export default function LeadInsightPanel() {
         </div>
 
         {/* ── Unanswered Leads ── */}
-        <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/40 to-white p-5">
+        <div className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-500/[0.07] to-white/[0.02] p-5 backdrop-blur-md">
           <SectionHeader
             icon={
               <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -1374,7 +1374,7 @@ export default function LeadInsightPanel() {
             badge={!loading && !insights?.unansweredError
               ? (insights?.unanswered?.length ?? 0)
               : undefined}
-            badgeColor="bg-orange-100 text-orange-700"
+            badgeColor="bg-orange-500/15 text-orange-300"
             subtitle="Incoming messages waiting for a reply · all time"
           />
           <UnansweredLeadsSection

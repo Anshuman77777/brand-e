@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getFriendlyErrorMessage } from '../../services/productService'
+import ModalShell from '../ui/ModalShell'
+import DropdownSelect from '../ui/DropdownSelect'
 
 export default function EditProductModal({
   product,
@@ -18,22 +20,6 @@ export default function EditProductModal({
   const [imageFile, setImageFile] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
-
-  // Lock background scrolling while modal is open
-  useEffect(() => {
-    if (!isOpen) return
-
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [isOpen])
 
   // Load product data into form
   useEffect(() => {
@@ -96,15 +82,7 @@ export default function EditProductModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center glass-surface-modal p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose()
-        }
-      }}
-    >
-      <div className="flex max-h-[90vh] w-full max-w-lg glass-surface-1 border-glass flex-col overflow-hidden">
+      <ModalShell onClose={onClose} ariaLabel="Edit Product" panelClassName="max-w-lg">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
@@ -154,6 +132,7 @@ export default function EditProductModal({
 
         {/* Form */}
         <form
+          id="edit-product-form"
           onSubmit={handleSubmit}
           className="space-y-5 overflow-y-auto p-6"
         >
@@ -164,7 +143,7 @@ export default function EditProductModal({
               className="mb-2 block text-sm font-medium text-slate-700"
             >
               Product Name
-              <span className="ml-1 text-violet-600">*</span>
+              <span className="ml-1 text-teal-600">*</span>
             </label>
 
             <input
@@ -186,7 +165,7 @@ export default function EditProductModal({
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
                 Price (₹)
-                <span className="ml-1 text-violet-600">*</span>
+                <span className="ml-1 text-teal-600">*</span>
               </label>
 
               <input
@@ -196,7 +175,7 @@ export default function EditProductModal({
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-xl border border-white/55 bg-white/40 backdrop-blur-md px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white/75 focus:ring-4 focus:ring-violet-100/60"
+                className="w-full rounded-xl border border-white/55 bg-white/40 backdrop-blur-md px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-teal-400 focus:bg-white/75 focus:ring-4 focus:ring-teal-100/60"
               />
             </div>
 
@@ -206,21 +185,17 @@ export default function EditProductModal({
                 className="mb-2 block text-sm font-medium text-slate-700"
               >
                 Category
-                <span className="ml-1 text-violet-600">*</span>
+                <span className="ml-1 text-teal-600">*</span>
               </label>
 
-              <select
+              <DropdownSelect
                 id="edit-product-category"
+                ariaLabel="Category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={setCategory}
+                options={categories.map((cat) => ({ value: cat, label: cat }))}
                 className="input-glass"
-              >
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
           </div>
@@ -276,7 +251,7 @@ export default function EditProductModal({
                 min="0"
                 value={lowStockThreshold}
                 onChange={(e) => setLowStockThreshold(e.target.value)}
-                className="select-glass focus:ring-4 focus:ring-violet-100"
+                className="select-glass focus:ring-4 focus:ring-teal-100"
               />
             </div>
 
@@ -328,7 +303,7 @@ export default function EditProductModal({
                 </div>
               )}
 
-              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl glass-panel px-4 py-3 text-sm font-medium text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-600">
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl glass-panel px-4 py-3 text-sm font-medium text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-teal-600">
                 <svg
                   className="h-4 w-4"
                   viewBox="0 0 24 24"
@@ -361,28 +336,30 @@ export default function EditProductModal({
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-3 border-t border-white/50 pt-5 sm:flex-row sm:justify-end">
-
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSaving}
-              className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={isSaving || !name.trim() || !price || parseFloat(price) <= 0}
-              className="w-full btn-glass-primary disabled:opacity-50"
-            >
-              {isSaving ? 'Saving...' : 'Save Changes'}
-            </button>
-
-          </div>
         </form>
-      </div>
-    </div>
+
+        {/* Footer actions */}
+        <div className="flex flex-col-reverse gap-3 border-t border-white/50 px-6 pb-6 pt-5 sm:flex-row sm:justify-end">
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSaving}
+            className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            form="edit-product-form"
+            disabled={isSaving || !name.trim() || !price || parseFloat(price) <= 0}
+            className="w-full btn-glass-primary disabled:opacity-50"
+          >
+            {isSaving ? 'Saving...' : 'Save Changes'}
+          </button>
+
+        </div>
+      </ModalShell>
   )
 }

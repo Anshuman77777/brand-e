@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { downloadSampleCSVTemplate, normalizeProductImageUrl } from '../../services/productService'
+import ModalShell from '../ui/ModalShell'
+import DropdownSelect from '../ui/DropdownSelect'
 
 /**
  * Robust RFC 4180 CSV line parser supporting quoted cells and commas within quotes
@@ -146,19 +148,6 @@ export default function BulkImportModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [isDragging, setIsDragging] = useState(false)
-
-  useEffect(() => {
-    if (!isOpen) return
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -322,15 +311,13 @@ export default function BulkImportModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isSubmitting) {
-          handleClose()
-        }
-      }}
-    >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden glass-panel rounded-[28px] shadow-2xl">
+      <ModalShell
+        onClose={handleClose}
+        ariaLabel="Bulk Import Products"
+        panelClassName="max-w-4xl"
+        closeOnBackdrop={!isSubmitting}
+        closeOnEscape={!isSubmitting}
+      >
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
@@ -395,15 +382,15 @@ export default function BulkImportModal({
                 }}
                 className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
                   isDragging
-                    ? 'border-violet-500 bg-violet-100/80 ring-4 ring-violet-200/80 scale-[1.01] shadow-lg'
-                    : 'border-white/55 bg-white/35 backdrop-blur-md hover:border-violet-300 hover:bg-violet-50/30'
+                    ? 'border-teal-500 bg-teal-100/80 ring-4 ring-teal-200/80 scale-[1.01] shadow-lg'
+                    : 'border-white/55 bg-white/35 backdrop-blur-md hover:border-teal-300 hover:bg-teal-50/30'
                 }`}
               >
                 <div
                   className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-200 ${
                     isDragging
-                      ? 'bg-violet-600 text-white scale-110 shadow-md animate-bounce'
-                      : 'bg-violet-100 text-violet-600'
+                      ? 'bg-teal-600 text-white scale-110 shadow-md animate-bounce'
+                      : 'bg-teal-100 text-teal-600'
                   }`}
                 >
                   <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -414,7 +401,7 @@ export default function BulkImportModal({
                   </svg>
                 </div>
 
-                <p className={`mt-4 text-sm font-bold transition-colors ${isDragging ? 'text-violet-700 font-extrabold text-base' : 'text-slate-800'}`}>
+                <p className={`mt-4 text-sm font-bold transition-colors ${isDragging ? 'text-teal-700 font-extrabold text-base' : 'text-slate-800'}`}>
                   {isDragging ? 'Drop your CSV file here!' : 'Drag and drop your product CSV file here'}
                 </p>
                 <p className="mt-1 text-xs text-slate-400">
@@ -445,7 +432,7 @@ export default function BulkImportModal({
                 <button
                   type="button"
                   onClick={downloadSampleCSVTemplate}
-                  className="rounded-xl glass-panel px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-white/55 hover:text-violet-700"
+                  className="rounded-xl glass-panel px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-white/55 hover:text-teal-700"
                 >
                   Download Template
                 </button>
@@ -456,7 +443,7 @@ export default function BulkImportModal({
           {/* Processing Loading Indicator */}
           {isProcessing && (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-200 border-t-teal-600" />
               <p className="mt-3 text-xs font-medium text-slate-500">Reading & validating CSV file...</p>
             </div>
           )}
@@ -486,7 +473,7 @@ export default function BulkImportModal({
                   )}
 
                   {categoriesToCreate.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-bold text-teal-800">
                       ✦ {categoriesToCreate.length} New Categories
                     </span>
                   )}
@@ -506,7 +493,7 @@ export default function BulkImportModal({
 
               {/* Category Mapping Panel */}
               {uniqueCsvCategories.length > 0 && (
-                <div className="space-y-3 rounded-2xl border border-violet-100 bg-violet-50/40 p-4">
+                <div className="space-y-3 rounded-2xl border border-teal-100 bg-teal-50/40 p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
@@ -518,7 +505,7 @@ export default function BulkImportModal({
                       </p>
                     </div>
                     {categoriesToCreate.length > 0 && (
-                      <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold text-violet-700">
+                      <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-bold text-teal-700">
                         {categoriesToCreate.length} new will be created
                       </span>
                     )}
@@ -546,32 +533,29 @@ export default function BulkImportModal({
 
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span className="text-xs text-slate-400">→</span>
-                            <select
+                            <DropdownSelect
+                              ariaLabel={`Map ${csvCat} to a category`}
                               value={currentTarget}
-                              onChange={(e) => {
-                                const val = e.target.value
+                              onChange={(val) => {
                                 setCategoryMappings((prev) => ({
                                   ...prev,
                                   [csvCat]: val,
                                 }))
                               }}
+                              options={[
+                                { value: '__CREATE_NEW__', label: `＋ Create new "${csvCat}"` },
+                                ...categories.map((cat) => ({
+                                  value: cat,
+                                  label: `Map to "${cat}"`,
+                                  group: 'Existing Categories',
+                                })),
+                              ]}
                               className={`rounded-lg border px-2 py-1 text-xs font-medium outline-none transition ${
                                 isMappedToExisting
                                   ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 focus:border-emerald-400'
-                                  : 'border-violet-200 bg-violet-50/70 text-violet-800 focus:border-violet-400'
+                                  : 'border-teal-200 bg-teal-50/70 text-teal-800 focus:border-teal-400'
                               }`}
-                            >
-                              <option value="__CREATE_NEW__">
-                                ＋ Create new "{csvCat}"
-                              </option>
-                              <optgroup label="Existing Categories">
-                                {categories.map((cat) => (
-                                  <option key={cat} value={cat}>
-                                    Map to "{cat}"
-                                  </option>
-                                ))}
-                              </optgroup>
-                            </select>
+                            />
                           </div>
                         </div>
                       )
@@ -617,7 +601,7 @@ export default function BulkImportModal({
                                 row.isMapped
                                   ? 'bg-emerald-100 text-emerald-800 font-semibold'
                                   : row.isNewCategory
-                                  ? 'bg-violet-100 text-violet-700 font-semibold'
+                                  ? 'bg-teal-100 text-teal-700 font-semibold'
                                   : 'bg-white/55 text-slate-700 backdrop-blur-md'
                               }`}>
                                 {row.category}
@@ -682,8 +666,6 @@ export default function BulkImportModal({
             )}
           </button>
         </div>
-
-      </div>
-    </div>
+      </ModalShell>
   )
 }

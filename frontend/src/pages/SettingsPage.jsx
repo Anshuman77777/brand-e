@@ -153,7 +153,7 @@ export default function SettingsPage() {
 
       {/* ================= PAGE HEADER ================= */}
       <header className="hero-glass px-6 py-6 sm:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">
           Workspace preferences
         </p>
 
@@ -235,7 +235,7 @@ export default function SettingsPage() {
         <div className="stat-tile p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Account usage</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">Account usage</p>
               <h2 className="mt-1 text-base font-bold text-slate-900">Credits used</h2>
             </div>
             <span className="rounded-lg border border-amber-200/50 bg-amber-50/50 px-2.5 py-1 text-xs font-bold text-amber-700 backdrop-blur-md">Mock data</span>
@@ -246,7 +246,7 @@ export default function SettingsPage() {
             <p className="text-sm text-slate-500">6,800 / 10,000 credits</p>
           </div>
           <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
-            <div className="h-full w-[68%] rounded-full bg-violet-600" />
+            <div className="h-full w-[68%] rounded-full bg-teal-600" />
           </div>
           <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
             <span>Current billing cycle</span>
@@ -257,7 +257,7 @@ export default function SettingsPage() {
         <div className="hero-glass p-5 sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="pill-glass !text-violet-700 font-bold">CURRENT PLAN · STARTER</span>
+              <span className="pill-glass !text-teal-700 font-bold">CURRENT PLAN · STARTER</span>
               <h2 className="mt-3 text-xl font-bold tracking-[-0.02em] text-slate-900">Make more room for your brand.</h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Upgrade for more AI credits, larger knowledge collections, and faster retrieval across your workspace.</p>
             </div>

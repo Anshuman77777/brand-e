@@ -6,7 +6,7 @@ export default function LeadsPage() {
 
       {/* Page Intro */}
       <header className="hero-glass px-6 py-6 sm:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Lead management</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">Lead management</p>
         <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">Leads</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Manage inbound leads, monitor conversations, and understand

@@ -3,7 +3,7 @@ import React from 'react'
 export function Badge({ variant = 'default', size = 'md', className = '', children }) {
   const variants = {
     default: 'pill-glass text-[var(--text-secondary)]',
-    primary: 'inline-flex items-center rounded-full font-semibold bg-gradient-to-b from-[#7C3AED] to-[#8B5CF6] text-white border border-white/15 shadow-[0_4px_14px_rgba(124,58,237,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]',
+    primary: 'inline-flex items-center rounded-full font-semibold bg-gradient-to-b from-[#0F9D8F] to-[#14B8A6] text-white border border-white/15 shadow-[0_4px_14px_rgba(15,157,143,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]',
     secondary: 'pill-glass',
     success: 'inline-flex items-center rounded-full font-semibold border border-emerald-500/30 bg-emerald-500/15 text-emerald-300 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
     warning: 'inline-flex items-center rounded-full font-semibold border border-amber-500/30 bg-amber-500/15 text-amber-300 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',

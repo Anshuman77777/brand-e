@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import ModalShell from '../ui/ModalShell'
 
 export default function ProductDetailModal({
   product,
@@ -11,22 +12,6 @@ export default function ProductDetailModal({
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
   const [isUpdatingStock, setIsUpdatingStock] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-
-  // Lock background scrolling while modal is open
-  useEffect(() => {
-    if (!product) return
-
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [product])
 
   if (!product) return null
 
@@ -46,15 +31,12 @@ export default function ProductDetailModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose()
-        }
-      }}
-    >
-      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden glass-panel rounded-[28px] shadow-2xl">
+      <ModalShell
+        onClose={onClose}
+        ariaLabel="Product Details"
+        panelClassName="max-w-lg"
+        onEscape={isDeleteConfirmOpen ? () => setIsDeleteConfirmOpen(false) : onClose}
+      >
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
@@ -80,7 +62,7 @@ export default function ProductDetailModal({
             )}
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-600">
                 Product Details
               </p>
 
@@ -167,7 +149,7 @@ export default function ProductDetailModal({
                   Price
                 </p>
 
-                <p className="mt-1 text-xl font-bold text-violet-600">
+                <p className="mt-1 text-xl font-bold text-teal-600">
                   ₹{product.price}
                 </p>
               </div>
@@ -180,7 +162,7 @@ export default function ProductDetailModal({
                   Category
                 </p>
 
-                <div className="mt-2 inline-flex items-center rounded-full bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-600">
+                <div className="mt-2 inline-flex items-center rounded-full bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-600">
                   {product.category}
                 </div>
               </div>
@@ -321,7 +303,6 @@ export default function ProductDetailModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </ModalShell>
   )
 }

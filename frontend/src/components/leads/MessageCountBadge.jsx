@@ -90,7 +90,7 @@ function MessageCountBadge({ count, messages = [] }) {
         ref={buttonRef}
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="rounded-full border border-violet-200/50 bg-violet-50/50 px-2 py-0.5 text-xs font-semibold text-violet-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
+        className="rounded-full border border-teal-200/50 bg-teal-50/50 px-2 py-0.5 text-xs font-semibold text-teal-600 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-teal-50/80"
         aria-expanded={expanded}
       >
         {count} messages {expanded ? '↑' : '↓'}
@@ -107,13 +107,13 @@ function MessageCountBadge({ count, messages = [] }) {
             width: PANEL_WIDTH,
             maxHeight: PANEL_MAX_HEIGHT,
           }}
-          className="z-50 rounded-xl border border-violet-100 bg-white p-3 text-left shadow-lg"
+          className="z-50 rounded-xl p-3 text-left shadow-2xl glass-surface-modal"
         >
           <span className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-700">
             Message thread ({count})
             <button
               onClick={() => setExpanded(false)}
-              className="text-slate-400 hover:text-slate-600"
+              className="text-slate-400 hover:text-slate-200"
               aria-label="Close"
             >
               ✕
@@ -129,7 +129,7 @@ function MessageCountBadge({ count, messages = [] }) {
                   <span className="flex items-center gap-1">
                     {message.direction === 'outgoing' ? '↩ You' : '💬 Lead'}
                     {index === 0 && (
-                      <span className="rounded-full bg-violet-100 px-1.5 py-0.5 font-semibold text-violet-600">
+                      <span className="rounded-full bg-teal-100 px-1.5 py-0.5 font-semibold text-teal-600">
                         Latest
                       </span>
                     )}

@@ -10,7 +10,7 @@ export function PageHeader({ title, subtitle, icon, actions, className = '' }) {
               <span className="text-[16px] leading-none">{icon}</span>
             </div>
           )}
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">{subtitle || 'Workspace'}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">{subtitle || 'Workspace'}</p>
           <h2 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-[var(--text-primary)] sm:text-[28px]">{title}</h2>
           {subtitle && actions == null && null}
         </div>

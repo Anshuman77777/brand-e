@@ -23,6 +23,7 @@ import EditProductModal from '../components/catalogue/EditProductModal'
 import AddCategoryModal from '../components/catalogue/AddCategoryModal'
 import ProductCard from '../components/catalogue/ProductCard'
 import BulkImportModal from '../components/catalogue/BulkImportModal'
+import DropdownSelect from '../components/ui/DropdownSelect'
 
 export default function ProductCataloguePage() {
   const { session } = useAuth()
@@ -423,7 +424,7 @@ export default function ProductCataloguePage() {
 
       {/* ================= PAGE HEADER ================= */}
       <header className="hero-glass px-6 py-6 sm:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">
           Brand inventory
         </p>
 
@@ -510,32 +511,32 @@ export default function ProductCataloguePage() {
           <div className="flex flex-wrap items-center gap-2">
 
             {/* Category Dropdown */}
-            <select
+            <DropdownSelect
+              ariaLabel="Filter by category"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-            >
-              <option value="ALL">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedCategory}
+              options={[
+                { value: 'ALL', label: 'All Categories' },
+                ...categories.map((cat) => ({ value: cat, label: cat })),
+              ]}
+              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+            />
 
             {/* Sort Dropdown */}
-            <select
+            <DropdownSelect
+              ariaLabel="Sort products"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
-            >
-              <option value="NEWEST">Sort: Newest</option>
-              <option value="PRICE_ASC">Price: Low to High</option>
-              <option value="PRICE_DESC">Price: High to Low</option>
-              <option value="NAME_ASC">Name: A to Z</option>
-              <option value="STOCK_ASC">Stock: Low to High</option>
-              <option value="STOCK_DESC">Stock: High to Low</option>
-            </select>
+              onChange={setSortBy}
+              options={[
+                { value: 'NEWEST', label: 'Sort: Newest' },
+                { value: 'PRICE_ASC', label: 'Price: Low to High' },
+                { value: 'PRICE_DESC', label: 'Price: High to Low' },
+                { value: 'NAME_ASC', label: 'Name: A to Z' },
+                { value: 'STOCK_ASC', label: 'Stock: Low to High' },
+                { value: 'STOCK_DESC', label: 'Stock: High to Low' },
+              ]}
+              className="glass-panel-subtle rounded-xl px-3 py-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
+            />
 
             {/* View Mode Toggle */}
             <div className="tabs-glass !p-1">
@@ -544,7 +545,7 @@ export default function ProductCataloguePage() {
                 onClick={() => setViewMode('CATEGORIES')}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   viewMode === 'CATEGORIES'
-                    ? 'active !text-violet-700'
+                    ? 'active !text-teal-700'
                     : ''
                 }`}
                 title="Category Grouped View"
@@ -556,7 +557,7 @@ export default function ProductCataloguePage() {
                 onClick={() => setViewMode('PRODUCTS')}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   viewMode === 'PRODUCTS'
-                    ? 'active !text-violet-700'
+                    ? 'active !text-teal-700'
                     : ''
                 }`}
                 title="Flat All-Products Grid"
@@ -581,7 +582,7 @@ export default function ProductCataloguePage() {
                 type="button"
                 onClick={() => setIsBulkImportModalOpen(true)}
                 title="Bulk import products from CSV"
-                className="flex items-center gap-1.5 rounded-xl border border-violet-200/50 bg-violet-50/50 px-3 py-2.5 text-xs font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
+                className="flex items-center gap-1.5 rounded-xl border border-teal-200/50 bg-teal-50/50 px-3 py-2.5 text-xs font-semibold text-teal-700 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-teal-50/80"
               >
                 <span>📤</span>
                 <span>Import CSV</span>
@@ -590,7 +591,7 @@ export default function ProductCataloguePage() {
               <button
                 type="button"
                 onClick={() => setIsAddCategoryModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-xl glass-panel px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700"
+                className="flex items-center gap-1.5 rounded-xl glass-panel px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-teal-700"
               >
                 <span>＋</span> Category
               </button>
@@ -820,7 +821,7 @@ export default function ProductCataloguePage() {
         </div>
       ) : categories.length === 0 ? (
         <div className="glass-panel rounded-[28px] border-dashed px-6 py-14 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
             <svg
               className="h-6 w-6"
               viewBox="0 0 24 24"
@@ -848,7 +849,7 @@ export default function ProductCataloguePage() {
             <button
               type="button"
               onClick={() => setIsAddCategoryModalOpen(true)}
-              className="rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700"
+              className="rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-white/75 hover:bg-white/55 hover:text-teal-700"
             >
               ＋ Add Category
             </button>
@@ -889,7 +890,7 @@ export default function ProductCataloguePage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 rounded-xl border border-violet-200/50 bg-violet-50/50 px-4 py-2 text-sm font-semibold text-violet-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-violet-50/80"
+            className="mt-4 rounded-xl border border-teal-200/50 bg-teal-50/50 px-4 py-2 text-sm font-semibold text-teal-700 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-teal-50/80"
           >
             Clear all filters
           </button>

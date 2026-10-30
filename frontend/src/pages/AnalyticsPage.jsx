@@ -161,20 +161,20 @@ function mediaTypeIcon(t) {
 }
 
 function mediaTypeBadgeClass(t) {
-  if (t === 'VIDEO') return 'bg-violet-50 text-violet-600'
+  if (t === 'VIDEO') return 'bg-teal-50 text-teal-600'
   if (t === 'CAROUSEL_ALBUM') return 'bg-blue-50 text-blue-600'
   return 'bg-white/50 text-slate-600 backdrop-blur-md'
 }
 
 const CATEGORY_COLORS = {
-  Product: '#7c3aed',
+  Product: '#0f9d8f',
   Educational: '#0ea5e9',
   Promotional: '#f59e0b',
   Entertainment: '#ec4899',
   'Behind the Scenes': '#10b981',
   'Customer Story': '#f97316',
   Tutorial: '#06b6d4',
-  Announcement: '#8b5cf6',
+  Announcement: '#14b8a6',
   Lifestyle: '#84cc16',
   Other: '#94a3b8',
 }
@@ -195,9 +195,9 @@ function Skeleton({ className = '' }) {
 // METRIC CARD
 // ============================================================
 
-function MetricCard({ label, value, icon: Icon, color = 'violet', tooltip }) {
+function MetricCard({ label, value, icon: Icon, color = 'teal', tooltip }) {
   const colors = {
-    violet: 'bg-violet-50 text-violet-600',
+    teal: 'bg-teal-50 text-teal-600',
     blue: 'bg-blue-50 text-blue-600',
     emerald: 'bg-emerald-50 text-emerald-600',
     amber: 'bg-amber-50 text-amber-600',
@@ -206,10 +206,10 @@ function MetricCard({ label, value, icon: Icon, color = 'violet', tooltip }) {
   return (
     <div className="stat-tile p-5" title={tooltip}>
       <div className="flex items-center justify-between">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors[color] || colors.violet}`}>
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colors[color] || colors.teal}`}>
           <Icon className="h-5 w-5" />
         </div>
-        <span className="h-1.5 w-1.5 rounded-full bg-white/80 shadow-[0_0_8px_rgba(124,58,237,0.55)]" aria-hidden />
+        <span className="h-1.5 w-1.5 rounded-full bg-white/80 shadow-[0_0_8px_rgba(15,157,143,0.55)]" aria-hidden />
       </div>
       <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">{label}</p>
       <h3 className="mt-1.5 text-[26px] font-bold tracking-[-0.03em] text-slate-900">{value}</h3>
@@ -224,7 +224,7 @@ function MetricCard({ label, value, icon: Icon, color = 'violet', tooltip }) {
 function EmptyState({ title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-[24px] border border-dashed border-white/55 bg-white/22 px-6 py-16 text-center backdrop-blur-md" role="status">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-400">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-400">
         <ChartIcon className="h-7 w-7" aria-hidden />
       </div>
       <h3 className="mt-4 text-base font-semibold text-slate-800">{title}</h3>
@@ -536,7 +536,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
     <div className="space-y-6">
       {/* Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Total Reach" value={fmt(overview?.total_reach)} icon={UsersIcon} color="violet" tooltip="Total unique accounts reached across all posts" />
+        <MetricCard label="Total Reach" value={fmt(overview?.total_reach)} icon={UsersIcon} color="teal" tooltip="Total unique accounts reached across all posts" />
         <MetricCard label="Total Likes" value={fmt(overview?.total_likes)} icon={HeartIcon} color="pink" tooltip="Total likes across all posts" />
         <MetricCard label="Total Engagement" value={fmt(overview?.total_engagement)} icon={ChartIcon} color="blue" tooltip="Sum of likes + comments + shares + saves" />
         <MetricCard label="Avg. Engagement Rate" value={overview?.avg_engagement_rate != null ? `${overview.avg_engagement_rate.toFixed(1)}%` : 'N/A'} icon={EyeIcon} color="emerald" tooltip="Average engagement / reach × 100 across all posts" />
@@ -546,14 +546,14 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <MetricCard label="Total Impressions" value={fmt(overview?.total_impressions)} icon={EyeIcon} color="amber" />
         <MetricCard label="Total Saves" value={fmt(overview?.total_saves)} icon={ChartIcon} color="blue" />
-        <MetricCard label="Total Posts" value={overview?.post_count ?? 0} icon={ImageIcon} color="violet" />
+        <MetricCard label="Total Posts" value={overview?.post_count ?? 0} icon={ImageIcon} color="teal" />
       </div>
 
       {/* Performance Chart — integrated glass data surface */}
       <div className="chart-glass p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-violet)]">Trend</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-teal)]">Trend</p>
             <h3 className="mt-1 text-[15px] font-bold tracking-[-0.02em] text-slate-900">Performance Over Time</h3>
             <p className="text-xs text-slate-500 mt-0.5">
               {timeRange === '7d' ? 'Recent 7 days' : timeRange === '30d' ? 'Last 30 days' : `All ${posts?.length || 0} posts`}
@@ -589,7 +589,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
                   onClick={() => setChartMetric(m)}
                   className={`rounded-lg px-3 py-1 text-xs font-medium capitalize transition ${
                     chartMetric === m
-                      ? 'active !bg-white !text-violet-600'
+                      ? 'active !bg-white !text-teal-600'
                       : ''
                   }`}
                 >
@@ -605,8 +605,8 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
             <AreaChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
               <defs>
                 <linearGradient id="colorMetric" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0f9d8f" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#0f9d8f" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -624,7 +624,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
                 }}
                 formatter={v => [fmt(v), chartMetric.charAt(0).toUpperCase() + chartMetric.slice(1)]}
               />
-              <Area type="monotone" dataKey={chartMetric} stroke="#7C3AED" strokeWidth={2.25} fill="url(#colorMetric)" dot={{ r: 3, fill: '#7C3AED', strokeWidth: 0 }} activeDot={{ r: 5, fill: '#A855F7', stroke: '#fff', strokeWidth: 2 }} />
+              <Area type="monotone" dataKey={chartMetric} stroke="#0F9D8F" strokeWidth={2.25} fill="url(#colorMetric)" dot={{ r: 3, fill: '#0F9D8F', strokeWidth: 0 }} activeDot={{ r: 5, fill: '#2DD4BF', stroke: '#fff', strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         ) : !posts?.length ? (
@@ -644,13 +644,13 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
 
         {/* Helpful notice when 7-day window has no posts */}
         {timeRange === '7d' && !hasRecentActivity && (posts?.length || 0) > 0 && (
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-violet-50 px-3.5 py-2.5 text-xs text-violet-800">
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-teal-50 px-3.5 py-2.5 text-xs text-teal-800">
             <span>
               Showing recent 7 days. Your {posts.length} posts were published on earlier dates.
             </span>
             <button
               onClick={() => setTimeRange('all')}
-              className="ml-2 font-semibold text-violet-700 underline hover:text-violet-900"
+              className="ml-2 font-semibold text-teal-700 underline hover:text-teal-900"
             >
               View All Posts ({posts.length}) →
             </button>
@@ -674,7 +674,7 @@ function OverviewTab({ overview, posts, contentTypes, loading }) {
                 labelFormatter={mediaTypeLabel}
               />
               <Legend wrapperStyle={{ fontSize: '11px' }} />
-              <Bar dataKey="avg_reach" name="Avg Reach" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="avg_reach" name="Avg Reach" fill="#0f9d8f" radius={[4, 4, 0, 0]} />
               <Bar dataKey="avg_engagement" name="Avg Engagement" fill="#06b6d4" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -761,12 +761,12 @@ function PostsTab({ posts, loading }) {
           placeholder="Search captions…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-100"
         />
         <select
           value={dateFilter}
           onChange={e => setDateFilter(e.target.value)}
-          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-teal-400"
         >
           <option value="all">All Dates ({posts.length})</option>
           <option value="7d">Recent 7 Days</option>
@@ -775,7 +775,7 @@ function PostsTab({ posts, loading }) {
         <select
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
-          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-teal-400"
         >
           <option value="all">All types</option>
           <option value="IMAGE">Image</option>
@@ -785,7 +785,7 @@ function PostsTab({ posts, loading }) {
         <select
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-violet-400"
+          className="rounded-xl glass-panel px-3 py-2 text-sm outline-none focus:border-teal-400"
         >
           <option value="timestamp">Latest first</option>
           <option value="reach">Highest reach</option>
@@ -922,7 +922,7 @@ function ContentInsightsTab({ posts, contentTypes, loading }) {
                 formatter={v => [`${v?.toFixed(2)}%`, 'Avg ER']}
                 labelFormatter={mediaTypeLabel}
               />
-              <Bar dataKey="avg_engagement_rate" name="Avg ER %" fill="#7c3aed" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="avg_engagement_rate" name="Avg ER %" fill="#0f9d8f" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -948,9 +948,9 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
     <div className="space-y-6">
       {/* Account trend */}
       {insights.account_trend && (
-        <div className="flex items-start gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3">
-          <SparklesIcon className="h-5 w-5 shrink-0 text-violet-500 mt-0.5" />
-          <p className="text-sm font-medium text-violet-800">{insights.account_trend}</p>
+        <div className="flex items-start gap-3 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3">
+          <SparklesIcon className="h-5 w-5 shrink-0 text-teal-500 mt-0.5" />
+          <p className="text-sm font-medium text-teal-800">{insights.account_trend}</p>
         </div>
       )}
 
@@ -961,14 +961,14 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
           <div className="space-y-4">
             {insights.insights.map((ins, i) => (
               <div key={i} className="flex gap-3 rounded-xl border border-glass/35 bg-white/35 p-4 backdrop-blur-md">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-700">
                   {i + 1}
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-800">{ins.title}</p>
                   <p className="mt-1 text-sm text-slate-600">{ins.description}</p>
                   {ins.metric && (
-                    <span className="mt-2 inline-block rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                    <span className="mt-2 inline-block rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
                       {ins.metric}
                     </span>
                   )}
@@ -1003,9 +1003,9 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
                       <p className="text-xs text-slate-700">{rec.suggested_frequency}</p>
                     </div>
                   </div>
-                  <div className="mt-3 rounded-xl border border-violet-200/50 bg-violet-50/50 p-3 backdrop-blur-md">
-                    <p className="text-xs font-semibold text-violet-700 mb-1">💡 Example Idea</p>
-                    <p className="text-xs text-violet-800">{rec.example_idea}</p>
+                  <div className="mt-3 rounded-xl border border-teal-200/50 bg-teal-50/50 p-3 backdrop-blur-md">
+                    <p className="text-xs font-semibold text-teal-700 mb-1">💡 Example Idea</p>
+                    <p className="text-xs text-teal-800">{rec.example_idea}</p>
                   </div>
                 </div>
               </div>
@@ -1043,7 +1043,7 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
                   <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">{idea.format}</p>
                   <h4 className="text-sm font-bold text-slate-900 mt-0.5">"{idea.title}"</h4>
                 </div>
-                <span className="shrink-0 rounded-lg bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700">Idea {i + 1}</span>
+                <span className="shrink-0 rounded-lg bg-teal-50 px-2 py-1 text-xs font-medium text-teal-700">Idea {i + 1}</span>
               </div>
               <div className="space-y-3">
                 <div>
@@ -1060,7 +1060,7 @@ function RecommendationsTab({ insights, loading, onGenerateIdeas, ideasLoading, 
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {idea.hashtags?.map(h => (
-                    <span key={h} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-700">#{h.replace(/^#/, '')}</span>
+                    <span key={h} className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700">#{h.replace(/^#/, '')}</span>
                   ))}
                 </div>
                 <p className="text-xs text-slate-500"><span className="font-semibold text-slate-600">CTA:</span> {idea.cta}</p>
@@ -1170,7 +1170,7 @@ export default function AnalyticsPage() {
       {/* ── Page Header ─────────────────────────────────────── */}
       <div className="hero-glass flex flex-col gap-4 p-6 sm:p-8 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Instagram Performance</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">Instagram Performance</p>
           <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">Analytics & Content Intelligence</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             Real Instagram insights from your connected account — synced data, AI categorization, and actionable recommendations.

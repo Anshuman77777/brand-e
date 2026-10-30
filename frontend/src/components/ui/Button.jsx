@@ -7,7 +7,7 @@ export function Button({ variant = 'primary', size = 'md', disabled, onClick, ch
     secondary: 'btn-glass-secondary',
     ghost: 'btn-glass-ghost',
     danger: 'btn-glass-danger',
-    link: 'text-[13px] font-semibold text-violet-600 hover:text-violet-700 underline underline-offset-4',
+    link: 'text-[13px] font-semibold text-teal-600 hover:text-teal-700 underline underline-offset-4',
   }
   const sizes = {
     sm: 'btn-sm',

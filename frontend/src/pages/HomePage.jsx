@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import DailyIntelligenceCard from '../components/DailyIntelligenceCard'
 import TrendingInstagramPosts from '../components/TrendingInstagramPosts'
 import { useAuth } from '../hooks/useAuth'
@@ -237,6 +238,15 @@ export default function HomePage() {
     return () => { isCurrent = false }
   }, [inboxEndDate, inboxOpen, inboxStartDate, userId])
 
+  useEffect(() => {
+    if (!inboxOpen) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setInboxOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [inboxOpen])
+
   useEffect(() => () => window.clearInterval(agentAnimationRef.current), [])
 
   useEffect(() => {
@@ -460,7 +470,7 @@ export default function HomePage() {
       <section className="hero-glass welcome-hero p-6 sm:p-8">
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">
               Your workspace
             </p>
             <h1 className="text-[26px] font-bold leading-[1.12] tracking-[-0.032em] text-slate-900 sm:text-[32px]">
@@ -578,7 +588,7 @@ export default function HomePage() {
                 onChange={(event) => setTitle(event.target.value)}
                 className="input-glass pr-12"
               />
-              <button type="button" onClick={() => handleDictation('title')} className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl transition ${listeningField === 'title' ? 'bg-red-50 text-red-600 border border-red-200' : 'glass-panel-subtle text-slate-400 hover:text-violet-600'}`} aria-label="Dictate document title" title="Dictate document title">
+              <button type="button" onClick={() => handleDictation('title')} className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl transition ${listeningField === 'title' ? 'bg-red-50 text-red-600 border border-red-200' : 'glass-panel-subtle text-slate-400 hover:text-teal-600'}`} aria-label="Dictate document title" title="Dictate document title">
                 <MicIcon />
               </button>
             </div>
@@ -596,7 +606,7 @@ export default function HomePage() {
                 onChange={(event) => setContent(event.target.value)}
                 className="textarea-glass pr-12"
               />
-              <button type="button" onClick={() => handleDictation('content')} className={`absolute right-2 top-3 flex h-8 w-8 items-center justify-center rounded-xl transition ${listeningField === 'content' ? 'bg-red-50 text-red-600 border border-red-200' : 'glass-panel-subtle text-slate-400 hover:text-violet-600'}`} aria-label="Dictate document content" title="Dictate document content">
+              <button type="button" onClick={() => handleDictation('content')} className={`absolute right-2 top-3 flex h-8 w-8 items-center justify-center rounded-xl transition ${listeningField === 'content' ? 'bg-red-50 text-red-600 border border-red-200' : 'glass-panel-subtle text-slate-400 hover:text-teal-600'}`} aria-label="Dictate document content" title="Dictate document content">
                 <MicIcon />
               </button>
             </div>
@@ -604,18 +614,18 @@ export default function HomePage() {
 
           <div className="flex flex-wrap items-center gap-2 border-t border-white/50 pt-4">
             <span className="mr-1 text-xs font-medium text-slate-500">Add to document</span>
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-white/55 hover:text-violet-600" title="Add images">
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-white/55 hover:text-teal-600" title="Add images">
               <ImageIcon /><span>Images</span>
               <input type="file" accept="image/*" multiple className="hidden" onChange={handleAttachments} />
             </label>
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-white/55 hover:text-violet-600" title="Add documents">
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-white/55 hover:text-teal-600" title="Add documents">
               <FileIcon /><span>Documents</span>
               <input type="file" accept=".pdf,.doc,.docx,.txt,.md" multiple className="hidden" onChange={handleAttachments} />
             </label>
-            <button type="button" onClick={handleLink} className="flex h-9 items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-white/55 hover:text-violet-600" title="Add a link">
+            <button type="button" onClick={handleLink} className="flex h-9 items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-white/55 hover:text-teal-600" title="Add a link">
               <LinkIcon /><span>Link</span>
             </button>
-            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-white/55 hover:text-violet-600" title="Attach a file">
+            <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-white/55 bg-white/35 px-3 text-xs font-medium text-slate-600 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-white/55 hover:text-teal-600" title="Attach a file">
               <PaperclipIcon /><span>Other</span>
               <input type="file" multiple className="hidden" onChange={handleAttachments} />
             </label>
@@ -667,7 +677,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-violet-50 px-2 text-xs font-bold text-violet-700">
+            <div className="flex h-9 min-w-9 items-center justify-center rounded-lg bg-teal-50 px-2 text-xs font-bold text-teal-700">
               {visibleDocuments.length}
             </div>
           </div>
@@ -707,7 +717,7 @@ export default function HomePage() {
 
           {loading && documents.length === 0 && (
             <div className="flex items-center justify-center py-12">
-              <span className="loading loading-spinner loading-md text-violet-600" />
+              <span className="loading loading-spinner loading-md text-teal-600" />
             </div>
           )}
 
@@ -739,7 +749,7 @@ export default function HomePage() {
 
                   <div className="flex min-w-0 gap-4">
 
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/45 text-violet-500 backdrop-blur-md">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/45 text-teal-500 backdrop-blur-md">
                       <FileIcon />
                     </div>
 
@@ -774,18 +784,21 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      {createPortal(
       <div
         className={`fixed inset-0 z-60 transition-opacity duration-300 ${inboxOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
         aria-hidden={!inboxOpen}
       >
-        <button type="button" aria-label="Close inbox" onClick={() => setInboxOpen(false)} className="absolute inset-0 h-full w-full cursor-default bg-slate-950/30" />
+        <button type="button" aria-label="Close inbox" onClick={() => setInboxOpen(false)} className="absolute inset-0 h-full w-full cursor-default" />
         <aside
+          role="dialog"
           aria-label="Inbox"
-          className={`absolute right-0 top-0 flex h-full w-full max-w-[50vw] min-w-90 flex-col border-l border-glass glass-surface-3 transition-transform duration-300 ease-out max-sm:min-w-0 max-sm:max-w-full ${inboxOpen ? 'translate-x-0' : 'translate-x-full'}`}
+          className={`sheet-glass absolute left-3 right-3 top-[76px] flex max-h-[min(70vh,650px)] flex-col overflow-hidden rounded-[24px] transition duration-300 ease-out sm:left-auto sm:right-6 sm:w-[440px] ${inboxOpen ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none translate-y-2 scale-[0.98] opacity-0'}`}
         >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_100%_0%,rgba(20,184,166,0.10),transparent_58%),radial-gradient(95%_75%_at_0%_100%,rgba(168,85,247,0.10),transparent_52%)]" />
           <div className="flex items-start justify-between border-b border-glass/30 px-6 py-5">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-violet-600">Customer inbox</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600">Customer inbox</p>
               <h2 className="mt-1 text-xl font-bold text-slate-900">People and queries</h2>
               <p className="mt-1 text-sm text-glass-text-muted">See what customers are asking about your brand.</p>
             </div>
@@ -819,7 +832,7 @@ export default function HomePage() {
           <div className="flex-1 space-y-3 overflow-y-auto bg-glass-level-4 p-6">
             {inboxLoading ? (
               <div className="flex justify-center py-12">
-                <span className="loading loading-spinner loading-md text-violet-600" />
+                <span className="loading loading-spinner loading-md text-teal-600" />
               </div>
             ) : inboxError ? (
               <div className="rounded-xl border border-red-500/50 bg-red-500/5 p-4 text-sm text-red-400">{inboxError}</div>
@@ -836,7 +849,7 @@ export default function HomePage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-600">{initials}</div>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-600">{initials}</div>
                       <div className="min-w-0">
                         <h3 className="truncate text-sm font-bold text-slate-900">{message.username}</h3>
                         <p className="mt-1 text-xs text-glass-text-muted">
@@ -856,7 +869,9 @@ export default function HomePage() {
             })}
           </div>
         </aside>
-      </div>
+      </div>,
+      document.body,
+      )}
       </> : (
         <section className="overflow-hidden glass-panel rounded-[28px]">
           <div className="border-b border-white/50 px-6 py-5 sm:px-7">
@@ -873,23 +888,23 @@ export default function HomePage() {
           <div ref={agentChatRef} className="h-[28rem] space-y-4 overflow-y-auto bg-white/30 backdrop-blur-xl p-5 sm:p-7">
             {agentMessages.length === 0 && !agentThinking && (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-600"><SparklesIcon /></div>
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-100 text-teal-600"><SparklesIcon /></div>
                 <p className="font-semibold text-slate-800">Start a test conversation</p>
                 <p className="mt-1 max-w-sm text-sm text-slate-500">Responses will appear here, with a simulated streaming effect.</p>
               </div>
             )}
             {agentMessages.map((message) => (
               <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${message.role === 'user' ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md glass-panel text-slate-700'}`}>
-                  {message.content || <span className="inline-flex gap-1 px-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.3s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400 [animation-delay:-0.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-violet-400" /></span>}
+                <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 shadow-sm ${message.role === 'user' ? 'rounded-br-md bg-teal-600 text-white' : 'rounded-bl-md glass-panel text-slate-700'}`}>
+                  {message.content || <span className="inline-flex gap-1 px-1"><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400 [animation-delay:-0.3s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400 [animation-delay:-0.15s]" /><i className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-400" /></span>}
                 </div>
               </div>
             ))}
-            {agentThinking && <div className="flex items-center gap-2 text-sm font-medium text-violet-700"><span className="h-2 w-2 animate-pulse rounded-full bg-violet-500" />Thinking…</div>}
+            {agentThinking && <div className="flex items-center gap-2 text-sm font-medium text-teal-700"><span className="h-2 w-2 animate-pulse rounded-full bg-teal-500" />Thinking…</div>}
           </div>
 
           <form onSubmit={handleAgentSubmit} className="space-y-3 border-t border-white/50 p-5 sm:p-7">
-            <label className="block text-xs font-semibold text-slate-600">Instagram business ID<input value={instagramBusinessId} onChange={(event) => setInstagramBusinessId(event.target.value)} placeholder="Required by the agent endpoint" className="mt-1.5 w-full glass-panel-subtle rounded-xl px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" /></label>
+            <label className="block text-xs font-semibold text-slate-600">Instagram business ID<input value={instagramBusinessId} onChange={(event) => setInstagramBusinessId(event.target.value)} placeholder="Required by the agent endpoint" className="mt-1.5 w-full glass-panel-subtle rounded-xl px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100" /></label>
             {agentError && <p className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">{agentError}</p>}
             <div className="flex gap-3">
               <textarea value={agentPrompt} onChange={(event) => setAgentPrompt(event.target.value)} rows={2} placeholder="Ask the agent anything…" className="min-w-0 flex-1 resize-none textarea-glass" />

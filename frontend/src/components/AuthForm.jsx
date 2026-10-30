@@ -123,7 +123,7 @@ export default function AuthForm({
             <button
               type="submit"
               disabled={loading}
-              className="btn-glass-primary w-full justify-center rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-4 focus:ring-violet-200/70 disabled:opacity-45"
+              className="btn-glass-primary w-full justify-center rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-4 focus:ring-teal-200/70 disabled:opacity-45"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -175,7 +175,7 @@ export default function AuthForm({
             <button
               type="button"
               onClick={onToggleMode}
-              className="mt-1 text-sm font-semibold text-violet-600 transition hover:text-violet-700 hover:underline"
+              className="mt-1 text-sm font-semibold text-teal-600 transition hover:text-teal-700 hover:underline"
             >
               {isLogin
                 ? 'Create a new account'

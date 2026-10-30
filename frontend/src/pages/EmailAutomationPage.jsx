@@ -1040,7 +1040,7 @@ export default function EmailAutomationPage() {
 
           <div>
 
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">
               AI Email Marketing
             </p>
 
@@ -1149,7 +1149,7 @@ export default function EmailAutomationPage() {
             Active campaigns
           </p>
 
-          <p className="mt-2 text-2xl font-bold text-violet-600">
+          <p className="mt-2 text-2xl font-bold text-teal-600">
             {activeCount}
           </p>
 
@@ -1362,7 +1362,7 @@ export default function EmailAutomationPage() {
                   )
                 }
                 placeholder="e.g. 50% OFF, Buy 1 Get 1 Free"
-                className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+                className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-teal-400 md:max-w-md"
               />
 
             </div>
@@ -1384,7 +1384,7 @@ export default function EmailAutomationPage() {
                     onClick={() =>
                       setSelectedProductIds([])
                     }
-                    className="text-xs font-medium text-violet-600 hover:text-violet-700"
+                    className="text-xs font-medium text-teal-600 hover:text-teal-700"
                   >
 
                     Clear selection (
@@ -1453,8 +1453,8 @@ export default function EmailAutomationPage() {
                           }
                           className={`flex flex-col overflow-hidden rounded-xl border bg-white/70 text-left backdrop-blur-md transition ${
                             isSelected
-                              ? 'border-violet-500 ring-2 ring-violet-200'
-                              : 'border-white/55 hover:border-violet-300'
+                              ? 'border-teal-500 ring-2 ring-teal-200'
+                              : 'border-white/55 hover:border-teal-300'
                           }`}
                         >
 
@@ -1505,7 +1505,7 @@ export default function EmailAutomationPage() {
                             <span
                               className={`mt-1 w-fit rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                                 isSelected
-                                  ? 'bg-violet-100 text-violet-700'
+                                  ? 'bg-teal-100 text-teal-700'
                                   : 'bg-white/45 text-slate-500 backdrop-blur-md'
                               }`}
                             >
@@ -1545,7 +1545,7 @@ export default function EmailAutomationPage() {
               </label>
 
 
-              <span className="flex items-center gap-1 text-xs font-medium text-violet-600">
+              <span className="flex items-center gap-1 text-xs font-medium text-teal-600">
 
                 <SparklesIcon />
 
@@ -1566,7 +1566,7 @@ export default function EmailAutomationPage() {
                 )
               }
               placeholder="Example: Create an exciting email announcing 50% OFF on our moisturizer. Make it premium, friendly and urgent without sounding spammy. Include a strong call to action."
-              className="w-full resize-none rounded-2xl border border-violet-200 bg-violet-50/40 px-4 py-4 text-sm leading-6 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+              className="w-full resize-none rounded-2xl border border-teal-200 bg-teal-50/40 px-4 py-4 text-sm leading-6 outline-none placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
             />
 
 
@@ -1611,7 +1611,7 @@ export default function EmailAutomationPage() {
 
           {generationMeta && (
 
-            <div className="rounded-2xl border border-violet-200 bg-violet-50/60 px-5 py-4 text-sm text-slate-700">
+            <div className="rounded-2xl border border-teal-200 bg-teal-50/60 px-5 py-4 text-sm text-slate-700">
 
               <p className="flex flex-wrap items-center gap-2">
 
@@ -1619,7 +1619,7 @@ export default function EmailAutomationPage() {
                   Campaign type:
                 </span>
 
-                <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
                   {generationMeta.campaign_type_label ||
                     getCampaignTypeLabel(
                       generationMeta.campaign_type
@@ -1628,7 +1628,7 @@ export default function EmailAutomationPage() {
 
                 {generationMeta.type_source ===
                   'ai' && (
-                  <span className="text-xs text-violet-600">
+                  <span className="text-xs text-teal-600">
                     detected automatically by AI
                   </span>
                 )}
@@ -1653,7 +1653,7 @@ export default function EmailAutomationPage() {
 
               <p className="mt-2 text-xs text-slate-500">
                 CTA links to:{' '}
-                <span className="text-violet-600">
+                <span className="text-teal-600">
                   {instagramUrl}
                 </span>
               </p>
@@ -1727,7 +1727,7 @@ export default function EmailAutomationPage() {
                       )
                     }
                     placeholder="Your exclusive 50% OFF offer is here"
-                    className="w-full rounded-xl glass-panel px-4 py-3 text-sm font-medium outline-none focus:border-violet-400"
+                    className="w-full rounded-xl glass-panel px-4 py-3 text-sm font-medium outline-none focus:border-teal-400"
                   />
 
                 </div>
@@ -1800,7 +1800,7 @@ export default function EmailAutomationPage() {
                         )
                       }
                       placeholder="Write the email in your own words..."
-                      className="w-full resize-y rounded-xl glass-panel px-4 py-3 text-sm leading-6 outline-none focus:border-violet-400"
+                      className="w-full resize-y rounded-xl glass-panel px-4 py-3 text-sm leading-6 outline-none focus:border-teal-400"
                     />
 
                   </div>
@@ -1856,7 +1856,7 @@ export default function EmailAutomationPage() {
                   event.target.value
                 )
               }
-              className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-violet-400 md:max-w-md"
+              className="w-full rounded-xl glass-panel px-4 py-3 text-sm outline-none focus:border-teal-400 md:max-w-md"
             />
 
           </div>
@@ -2095,7 +2095,7 @@ export default function EmailAutomationPage() {
 
                       <div className="glass-panel-subtle rounded-xl p-4">
 
-                        <div className="flex items-center gap-2 text-violet-600">
+                        <div className="flex items-center gap-2 text-teal-600">
 
                           <CalendarIcon />
 
@@ -2121,7 +2121,7 @@ export default function EmailAutomationPage() {
 
                       <div className="glass-panel-subtle rounded-xl p-4">
 
-                        <div className="flex items-center gap-2 text-violet-600">
+                        <div className="flex items-center gap-2 text-teal-600">
 
                           <UsersIcon />
 
@@ -2145,7 +2145,7 @@ export default function EmailAutomationPage() {
 
                       <div className="glass-panel-subtle rounded-xl p-4">
 
-                        <div className="flex items-center gap-2 text-violet-600">
+                        <div className="flex items-center gap-2 text-teal-600">
 
                           <SparklesIcon />
 

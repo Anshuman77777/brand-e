@@ -20,7 +20,7 @@ export default function CategoryCard({
           </p>
         </div>
 
-        <span className="ml-3 shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-600">
+        <span className="ml-3 shrink-0 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-600">
           {products.length} items
         </span>
       </div>
@@ -127,7 +127,7 @@ export default function CategoryCard({
         <button
           type="button"
           onClick={() => onClickViewAll(categoryName)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-600"
+          className="flex w-full items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-teal-600"
         >
           View all products
 
