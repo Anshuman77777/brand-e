@@ -4,25 +4,22 @@ import json
 import math
 from typing import Any, Dict, List, Optional
 
+import httpx
 import numpy as np
 from dotenv import load_dotenv
-from huggingface_hub import InferenceClient
 from supabase import Client, create_client
 
 load_dotenv()
 
-HF_MODEL_ID = os.getenv("HF_MODEL_ID", "BAAI/bge-m3")
+OPEN_ROUTER_API_KEY = os.getenv("OPEN_ROUTER")
+EMBEDDING_MODEL = os.getenv("OPEN_ROUTER_EMBEDDING_MODEL", "baai/bge-m3")
+OPEN_ROUTER_EMBEDDINGS_URL = "https://openrouter.ai/api/v1/embeddings"
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
 
 _client: Optional[Client] = None
 _admin_client: Optional[Client] = None
-
-client = InferenceClient(
-    provider="hf-inference",
-    api_key=os.getenv("HF_TOKEN"),
-)
 
 
 def get_supabase_client() -> Client:
@@ -50,11 +47,28 @@ def get_supabase_admin_client() -> Client:
 
 
 def generate_embedding(text: str) -> List[float]:
-    """Generate an embedding for a single text input using the Hugging Face inference API."""
-    emb = client.feature_extraction(text, model=HF_MODEL_ID)
+    """Generate an embedding using OpenRouter's embeddings-compatible API."""
+    if not OPEN_ROUTER_API_KEY:
+        raise RuntimeError("OPEN_ROUTER must be set to generate embeddings")
 
-    if isinstance(emb[0], list):
-        emb = emb[0]
+    try:
+        response = httpx.post(
+            OPEN_ROUTER_EMBEDDINGS_URL,
+            headers={
+                "Authorization": f"Bearer {OPEN_ROUTER_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": EMBEDDING_MODEL,
+                "input": text,
+            },
+            timeout=30.0,
+        )
+        response.raise_for_status()
+        body = response.json()
+        emb = body["data"][0]["embedding"]
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+        raise RuntimeError(f"OpenRouter embedding request failed: {exc}") from exc
 
     emb = np.array(emb, dtype="float32")
     norm = np.linalg.norm(emb)
@@ -135,7 +149,7 @@ def embed_product(product_id: str, user_id: str) -> Dict[str, Any]:
 
 
 def generate_embeddings(texts: List[str]) -> List[List[float]]:
-    """Generate embeddings for multiple text inputs using the Hugging Face inference API."""
+    """Generate embeddings for multiple text inputs using OpenRouter."""
     return [generate_embedding(text) for text in texts]
 
 
