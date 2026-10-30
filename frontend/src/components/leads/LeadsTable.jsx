@@ -68,7 +68,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
                 status === 'converted' || status === 'won'
                   ? 'bg-emerald-50 text-emerald-600'
                   : status === 'qualified'
-                    ? 'bg-violet-50 text-violet-600'
+                    ? 'bg-teal-50 text-teal-600'
                     : status === 'contacted'
                       ? 'bg-blue-50 text-blue-600'
                       : status === 'lost'
@@ -81,14 +81,14 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
                   onClick={() => onSelectLead?.(lead)}
                   className={`cursor-pointer transition ${
                     isSelected
-                      ? 'bg-violet-50/60'
+                      ? 'bg-teal-50/60'
                       : 'hover:bg-white/55'
                   }`}
                 >
                   {/* Customer */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-semibold text-violet-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-sm font-semibold text-teal-600">
                         {(lead.platform_username ||
                           lead.platform_user_id ||
                           'L'
@@ -134,7 +134,7 @@ export default function LeadsTable({ leads, selectedLeadId, onSelectLead }) {
 
                       <div className="h-1.5 w-12 overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
                         <div
-                          className="h-full rounded-full bg-violet-500"
+                          className="h-full rounded-full bg-teal-500"
                           style={{
                             width: `${Math.min(
                               Math.max(Number(lead.interest_score) || 0, 0),

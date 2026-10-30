@@ -23,11 +23,11 @@ export default function ChipsInput({ chips, onAdd, onRemove, disabled = false })
   }
 
   return (
-    <div className={`input-glass flex min-h-11 flex-wrap items-center gap-2 rounded-xl px-3 py-2 transition focus-within:ring-4 ${disabled ? 'opacity-70' : 'focus-within:border-violet-400 focus-within:ring-violet-100'}`}>
+    <div className={`input-glass flex min-h-11 flex-wrap items-center gap-2 rounded-xl px-3 py-2 transition focus-within:ring-4 ${disabled ? 'opacity-70' : 'focus-within:border-teal-400 focus-within:ring-teal-100'}`}>
       {chips.map((chip) => (
-        <span key={chip} className="inline-flex max-w-full items-center gap-1 rounded-lg bg-violet-100 px-2.5 py-1 text-sm font-medium text-violet-700">
+        <span key={chip} className="inline-flex max-w-full items-center gap-1 rounded-lg bg-teal-100 px-2.5 py-1 text-sm font-medium text-teal-700">
           <span className="max-w-60 truncate">{chip}</span>
-          <button type="button" onClick={() => onRemove(chip)} disabled={disabled} className="rounded px-1 text-violet-500 hover:bg-violet-200 hover:text-violet-800 disabled:cursor-not-allowed" aria-label={`Remove ${chip}`}>
+          <button type="button" onClick={() => onRemove(chip)} disabled={disabled} className="rounded px-1 text-teal-500 hover:bg-teal-200 hover:text-teal-800 disabled:cursor-not-allowed" aria-label={`Remove ${chip}`}>
             &times;
           </button>
         </span>

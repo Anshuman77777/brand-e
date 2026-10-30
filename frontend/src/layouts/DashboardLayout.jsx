@@ -89,7 +89,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen text-[var(--text-primary)]">
       {/* Layer 1 — atmospheric orbs */}
       <div className="liquid-orbs" aria-hidden>
-        <div className="liquid-orb liquid-orb--violet" />
+        <div className="liquid-orb liquid-orb--teal" />
         <div className="liquid-orb liquid-orb--blue" />
         <div className="liquid-orb liquid-orb--pink" />
         <div className="liquid-orb liquid-orb--peach" />
@@ -102,7 +102,7 @@ export default function DashboardLayout() {
         className={`hidden lg:block fixed inset-y-0 left-0 z-50 h-screen transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${isSidebarHovered ? 'w-[268px]' : 'w-[80px]'}`}
       >
         <div className="h-full py-3 pl-3 pr-1">
-          <div className="h-full overflow-hidden rounded-[24px] border border-white/10 shadow-[0_2px_4px_rgba(0,0,0,0.25),0_24px_60px_-16px_rgba(0,0,0,0.35),0_48px_100px_-40px_rgba(124,58,237,0.22)]">
+          <div className="h-full overflow-hidden rounded-[24px] border border-white/10 shadow-[0_2px_4px_rgba(0,0,0,0.25),0_24px_60px_-16px_rgba(0,0,0,0.35),0_48px_100px_-40px_rgba(15,157,143,0.22)]">
             <Sidebar user={session?.user} onLogout={logout} isExpanded={isSidebarHovered} />
           </div>
         </div>

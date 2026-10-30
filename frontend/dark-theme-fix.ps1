@@ -25,8 +25,8 @@ $c = $c.Replace('rgba(30, 41, 59, 0.10)', 'rgba(0, 0, 0, 0.30)')
 $c = $c.Replace('rgba(30,41,59,0.12)', 'rgba(0,0,0,0.35)')
 $c = $c.Replace('rgba(30, 41, 59, 0.12)', 'rgba(0, 0, 0, 0.35)')
 $c = $c.Replace('rgba(20, 24, 56, 0.16)', 'rgba(0, 0, 0, 0.40)')
-$c = $c.Replace('rgba(90, 70, 200, 0.18)', 'rgba(124, 58, 237, 0.25)')
-$c = $c.Replace('rgba(90,70,200,0.18)', 'rgba(124,58,237,0.25)')
+$c = $c.Replace('rgba(90, 70, 200, 0.18)', 'rgba(15, 157, 143, 0.25)')
+$c = $c.Replace('rgba(90,70,200,0.18)', 'rgba(15,157,143,0.25)')
 $c = $c.Replace('box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05)', 'box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25)')
 $c = $c.Replace('box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10)', 'box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28)')
 $c = $c.Replace('20px 0 56px rgba(0, 0, 0, 0.12)', '20px 0 56px rgba(0, 0, 0, 0.45)')
@@ -38,11 +38,11 @@ $c = $c.Replace('inset 0 1px 0 rgba(255, 255, 255, 0.45)', 'inset 0 1px 0 rgba(2
 $c = $c.Replace('inset 0 1px 0 rgba(255,255,255,0.40)', 'inset 0 1px 0 rgba(255,255,255,0.14)')
 $c = $c.Replace('inset 0 1px 0 rgba(255,255,255,0.45)', 'inset 0 1px 0 rgba(255,255,255,0.14)')
 
-# residual lavender/white gradient stops
-$c = $c -replace 'rgba\(244, ?240, ?255, ?0\.\d+\)', 'rgba(139, 92, 246, 0.08)'
+# residual teal/white gradient stops
+$c = $c -replace 'rgba\(244, ?240, ?255, ?0\.\d+\)', 'rgba(20, 184, 166, 0.08)'
 $c = $c -replace 'rgba\(248, ?249, ?255, ?0\.\d+\)', 'rgba(255, 255, 255, 0.04)'
 $c = $c -replace 'rgba\(250, ?250, ?255, ?0\.\d+\)', 'rgba(255, 255, 255, 0.03)'
-$c = $c -replace 'rgba\(240, ?236, ?255, ?0\.\d+\)', 'rgba(139, 92, 246, 0.10)'
+$c = $c -replace 'rgba\(240, ?236, ?255, ?0\.\d+\)', 'rgba(20, 184, 166, 0.10)'
 
 # glass-panel-strong residual white base shadow
 $c = $c.Replace('box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);', 'box-shadow: 0 15px 45px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);')
@@ -104,13 +104,13 @@ $remap = @'
 .hover\:bg-white\/40:hover,
 .hover\:bg-white\/30:hover,
 .hover\:bg-white\/20:hover {
-  background-color: rgba(139, 92, 246, 0.14) !important;
+  background-color: rgba(20, 184, 166, 0.14) !important;
 }
 .focus-within\:bg-white:focus-within {
   background-color: rgba(255, 255, 255, 0.07) !important;
 }
 .hover\:bg-white\/55\/70:hover {
-  background-color: rgba(139, 92, 246, 0.12) !important;
+  background-color: rgba(20, 184, 166, 0.12) !important;
 }
 .bg-white.px-6,
 .bg-white.px-4,
@@ -133,8 +133,8 @@ $remap = @'
 .border-white\/35,
 .border-white\/30,
 .hover\:border-white\/75:hover,
-.hover\:border-violet-300\/60:hover,
-.hover\:border-violet-300:hover {
+.hover\:border-teal-300\/60:hover,
+.hover\:border-teal-300:hover {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 .divide-slate-100 > * + * {
@@ -154,7 +154,7 @@ $remap = @'
 }
 .hover\:bg-slate-100:hover,
 .hover\:bg-slate-50:hover {
-  background-color: rgba(139, 92, 246, 0.12) !important;
+  background-color: rgba(20, 184, 166, 0.12) !important;
 }
 .bg-slate-900\/20,
 .bg-slate-950\/50,
@@ -168,27 +168,27 @@ textarea::placeholder {
   color: #756A89 !important;
 }
 .text-white { color: #FFFFFF !important; }
-.bg-violet-50,
-.bg-violet-100,
-.hover\:bg-violet-50\/80:hover,
-.hover\:bg-violet-50\/30:hover,
-.bg-violet-50\/50,
-.bg-violet-50\/60 {
-  background-color: rgba(124, 58, 237, 0.15) !important;
+.bg-teal-50,
+.bg-teal-100,
+.hover\:bg-teal-50\/80:hover,
+.hover\:bg-teal-50\/30:hover,
+.bg-teal-50\/50,
+.bg-teal-50\/60 {
+  background-color: rgba(15, 157, 143, 0.15) !important;
 }
-.border-violet-100,
-.border-violet-200,
-.border-violet-200\/50,
-.border-violet-300\/60 {
-  border-color: rgba(139, 92, 246, 0.30) !important;
+.border-teal-100,
+.border-teal-200,
+.border-teal-200\/50,
+.border-teal-300\/60 {
+  border-color: rgba(20, 184, 166, 0.30) !important;
 }
-.text-violet-600,
-.text-violet-700,
-.text-violet-800 { color: #C4B5FD !important; }
-.text-violet-500,
-.hover\:text-violet-700:hover,
-.hover\:text-violet-800:hover,
-.hover\:text-violet-600:hover { color: #A855F7 !important; }
+.text-teal-600,
+.text-teal-700,
+.text-teal-800 { color: #99F6E4 !important; }
+.text-teal-500,
+.hover\:text-teal-700:hover,
+.hover\:text-teal-800:hover,
+.hover\:text-teal-600:hover { color: #2DD4BF !important; }
 .bg-emerald-50,
 .bg-emerald-100,
 .bg-emerald-50\/70 {
@@ -272,12 +272,12 @@ textarea::placeholder {
   color: #F8FAFC !important;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35) !important;
 }
-.recharts-tooltip-label { color: #C4B5FD !important; }
+.recharts-tooltip-label { color: #99F6E4 !important; }
 .recharts-surface { overflow: visible; }
 
 /* selection */
 ::selection {
-  background: rgba(124, 58, 237, 0.45);
+  background: rgba(15, 157, 143, 0.45);
   color: #FFFFFF;
 }
 

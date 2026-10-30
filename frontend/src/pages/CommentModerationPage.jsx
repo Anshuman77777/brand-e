@@ -312,7 +312,7 @@ export default function CommentModerationPage() {
 
       {/* ================= PAGE HEADER ================= */}
       <header className="hero-glass px-6 py-6 sm:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">
           Safety & automation
         </p>
 
@@ -454,7 +454,7 @@ export default function CommentModerationPage() {
                 </p>
               </div>
 
-              <span className="rounded-lg bg-violet-100 px-3 py-1.5 text-sm font-bold text-violet-700">
+              <span className="rounded-lg bg-teal-100 px-3 py-1.5 text-sm font-bold text-teal-700">
                 {Math.round(
                   Number(similarityThreshold) * 100
                 )}
@@ -471,7 +471,7 @@ export default function CommentModerationPage() {
               onChange={(event) =>
                 setSimilarityThreshold(event.target.value)
               }
-              className="mt-4 w-full accent-violet-600"
+              className="mt-4 w-full accent-teal-600"
             />
 
             <div className="mt-1 flex justify-between text-[11px] text-slate-400">
@@ -535,7 +535,7 @@ export default function CommentModerationPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
 
-            <label className="flex w-full items-center gap-2 glass-panel-subtle rounded-xl px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-violet-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-100 sm:w-56">
+            <label className="flex w-full items-center gap-2 glass-panel-subtle rounded-xl px-3 py-2.5 text-sm text-slate-500 transition focus-within:border-teal-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-teal-100 sm:w-56">
               <SearchIcon />
               <span className="sr-only">Search moderation rules</span>
               <input
@@ -551,7 +551,7 @@ export default function CommentModerationPage() {
               type="button"
               onClick={loadRules}
               disabled={loading}
-              className="flex items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-violet-700 disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-xl glass-panel px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-white/75 hover:bg-white/55 hover:text-teal-700 disabled:opacity-50"
             >
               <RefreshIcon />
               Refresh
@@ -577,7 +577,7 @@ export default function CommentModerationPage() {
 
           {loading && rules.length === 0 && (
             <div className="py-12 text-center">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-white/60 border-t-violet-600" />
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-white/60 border-t-teal-600" />
 
               <p className="mt-3 text-sm text-slate-500">
                 Loading moderation rules...
@@ -629,7 +629,7 @@ export default function CommentModerationPage() {
 
                       <div className="mt-3 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700">
+                          <span className="rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">
                             Threshold{' '}
                             {Math.round(
                               Number(
@@ -659,7 +659,7 @@ export default function CommentModerationPage() {
                             onChange={(event) =>
                               updateRuleThreshold(rule.id, event.target.value)
                             }
-                            className="w-full accent-violet-600"
+                            className="w-full accent-teal-600"
                           />
                         </div>
                       </div>

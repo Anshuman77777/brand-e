@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import ModalShell from '../ui/ModalShell'
 
 export default function AddCategoryModal({
   isOpen,
@@ -7,21 +8,6 @@ export default function AddCategoryModal({
   initialName = '',
 }) {
   const [categoryName, setCategoryName] = useState(initialName)
-
-  useEffect(() => {
-    if (!isOpen) return
-
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -43,15 +29,7 @@ export default function AddCategoryModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center glass-surface-modal p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          handleClose()
-        }
-      }}
-    >
-      <div className="w-full max-w-md glass-surface-1 border-glass rounded-3xl overflow-hidden">
+      <ModalShell onClose={handleClose} ariaLabel="Add New Category" panelClassName="max-w-md">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
@@ -100,7 +78,7 @@ export default function AddCategoryModal({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+        <form id="add-category-form" onSubmit={handleSubmit} className="space-y-5 overflow-y-auto p-6">
 
           <div>
             <label
@@ -108,7 +86,7 @@ export default function AddCategoryModal({
               className="mb-2 block text-sm font-medium text-slate-700"
             >
               Category Name
-              <span className="ml-1 text-violet-600">*</span>
+              <span className="ml-1 text-teal-600">*</span>
             </label>
 
             <input
@@ -127,28 +105,29 @@ export default function AddCategoryModal({
             </p>
           </div>
 
-          {/* Actions */}
-          <div className="flex flex-col-reverse gap-3 border-t border-white/50 pt-5 sm:flex-row sm:justify-end">
-
-            <button
-              type="button"
-              onClick={handleClose}
-              className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={!categoryName.trim()}
-              className="w-full btn-glass-primary disabled:opacity-50"
-            >
-              Save Category
-            </button>
-
-          </div>
         </form>
-      </div>
-    </div>
+
+        {/* Footer actions */}
+        <div className="flex flex-col-reverse gap-3 border-t border-white/50 px-6 pb-6 pt-5 sm:flex-row sm:justify-end">
+
+          <button
+            type="button"
+            onClick={handleClose}
+            className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            form="add-category-form"
+            disabled={!categoryName.trim()}
+            className="w-full btn-glass-primary disabled:opacity-50"
+          >
+            Save Category
+          </button>
+
+        </div>
+      </ModalShell>
   )
 }

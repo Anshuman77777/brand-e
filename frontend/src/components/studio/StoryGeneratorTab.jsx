@@ -30,7 +30,7 @@ function StoryLoadingState() {
       <div className="ai-loading-orb" aria-hidden="true">
         <span className="ai-loading-halo" />
         <span className="ai-loading-core" />
-        <StorySparkleIcon className="h-5 w-5 text-violet-500 relative z-10" />
+        <StorySparkleIcon className="h-5 w-5 text-teal-500 relative z-10" />
       </div>
       <p className="ai-loading-label text-sm font-medium text-slate-500">Crafting your Story sequence...</p>
     </div>
@@ -113,8 +113,8 @@ function StoryFrameCard({
 }) {
   return (
     <article className="overflow-hidden glass-panel rounded-[24px]">
-      <div className="flex items-center gap-3 border-b border-white/50 bg-violet-50/60 px-5 py-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-xs font-bold text-white">
+      <div className="flex items-center gap-3 border-b border-white/50 bg-teal-50/60 px-5 py-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-xs font-bold text-white">
           {frame.frame_number}
         </span>
         <h4 className="font-bold text-slate-900">Frame {frame.frame_number}</h4>
@@ -419,8 +419,8 @@ export default function StoryGeneratorTab() {
       {loadingProducts && <StoryLoadingState />}
 
       {!loadingProducts && !products.length && (
-        <div className="rounded-2xl border border-dashed border-violet-200 bg-violet-50/40 px-6 py-14 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/55 text-violet-500 backdrop-blur-md">
+        <div className="rounded-2xl border border-dashed border-teal-200 bg-teal-50/40 px-6 py-14 text-center">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/55 text-teal-500 backdrop-blur-md">
             <StorySparkleIcon className="h-7 w-7" />
           </div>
           <h4 className="font-semibold text-slate-800">No active products available</h4>
@@ -439,7 +439,7 @@ export default function StoryGeneratorTab() {
                 id="story-product"
                 value={selectedProductId}
                 onChange={event => { setSelectedProductId(event.target.value); setStory(null) }}
-                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
               >
                 {products.map(product => (
                   <option key={product.id} value={product.id}>{product.name}</option>
@@ -459,7 +459,7 @@ export default function StoryGeneratorTab() {
                 value={goal}
                 onChange={event => setGoal(event.target.value)}
                 placeholder="e.g. Drive product awareness"
-                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
               />
             </div>
 
@@ -470,7 +470,7 @@ export default function StoryGeneratorTab() {
                 value={tone}
                 onChange={event => setTone(event.target.value)}
                 placeholder="e.g. Warm and engaging"
-                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                className="w-full rounded-xl glass-panel px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
               />
             </div>
           </div>
@@ -479,20 +479,20 @@ export default function StoryGeneratorTab() {
 
           {!generating && story && (
             <div className="space-y-5">
-              <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+              <div className="rounded-2xl border border-teal-200 bg-teal-50 p-5">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-violet-600">Generated Story</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-teal-600">Generated Story</p>
                     <h4 className="mt-1 text-lg font-bold text-slate-900">{story.story_title}</h4>
                   </div>
-                  <span className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-violet-700">{story.frames.length} frames</span>
+                  <span className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-teal-700">{story.frames.length} frames</span>
                 </div>
                 {story.caption && <p className="mt-4 text-sm leading-6 text-slate-700">{story.caption}</p>}
-                <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-violet-600">Hashtags</label>
+                <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-teal-600">Hashtags</label>
                 <input
                   value={(story.trending_hashtags || story.hashtags || []).join(' ')}
                   onChange={event => setStory(current => ({ ...current, trending_hashtags: event.target.value.split(/\s+/).filter(Boolean), hashtags: event.target.value.split(/\s+/).filter(Boolean) }))}
-                  className="mt-1 w-full rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm text-blue-600"
+                  className="mt-1 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm text-blue-600"
                 />
                 <p className="mt-2 text-xs text-slate-500">Trend research: {story.trend_research_status} · {story.trend_research_source}</p>
               </div>

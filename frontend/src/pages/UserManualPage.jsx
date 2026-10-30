@@ -27,7 +27,7 @@ function Topic({ topic }) {
         <ol className="mt-4 space-y-3">
           {topic.steps.map((step, index) => (
             <li key={step} className="flex gap-3 text-sm leading-6 text-slate-600">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-50 text-xs font-bold text-violet-600">{index + 1}</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-600">{index + 1}</span>
               <span>{step}</span>
             </li>
           ))}
@@ -35,10 +35,10 @@ function Topic({ topic }) {
       )}
       {topic.bullets && (
         <ul className="mt-4 space-y-2 text-sm leading-6 text-slate-600">
-          {topic.bullets.map((bullet) => <li key={bullet} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />{bullet}</li>)}
+          {topic.bullets.map((bullet) => <li key={bullet} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />{bullet}</li>)}
         </ul>
       )}
-      {topic.tip && <p className="mt-4 rounded-xl border border-violet-200/50 bg-violet-50/50 backdrop-blur-md px-4 py-3 text-sm leading-6 text-violet-800"><strong>Tip:</strong> {topic.tip}</p>}
+      {topic.tip && <p className="mt-4 rounded-xl border border-teal-200/50 bg-teal-50/50 backdrop-blur-md px-4 py-3 text-sm leading-6 text-teal-800"><strong>Tip:</strong> {topic.tip}</p>}
     </article>
   )
 }
@@ -74,7 +74,7 @@ export default function UserManualPage() {
   return (
     <div className="page-settings space-y-6 pb-12">
       <div className="hero-glass p-6 sm:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Help Center</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">Help Center</p>
         <h1 className="mt-1.5 text-[24px] font-bold leading-tight tracking-[-0.03em] text-slate-900 sm:text-[28px]">Brand-E User Manual</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">A practical guide to setting up your workspace, managing customers, and getting more from Brand-E.</p>
         <label className="search-glass mt-6 max-w-xl !h-auto !py-3">
@@ -88,7 +88,7 @@ export default function UserManualPage() {
           <div className="sticky top-6 stat-tile p-4">
             <p className="px-2 pb-3 text-xs font-bold uppercase tracking-wider text-slate-400">On this page</p>
             <nav className="space-y-1" aria-label="Manual sections">
-              {userManualSections.map((section) => <a key={section.id} href={`#${section.id}`} className="block rounded-lg px-2 py-2 text-sm text-slate-600 transition hover:bg-white/60 hover:text-violet-600">{section.title}</a>)}
+              {userManualSections.map((section) => <a key={section.id} href={`#${section.id}`} className="block rounded-lg px-2 py-2 text-sm text-slate-600 transition hover:bg-white/60 hover:text-teal-600">{section.title}</a>)}
             </nav>
           </div>
         </aside>

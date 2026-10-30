@@ -44,19 +44,19 @@ Rep @'
 linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(49, 46, 129, 0.35)),
     rgba(255, 255, 255, 0.90)
 '@ @'
-linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(124, 58, 237, 0.08)),
+linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(15, 157, 143, 0.08)),
     rgba(255, 255, 255, 0.07)
 '@
 Rep 'background: rgba(255, 255, 255, 0.32);' 'background: rgba(255, 255, 255, 0.045);'
-Rep '.btn-glass-ghost:hover { background: rgba(255, 255, 255, 0.70);' '.btn-glass-ghost:hover { background: rgba(139, 92, 246, 0.12);'
+Rep '.btn-glass-ghost:hover { background: rgba(255, 255, 255, 0.70);' '.btn-glass-ghost:hover { background: rgba(20, 184, 166, 0.12);'
 Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255, 236, 238, 0.68));' 'background: linear-gradient(180deg, rgba(239,68,68,0.16), rgba(239,68,68,0.08));'
 Rep '.btn-glass-danger:hover { background: rgba(255, 236, 238, 0.94);' '.btn-glass-danger:hover { background: rgba(239, 68, 68, 0.24);'
 Rep 'color: #d63b50;' 'color: #F87171;'
 Rep '.logout-button:hover { background: rgba(255, 236, 238, 0.92); color: #d63b50;' '.logout-button:hover { background: rgba(239, 68, 68, 0.16); color: #F87171;'
 Rep 'color: #080412; font-size: 13px; font-weight: 650;' 'color: #F8FAFC; font-size: 13px; font-weight: 650;'
-Rep 'linear-gradient(180deg, #312E81 0%, #1B263A 100%);' 'linear-gradient(180deg, #4C1D95 0%, #1B1035 100%);'
+Rep 'linear-gradient(180deg, #312E81 0%, #1B263A 100%);' 'linear-gradient(180deg, #087F73 0%, #1B1035 100%);'
 Rep 'background: rgba(255, 255, 255, 0.90);' 'background: rgba(255, 255, 255, 0.07);'
-Rep 'background: rgba(255, 255, 255, 0.78); border-color: rgba(124, 58, 237, 0.48);' 'background: rgba(255, 255, 255, 0.07); border-color: rgba(139, 92, 246, 0.55);'
+Rep 'background: rgba(255, 255, 255, 0.78); border-color: rgba(15, 157, 143, 0.48);' 'background: rgba(255, 255, 255, 0.07); border-color: rgba(20, 184, 166, 0.55);'
 Rep 'background-color: rgba(255,255,255,0.78);' 'background-color: rgba(255,255,255,0.07);'
 Rep 'background: rgba(255, 255, 255, 0.80) !important;' 'background: rgba(255, 255, 255, 0.07) !important;'
 Rep 'background: rgba(255,255,255,0.80);' 'background: rgba(255,255,255,0.07);'
@@ -68,7 +68,7 @@ linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.28) 100%),
 linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.025) 100%),
     rgba(255, 255, 255, 0.045)
 '@
-Rep '.tabs-glass button:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.65); }' '.tabs-glass button:hover { color: var(--text-primary); background: rgba(139, 92, 246, 0.12); }'
+Rep '.tabs-glass button:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.65); }' '.tabs-glass button:hover { color: var(--text-primary); background: rgba(20, 184, 166, 0.12); }'
 Rep @'
 rgba(244, 246, 251, 0.98) 0%,
       rgba(244, 246, 251, 0.94) 78%,
@@ -102,7 +102,7 @@ background: rgba(255, 255, 255, 0.04);
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 '@
 Rep 'border-bottom: 1px solid rgba(255, 255, 255, 0.45); }' 'border-bottom: 1px solid rgba(255, 255, 255, 0.07); }'
-Rep '.table-glass tbody tr:hover { background: rgba(255, 255, 255, 0.52); }' '.table-glass tbody tr:hover { background: rgba(139, 92, 246, 0.10); }'
+Rep '.table-glass tbody tr:hover { background: rgba(255, 255, 255, 0.52); }' '.table-glass tbody tr:hover { background: rgba(20, 184, 166, 0.10); }'
 Rep 'linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(244, 240, 255, 0.68));' 'linear-gradient(135deg, rgba(255,255,255,0.075), rgba(255,255,255,0.025));'
 Rep 'linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(244, 240, 255, 0.72));' 'linear-gradient(135deg, rgba(255,255,255,0.085), rgba(255,255,255,0.03));'
 Rep @'
@@ -113,17 +113,17 @@ rgba(12, 6, 26, 0.72),
     var(--shell-bg)
 '@
 Rep 'border-right: 1px solid rgba(255, 255, 255, 0.82);' 'border-right: 1px solid rgba(255, 255, 255, 0.08);'
-Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.55));' 'background: linear-gradient(180deg, rgba(139,92,246,0.14), rgba(255,255,255,0.04));'
+Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.55));' 'background: linear-gradient(180deg, rgba(20,184,166,0.14), rgba(255,255,255,0.04));'
 Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.28));' 'background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.05));'
 Rep 'background: rgba(255, 255, 255, 0.44); color: var(--text-muted);' 'background: rgba(255, 255, 255, 0.06); color: var(--text-muted);'
 Rep @'
 linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.10)),
-    linear-gradient(135deg, #C4B5FD, #EAF0FF);
+    linear-gradient(135deg, #99F6E4, #EAF0FF);
 '@ @'
 linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)),
-    linear-gradient(135deg, #7C3AED, #4C1D95);
+    linear-gradient(135deg, #0F9D8F, #087F73);
 '@
-Rep 'color: var(--brand-violet-strong); font-weight: 700;' 'color: #F8FAFC; font-weight: 700;'
+Rep 'color: var(--brand-teal-strong); font-weight: 700;' 'color: #F8FAFC; font-weight: 700;'
 Rep @'
 linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.55) 52%, rgba(255, 255, 255, 0.64) 100%),
     var(--shell-bg)
@@ -154,10 +154,10 @@ background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.0
 '@
 Rep @'
 background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.68));
-  color: var(--brand-violet); border-color: rgba(255, 255, 255, 0.98);
+  color: var(--brand-teal); border-color: rgba(255, 255, 255, 0.98);
 '@ @'
-background: linear-gradient(180deg, rgba(139,92,246,0.16), rgba(255,255,255,0.05));
-  color: var(--brand-violet); border-color: rgba(139, 92, 246, 0.40);
+background: linear-gradient(180deg, rgba(20,184,166,0.16), rgba(255,255,255,0.05));
+  color: var(--brand-teal); border-color: rgba(20, 184, 166, 0.40);
 '@
 Rep @'
 background: linear-gradient(180deg, rgba(255,255,255,0.70), rgba(255,255,255,0.36));
@@ -202,19 +202,19 @@ Rep @'
 background: linear-gradient(160deg, rgba(255,255,255,0.88), rgba(255,255,255,0.48));
   border: 1px solid rgba(255,255,255,0.9);
 '@ @'
-background: linear-gradient(160deg, rgba(124,58,237,0.15), rgba(139,92,246,0.08));
-  border: 1px solid rgba(139, 92, 246, 0.22);
+background: linear-gradient(160deg, rgba(15,157,143,0.15), rgba(20,184,166,0.08));
+  border: 1px solid rgba(20, 184, 166, 0.22);
 '@
 Rep 'box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 4px 12px rgba(18,22,52,0.06);
-  color: var(--brand-violet);' 'box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.22);
-  color: #C4B5FD;'
+  color: var(--brand-teal);' 'box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.22);
+  color: #99F6E4;'
 Rep 'box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px rgba(18,22,52,0.08);' 'box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 8px 18px rgba(0,0,0,0.28);'
 Rep @'
 background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(244,240,255,0.55));
   border: 1px solid rgba(255,255,255,0.9);
   box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 2px 8px rgba(30,41,59,0.06);
 '@ @'
-background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(139,92,246,0.06));
+background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(20,184,166,0.06));
   border: 1px solid rgba(255,255,255,0.12);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 8px rgba(0,0,0,0.22);
 '@
@@ -255,10 +255,10 @@ Rep '0 1px 0 rgba(255,255,255,0.85) !important;' '0 1px 0 rgba(255,255,255,0.06)
 Rep '0 1px 0 rgba(255,255,255,0.85);' '0 1px 0 rgba(255,255,255,0.06);'
 Rep 'inset 0 1px 0 rgba(255,255,255,1) !important;' 'inset 0 1px 0 rgba(255,255,255,0.08) !important;'
 Rep 'inset 0 1px 0 rgba(255,255,255,1);' 'inset 0 1px 0 rgba(255,255,255,0.08);'
-Rep 'border-color: rgba(255, 255, 255, 0.78);' 'border-color: rgba(139, 92, 246, 0.40);'
-Rep 'border-color: rgba(255, 255, 255, 0.96);' 'border-color: rgba(139, 92, 246, 0.45);'
-Rep '.glass-panel:hover { border-color: rgba(255, 255, 255, 0.78); }' '.glass-panel:hover { border-color: rgba(139, 92, 246, 0.40); }'
-Rep '.stat-tile:hover { border-color: rgba(255, 255, 255, 0.78); }' '.stat-tile:hover { border-color: rgba(139, 92, 246, 0.40); }'
+Rep 'border-color: rgba(255, 255, 255, 0.78);' 'border-color: rgba(20, 184, 166, 0.40);'
+Rep 'border-color: rgba(255, 255, 255, 0.96);' 'border-color: rgba(20, 184, 166, 0.45);'
+Rep '.glass-panel:hover { border-color: rgba(255, 255, 255, 0.78); }' '.glass-panel:hover { border-color: rgba(20, 184, 166, 0.40); }'
+Rep '.stat-tile:hover { border-color: rgba(255, 255, 255, 0.78); }' '.stat-tile:hover { border-color: rgba(20, 184, 166, 0.40); }'
 Rep @'
 linear-gradient(165deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.28) 100%),
     rgba(255, 255, 255, 0.70) !important;
@@ -276,7 +276,7 @@ Rep @'
 linear-gradient(180deg, rgba(49, 46, 129, 0.04) 0%, rgba(255,255,255,0.30) 100%) !important;
   border-color: rgba(255, 255, 255, 0.75) !important;
 '@ @'
-linear-gradient(180deg, rgba(124,58,237,0.10) 0%, rgba(255,255,255,0.03) 100%) !important;
+linear-gradient(180deg, rgba(15,157,143,0.10) 0%, rgba(255,255,255,0.03) 100%) !important;
   border-color: rgba(255, 255, 255, 0.10) !important;
 '@
 Rep 'box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255,255,255,0.8) !important;' 'box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255,255,255,0.05) !important;'
@@ -331,7 +331,7 @@ linear-gradient(145deg, rgba(32,18,58,0.70), rgba(15,8,29,0.60));
 Rep 'border-left: 1px solid rgba(255, 255, 255, 0.55);' 'border-left: 1px solid rgba(255, 255, 255, 0.08);'
 Rep 'border-top: 1px solid rgba(255, 255, 255, 0.55); }' 'border-top: 1px solid rgba(255, 255, 255, 0.08); }'
 Rep 'border-top: 1px solid rgba(255, 255, 255, 0.55);' 'border-top: 1px solid rgba(255, 255, 255, 0.08);'
-Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12));' 'background: linear-gradient(180deg, rgba(139,92,246,0.12), rgba(255,255,255,0.03));'
+Rep 'background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.12));' 'background: linear-gradient(180deg, rgba(20,184,166,0.12), rgba(255,255,255,0.03));'
 Rep @'
 linear-gradient(135deg, rgba(255,255,255,0.55), rgba(244,240,255,0.48)),
     rgba(255, 255, 255, 0.68);
@@ -352,7 +352,7 @@ linear-gradient(145deg, rgba(32,18,58,0.72), rgba(15,8,29,0.62));
 '@
 Rep 'radial-gradient(480px 200px at 10% -10%, rgba(255,255,255,0.55), transparent 70%),' 'radial-gradient(480px 200px at 10% -10%, rgba(255,255,255,0.05), transparent 70%),'
 Rep @'
-radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.14), transparent 35%),
+radial-gradient(circle at 85% 10%, rgba(15, 157, 143, 0.14), transparent 35%),
     linear-gradient(135deg, rgba(255,255,255,0.82), rgba(244,240,255,0.68));
   backdrop-filter: blur(24px) saturate(145%);
   -webkit-backdrop-filter: blur(24px) saturate(145%);
@@ -361,7 +361,7 @@ radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.14), transparent 35%),
 }
 .studio-canvas::before
 '@ @'
-radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.20), transparent 35%),
+radial-gradient(circle at 85% 10%, rgba(15, 157, 143, 0.20), transparent 35%),
     linear-gradient(135deg, rgba(255,255,255,0.075), rgba(255,255,255,0.025));
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -388,19 +388,19 @@ Rep @'
 border-color: rgba(255, 255, 255, 0.55) !important;
 }
 
-/* violet-tinted
+/* teal-tinted
 '@ @'
 border-color: rgba(255, 255, 255, 0.10) !important;
 }
 
-/* violet-tinted
+/* teal-tinted
 '@
 Rep @'
 linear-gradient(160deg, rgba(255,255,255,0.55), rgba(240, 236, 255, 0.55)) !important;
   border-color: rgba(255, 255, 255, 0.70) !important;
 '@ @'
-linear-gradient(160deg, rgba(124,58,237,0.16), rgba(99,102,241,0.08)) !important;
-  border-color: rgba(139, 92, 246, 0.28) !important;
+linear-gradient(160deg, rgba(15,157,143,0.16), rgba(99,102,241,0.08)) !important;
+  border-color: rgba(20, 184, 166, 0.28) !important;
 '@
 Rep 'box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--glass-shadow-sm) !important;' 'box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), var(--glass-shadow-sm) !important;'
 Rep @'
@@ -435,68 +435,68 @@ Rep @'
 background: linear-gradient(160deg, rgba(255,255,255,0.95), rgba(236, 232, 255, 0.9));
   border: 1px solid rgba(255,255,255,0.95);
 '@ @'
-background: linear-gradient(160deg, rgba(124,58,237,0.22), rgba(139,92,246,0.12));
-  border: 1px solid rgba(196, 181, 253, 0.28);
+background: linear-gradient(160deg, rgba(15,157,143,0.22), rgba(20,184,166,0.12));
+  border: 1px solid rgba(153, 246, 228, 0.28);
 '@
-Rep 'box-shadow: 0 2px 8px rgba(124, 58, 237, 0.16), inset 0 1px 0 rgba(255,255,255,1);' 'box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.10);'
+Rep 'box-shadow: 0 2px 8px rgba(15, 157, 143, 0.16), inset 0 1px 0 rgba(255,255,255,1);' 'box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.10);'
 Rep @'
 linear-gradient(160deg, rgba(255,255,255,0.85), rgba(255,255,255,0.28)),
-    linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(139, 92, 246, 0.18));
+    linear-gradient(135deg, rgba(15, 157, 143, 0.28), rgba(20, 184, 166, 0.18));
   border: 1px solid rgba(255,255,255,0.92);
 '@ @'
 linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03)),
-    linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(139, 92, 246, 0.18));
-  border: 1px solid rgba(196, 181, 253, 0.30);
+    linear-gradient(135deg, rgba(15, 157, 143, 0.35), rgba(20, 184, 166, 0.18));
+  border: 1px solid rgba(153, 246, 228, 0.30);
 '@
 Rep @'
 inset 0 1px 0 rgba(255,255,255,1),
-    inset 0 -10px 20px -14px rgba(124, 58, 237, 0.30);
+    inset 0 -10px 20px -14px rgba(15, 157, 143, 0.30);
 '@ @'
 inset 0 1px 0 rgba(255,255,255,0.12),
-    inset 0 -10px 20px -14px rgba(124, 58, 237, 0.40);
+    inset 0 -10px 20px -14px rgba(15, 157, 143, 0.40);
 '@
 Rep @'
 radial-gradient(480px 280px at 40% -18%, rgba(255, 255, 255, 0.85), transparent 72%),
     linear-gradient(135deg, rgba(255,255,255,0.50) 0%, rgba(255,255,255,0.14) 55%, rgba(244, 240, 255, 0.55) 100%);
 '@ @'
 radial-gradient(480px 280px at 40% -18%, rgba(255, 255, 255, 0.06), transparent 72%),
-    linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 55%, rgba(139,92,246,0.08) 100%);
+    linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 55%, rgba(20,184,166,0.08) 100%);
 '@
 Rep @'
-linear-gradient(135deg, rgba(124, 58, 237, 0.20), rgba(139, 92, 246, 0.10)) !important;
-  color: #A855F7 !important;
+linear-gradient(135deg, rgba(15, 157, 143, 0.20), rgba(20, 184, 166, 0.10)) !important;
+  color: #2DD4BF !important;
   font-weight: 680;
-  border-color: rgba(124, 58, 237, 0.28) !important;
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.12) !important;
+  border-color: rgba(15, 157, 143, 0.28) !important;
+  box-shadow: 0 6px 20px rgba(15, 157, 143, 0.12) !important;
 '@ @'
-linear-gradient(135deg, rgba(124, 58, 237, 0.75), rgba(139, 92, 246, 0.42)) !important;
+linear-gradient(135deg, rgba(15, 157, 143, 0.75), rgba(20, 184, 166, 0.42)) !important;
   color: #FFFFFF !important;
   font-weight: 680;
-  border-color: rgba(196, 181, 253, 0.28) !important;
-  box-shadow: 0 8px 30px rgba(124, 58, 237, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(153, 246, 228, 0.28) !important;
+  box-shadow: 0 8px 30px rgba(15, 157, 143, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
 '@
 Rep @'
-linear-gradient(135deg, rgba(124, 58, 237, 0.26), rgba(139, 92, 246, 0.14)) !important;
-  color: #A855F7 !important;
+linear-gradient(135deg, rgba(15, 157, 143, 0.26), rgba(20, 184, 166, 0.14)) !important;
+  color: #2DD4BF !important;
 '@ @'
-linear-gradient(135deg, rgba(124, 58, 237, 0.82), rgba(139, 92, 246, 0.50)) !important;
+linear-gradient(135deg, rgba(15, 157, 143, 0.82), rgba(20, 184, 166, 0.50)) !important;
   color: #FFFFFF !important;
 '@
 Rep @'
-box-shadow: 0 4px 12px rgba(124, 58, 237, 0.14), inset 0 1px 0 rgba(255,255,255,0.65);
-  color: #A855F7;
+box-shadow: 0 4px 12px rgba(15, 157, 143, 0.14), inset 0 1px 0 rgba(255,255,255,0.65);
+  color: #2DD4BF;
 '@ @'
 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.12);
   color: #FFFFFF;
 '@
-Rep '.nav-link-active .nav-icon { color: #A855F7; }' '.nav-link-active .nav-icon { color: #FFFFFF; }'
+Rep '.nav-link-active .nav-icon { color: #2DD4BF; }' '.nav-link-active .nav-icon { color: #FFFFFF; }'
 Rep @'
 background: rgba(255,255,255,0.7);
   border-color: rgba(255,255,255,0.9);
   box-shadow: inset 0 1px 0 rgba(255,255,255,1);
 '@ @'
-background: rgba(139, 92, 246, 0.14);
-  border-color: rgba(196, 181, 253, 0.28);
+background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(153, 246, 228, 0.28);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
 '@
 Rep @'
@@ -518,30 +518,30 @@ box-shadow: 0 6px 18px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.
   border-color: rgba(255, 255, 255, 0.16);
 '@ @'
 box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  border-color: rgba(139, 92, 246, 0.35);
+  border-color: rgba(20, 184, 166, 0.35);
 '@
 Rep @'
 box-shadow:
-    0 6px 18px rgba(124, 58, 237, 0.20),
+    0 6px 18px rgba(15, 157, 143, 0.20),
     inset 0 1px 0 rgba(255, 255, 255, 0.40),
     inset 0 -1px 0 rgba(30, 10, 80, 0.18);
 '@ @'
 box-shadow:
-    0 8px 25px rgba(124, 58, 237, 0.32),
+    0 8px 25px rgba(15, 157, 143, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.20);
 '@
-Rep 'box-shadow: 0 8px 22px rgba(124, 58, 237, 0.28), inset 0 1px 0 rgba(255,255,255,0.48);' 'box-shadow: 0 10px 35px rgba(139, 92, 246, 0.40), inset 0 1px 0 rgba(255,255,255,0.18);'
+Rep 'box-shadow: 0 8px 22px rgba(15, 157, 143, 0.28), inset 0 1px 0 rgba(255,255,255,0.48);' 'box-shadow: 0 10px 35px rgba(20, 184, 166, 0.40), inset 0 1px 0 rgba(255,255,255,0.18);'
 Rep @'
 border: 1px solid rgba(255, 255, 255, 0.35);
   background:
     linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 46%),
-    linear-gradient(135deg, #7C3AED, #8B5CF6);
+    linear-gradient(135deg, #0F9D8F, #14B8A6);
 '@ @'
 border: 1px solid rgba(255, 255, 255, 0.15);
   background:
     linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 46%),
-    linear-gradient(135deg, #7C3AED, #8B5CF6);
+    linear-gradient(135deg, #0F9D8F, #14B8A6);
 '@
 Rep @'
 border: 1px solid rgba(255, 255, 255, 0.85);
@@ -584,11 +584,11 @@ border: 1px solid rgba(255, 255, 255, 0.10);
 .hero-glass::before
 '@
 Rep @'
-box-shadow: 0 24px 70px -28px rgba(124, 58, 237, 0.22), 0 12px 40px rgba(0, 0, 0, 0.08);
+box-shadow: 0 24px 70px -28px rgba(15, 157, 143, 0.22), 0 12px 40px rgba(0, 0, 0, 0.08);
   border-color: rgba(255, 255, 255, 0.85);
 '@ @'
-box-shadow: 0 24px 70px -28px rgba(124, 58, 237, 0.35), 0 15px 45px rgba(0, 0, 0, 0.30);
-  border-color: rgba(139, 92, 246, 0.30);
+box-shadow: 0 24px 70px -28px rgba(15, 157, 143, 0.35), 0 15px 45px rgba(0, 0, 0, 0.30);
+  border-color: rgba(20, 184, 166, 0.30);
 '@
 Rep 'border: 1px solid rgba(255, 255, 255, 0.85);' 'border: 1px solid rgba(255, 255, 255, 0.10);'
 Rep 'border-color: rgba(255, 255, 255, 0.85);' 'border-color: rgba(255, 255, 255, 0.12);'
@@ -598,18 +598,18 @@ Rep 'border: 1px solid rgba(255,255,255,0.92);' 'border: 1px solid rgba(255,255,
 Rep 'border: 1px solid rgba(255, 255, 255, 0.90);' 'border: 1px solid rgba(255, 255, 255, 0.12);'
 Rep 'border-color: rgba(255, 255, 255, 0.90);' 'border-color: rgba(255, 255, 255, 0.14);'
 Rep 'border-color: rgba(255,255,255,0.85);' 'border-color: rgba(255,255,255,0.12);'
-Rep 'border-color: rgba(255,255,255,0.95);' 'border-color: rgba(139,92,246,0.40);'
-Rep 'border-color: rgba(255,255,255,0.98);' 'border-color: rgba(139,92,246,0.40);'
+Rep 'border-color: rgba(255,255,255,0.95);' 'border-color: rgba(20,184,166,0.40);'
+Rep 'border-color: rgba(255,255,255,0.98);' 'border-color: rgba(20,184,166,0.40);'
 Rep 'border-color: rgba(255, 255, 255, 0.70) !important;' 'border-color: rgba(255, 255, 255, 0.12) !important;'
 Rep 'border-color: rgba(255,255,255,0.7) !important;' 'border-color: rgba(255,255,255,0.12) !important;'
-Rep 'background: rgba(110, 120, 155, 0.28);' 'background: rgba(139, 92, 246, 0.30);'
-Rep 'background: rgba(110, 120, 155, 0.42);' 'background: rgba(139, 92, 246, 0.50);'
-Rep 'scrollbar-color: rgba(124, 58, 237, 0.28) transparent;' 'scrollbar-color: rgba(139, 92, 246, 0.30) transparent;'
+Rep 'background: rgba(110, 120, 155, 0.28);' 'background: rgba(20, 184, 166, 0.30);'
+Rep 'background: rgba(110, 120, 155, 0.42);' 'background: rgba(20, 184, 166, 0.50);'
+Rep 'scrollbar-color: rgba(15, 157, 143, 0.28) transparent;' 'scrollbar-color: rgba(20, 184, 166, 0.30) transparent;'
 Rep @'
-background: rgba(124, 58, 237, 0.28);
+background: rgba(15, 157, 143, 0.28);
   border-radius: 999px;
 '@ @'
-background: rgba(139, 92, 246, 0.35);
+background: rgba(20, 184, 166, 0.35);
   border-radius: 999px;
 '@
 Rep @'
@@ -625,8 +625,8 @@ Rep 'background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), 
 Rep 'inset 0 1px 0 rgba(255,255,255,0.45)' 'inset 0 1px 0 rgba(255,255,255,0.12)'
 Rep 'inset 0 1px 0 rgba(255,255,255,0.40)' 'inset 0 1px 0 rgba(255,255,255,0.14)'
 Rep 'inset 0 1px 0 rgba(255,255,255,0.48)' 'inset 0 1px 0 rgba(255,255,255,0.14)'
-Rep 'box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.20), inset 0 0 48px rgba(124, 58, 237, 0.07);' 'box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.28), inset 0 0 48px rgba(124, 58, 237, 0.14);'
-Rep '.page-settings { --page-accent: rgba(255, 255, 255, 0.10); --page-accent-soft: rgba(49, 46, 129, 0.04); }' '.page-settings { --page-accent: rgba(255, 255, 255, 0.08); --page-accent-soft: rgba(124, 58, 237, 0.10); }'
+Rep 'box-shadow: inset 0 0 0 1px rgba(15, 157, 143, 0.20), inset 0 0 48px rgba(15, 157, 143, 0.07);' 'box-shadow: inset 0 0 0 1px rgba(20, 184, 166, 0.28), inset 0 0 48px rgba(15, 157, 143, 0.14);'
+Rep '.page-settings { --page-accent: rgba(255, 255, 255, 0.10); --page-accent-soft: rgba(49, 46, 129, 0.04); }' '.page-settings { --page-accent: rgba(255, 255, 255, 0.08); --page-accent-soft: rgba(15, 157, 143, 0.10); }'
 Rep 'inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 10px rgba(20,24,56,0.06);' 'inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 10px rgba(0,0,0,0.25);'
 Rep 'inset 0 1px 0 rgba(255,255,255,1), 0 4px 12px rgba(0,0,0,0.06);' 'inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.25);'
 Rep 'inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px rgba(0,0,0,0.08);' 'inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 18px rgba(0,0,0,0.25);'
@@ -634,18 +634,18 @@ Rep 'inset 0 1px 0 rgba(255,255,255,1), 0 8px 18px rgba(0,0,0,0.08);' 'inset 0 1
 # ai-loading-core light fill
 Rep @'
 linear-gradient(160deg, rgba(255,255,255,0.95), rgba(255,255,255,0.55)),
-    linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(96, 165, 250, 0.22));
+    linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(96, 165, 250, 0.22));
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,1),
-    0 10px 28px -10px rgba(124, 58, 237, 0.45);
+    0 10px 28px -10px rgba(15, 157, 143, 0.45);
 '@ @'
 linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)),
-    linear-gradient(135deg, rgba(139, 92, 246, 0.45), rgba(96, 165, 250, 0.22));
-  border: 1px solid rgba(196, 181, 253, 0.35);
+    linear-gradient(135deg, rgba(20, 184, 166, 0.45), rgba(96, 165, 250, 0.22));
+  border: 1px solid rgba(153, 246, 228, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,0.14),
-    0 10px 28px -10px rgba(124, 58, 237, 0.55);
+    0 10px 28px -10px rgba(15, 157, 143, 0.55);
 '@
 
 # skeleton shimmer for dark
@@ -661,7 +661,7 @@ background-color: rgba(255, 255, 255, 0.05) !important;
   background-image: linear-gradient(
     100deg,
     rgba(255, 255, 255, 0.04) 20%,
-    rgba(139, 92, 246, 0.14) 42%,
+    rgba(20, 184, 166, 0.14) 42%,
     rgba(255, 255, 255, 0.04) 64%
   ) !important;
 '@
@@ -670,8 +670,8 @@ background-color: rgba(255, 255, 255, 0.05) !important;
 $c = $c -replace 'background: rgba\(255, 255, 255, 0\.(4[4-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9])\)', 'background: rgba(255, 255, 255, 0.06)'
 $c = $c -replace 'background: rgba\(255,255,255,0\.(4[4-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9])\)', 'background: rgba(255,255,255,0.06)'
 $c = $c -replace 'background-color: rgba\(255, ?255, ?255, ?0\.(7[0-9]|8[0-9]|9[0-9])\)', 'background-color: rgba(255,255,255,0.07)'
-$c = $c -replace 'rgba\(244, 240, 255, 0\.\d+\)', 'rgba(139, 92, 246, 0.08)'
-$c = $c -replace 'rgba\(244,240,255,0\.\d+\)', 'rgba(139,92,246,0.08)'
+$c = $c -replace 'rgba\(244, 240, 255, 0\.\d+\)', 'rgba(20, 184, 166, 0.08)'
+$c = $c -replace 'rgba\(244,240,255,0\.\d+\)', 'rgba(20,184,166,0.08)'
 $c = $c -replace 'rgba\(248, 249, 255, 0\.\d+\)', 'rgba(255, 255, 255, 0.04)'
 $c = $c -replace 'rgba\(250, 250, 255, 0\.\d+\)', 'rgba(255, 255, 255, 0.03)'
 $c = $c -replace 'rgba\(255, 255, 255, 0\.85\)', 'rgba(255, 255, 255, 0.10)'
@@ -683,9 +683,9 @@ $c = $c -replace 'border-bottom: 1px solid rgba\(255, ?255, ?255, ?0\.(4[0-9]|5[
 $c = $c -replace 'inset 0 1px 0 rgba\(255, ?255, ?255, ?0\.(6[0-9]|7[0-9]|8[0-9]|9[0-9])\)', 'inset 0 1px 0 rgba(255, 255, 255, 0.08)'
 $c = $c -replace 'inset 0 1px 0 rgba\(255, ?255, ?255, ?1\)', 'inset 0 1px 0 rgba(255, 255, 255, 0.08)'
 $c = $c -replace '0 1px 0 rgba\(255, ?255, ?255, ?0\.(6[0-9]|7[0-9]|8[0-9]|9[0-9])\)', '0 1px 0 rgba(255, 255, 255, 0.06)'
-$c = $c -replace '#6D5CE7', '#7C3AED'
-$c = $c -replace '#806EF2', '#8B5CF6'
-$c = $c -replace '#5B4BD6', '#A855F7'
+$c = $c -replace '#6D5CE7', '#0F9D8F'
+$c = $c -replace '#806EF2', '#14B8A6'
+$c = $c -replace '#5B4BD6', '#2DD4BF'
 $c = $c -replace '#F3F5FA', '#080412'
 $c = $c -replace '#172033', '#F8FAFC'
 

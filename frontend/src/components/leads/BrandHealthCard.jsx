@@ -7,10 +7,10 @@ function getScoreStyle(score) {
     return {
       label: 'Excellent',
       color: '#10b981',
-      bg: 'from-emerald-50 to-teal-50',
-      border: 'border-emerald-100',
-      text: 'text-emerald-600',
-      badge: 'bg-emerald-100 text-emerald-700',
+      bg: 'from-emerald-500/[0.10] to-teal-500/[0.04]',
+      border: 'border-emerald-500/25',
+      text: 'text-emerald-300',
+      badge: 'bg-emerald-500/15 text-emerald-300',
     }
   }
 
@@ -18,10 +18,10 @@ function getScoreStyle(score) {
     return {
       label: 'Good',
       color: '#6366f1',
-      bg: 'from-violet-50 to-indigo-50',
-      border: 'border-violet-100',
-      text: 'text-violet-600',
-      badge: 'bg-violet-100 text-violet-700',
+      bg: 'from-teal-500/[0.10] to-indigo-500/[0.05]',
+      border: 'border-teal-500/25',
+      text: 'text-teal-300',
+      badge: 'bg-teal-500/15 text-teal-300',
     }
   }
 
@@ -29,27 +29,27 @@ function getScoreStyle(score) {
     return {
       label: 'Fair',
       color: '#f59e0b',
-      bg: 'from-amber-50 to-yellow-50',
-      border: 'border-amber-100',
-      text: 'text-amber-600',
-      badge: 'bg-amber-100 text-amber-700',
+      bg: 'from-amber-500/[0.10] to-yellow-500/[0.04]',
+      border: 'border-amber-500/25',
+      text: 'text-amber-300',
+      badge: 'bg-amber-500/15 text-amber-300',
     }
   }
 
   return {
     label: 'Needs Work',
     color: '#f43f5e',
-    bg: 'from-rose-50 to-pink-50',
-    border: 'border-rose-100',
-    text: 'text-rose-600',
-    badge: 'bg-rose-100 text-rose-700',
+    bg: 'from-rose-500/[0.10] to-pink-500/[0.04]',
+    border: 'border-rose-500/25',
+    text: 'text-rose-300',
+    badge: 'bg-rose-500/15 text-rose-300',
   }
 }
 
 export default function BrandHealthCard({ score, summary, loading }) {
   if (loading) {
     return (
-      <div className="flex items-center gap-5 rounded-2xl border border-slate-100 bg-gradient-to-br from-violet-50 to-slate-50 p-5">
+      <div className="flex items-center gap-5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.05] to-white/[0.02] p-5 backdrop-blur-md">
         <Skeleton className="h-20 w-20 rounded-full" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-4 w-32" />
@@ -79,7 +79,7 @@ export default function BrandHealthCard({ score, summary, loading }) {
   const offset = circumference - (score / 100) * circumference
 
   return (
-    <div className={`flex items-center gap-5 rounded-2xl border ${style.border} bg-gradient-to-br ${style.bg} p-5`}>
+    <div className={`flex items-center gap-5 rounded-2xl border ${style.border} bg-gradient-to-br ${style.bg} p-5 backdrop-blur-md`}>
       <div className="relative shrink-0">
         <svg width="80" height="80" viewBox="0 0 80 80">
           <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="7" />
@@ -112,7 +112,7 @@ export default function BrandHealthCard({ score, summary, loading }) {
         <p className="mt-0.5 text-xs text-slate-400">
           Based on {summary?.totalEvents ?? 0} events · {summary?.uniqueUsers ?? 0} unique users
         </p>
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/55 backdrop-blur-md">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08] backdrop-blur-md">
           <div
             className="h-full rounded-full transition-all duration-1000"
             style={{ width: `${score}%`, background: style.color }}

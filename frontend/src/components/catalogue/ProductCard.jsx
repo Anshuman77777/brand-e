@@ -71,7 +71,7 @@ export default function ProductCard({
 
       {/* Info Container */}
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-violet-600 transition-colors">
+        <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-teal-600 transition-colors">
           {product.name}
         </h3>
 
@@ -80,7 +80,7 @@ export default function ProductCard({
         </p>
 
         <div className="mt-3 flex items-center justify-between border-t border-white/50 pt-3">
-          <p className="text-base font-bold text-violet-600">
+          <p className="text-base font-bold text-teal-600">
             ₹{product.price}
           </p>
 

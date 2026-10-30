@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import ModalShell from '../ui/ModalShell'
 
 export default function CategoryViewModal({
   categoryName,
@@ -9,40 +10,22 @@ export default function CategoryViewModal({
 }) {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  // Lock background scrolling while modal is open
-  useEffect(() => {
-    if (!categoryName) return
-
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [categoryName])
 
   if (!categoryName) return null
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center glass-surface-modal p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose()
-        }
-      }}
-    >
-      <div className="relative flex max-h-[90vh] w-full max-w-5xl glass-surface-1 border-glass flex-col overflow-hidden">
+      <ModalShell
+        onClose={onClose}
+        ariaLabel={`Products in ${categoryName}`}
+        panelClassName="max-w-5xl"
+        onEscape={isDeleteConfirmOpen ? () => setIsDeleteConfirmOpen(false) : onClose}
+      >
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5 sm:px-7">
           <div className="flex items-center gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-600">
                 Category View
               </p>
 
@@ -169,7 +152,7 @@ export default function CategoryViewModal({
                     </h3>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <p className="text-sm font-bold text-violet-600">
+                      <p className="text-sm font-bold text-teal-600">
                         ₹{prod.price}
                       </p>
 
@@ -234,7 +217,6 @@ export default function CategoryViewModal({
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </ModalShell>
   )
 }

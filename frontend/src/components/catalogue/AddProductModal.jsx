@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { getFriendlyErrorMessage, suggestCategoryAndPrice } from '../../services/productService'
+import ModalShell from '../ui/ModalShell'
+import DropdownSelect from '../ui/DropdownSelect'
 
 export default function AddProductModal({
   isOpen,
@@ -27,21 +29,6 @@ export default function AddProductModal({
   const [aiError, setAiError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const formRef = useRef(null)
-
-  useEffect(() => {
-    if (!isOpen) return
-
-    const originalBodyOverflow = document.body.style.overflow
-    const originalHtmlOverflow = document.documentElement.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = originalBodyOverflow
-      document.documentElement.style.overflow = originalHtmlOverflow
-    }
-  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -182,15 +169,7 @@ export default function AddProductModal({
     (pricingMode === 'MANUAL' || pricingMode === 'ACCEPTED')
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          handleClose()
-        }
-      }}
-    >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden glass-panel rounded-[28px] shadow-2xl">
+      <ModalShell onClose={handleClose} ariaLabel="Add Product" panelClassName="max-w-2xl">
 
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/50 px-6 py-5">
@@ -241,6 +220,7 @@ export default function AddProductModal({
         {/* Form */}
         <form
           ref={formRef}
+          id="add-product-form"
           onSubmit={handleSubmit}
           className="space-y-6 overflow-y-auto p-6"
         >
@@ -252,7 +232,7 @@ export default function AddProductModal({
               className="mb-2 block text-sm font-medium text-slate-700"
             >
               Product Name
-              <span className="ml-1 text-violet-600">*</span>
+              <span className="ml-1 text-teal-600">*</span>
             </label>
 
             <input
@@ -270,13 +250,13 @@ export default function AddProductModal({
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
               Product Image
-              <span className="ml-1 text-violet-600">*</span>
+              <span className="ml-1 text-teal-600">*</span>
             </label>
 
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleDrop}
-              className="glass-panel-subtle rounded-2xl border-2 border-dashed p-5 text-center transition hover:border-violet-300/60"
+              className="glass-panel-subtle rounded-2xl border-2 border-dashed p-5 text-center transition hover:border-teal-300/60"
             >
               {imagePreviewUrl ? (
                 <div className="flex flex-col items-center gap-3">
@@ -309,7 +289,7 @@ export default function AddProductModal({
                 </div>
               ) : (
                 <label className="flex cursor-pointer flex-col items-center justify-center py-5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
                     <svg
                       className="h-6 w-6"
                       viewBox="0 0 24 24"
@@ -389,9 +369,9 @@ export default function AddProductModal({
                     <button
                       type="button"
                       onClick={() => setShowPromptBox(true)}
-                      className="flex items-center gap-2 rounded-xl border border-dashed border-white/60 bg-white/30 px-3.5 py-2.5 text-xs font-medium text-slate-700 backdrop-blur-md transition hover:border-violet-300/60 hover:bg-white/50 hover:text-violet-700"
+                      className="flex items-center gap-2 rounded-xl border border-dashed border-white/60 bg-white/30 px-3.5 py-2.5 text-xs font-medium text-slate-700 backdrop-blur-md transition hover:border-teal-300/60 hover:bg-white/50 hover:text-teal-700"
                     >
-                      <svg className="h-4 w-4 text-violet-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg className="h-4 w-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M12 5v14M5 12h14" />
                       </svg>
                       <span>Add Product Prompt</span>
@@ -402,7 +382,7 @@ export default function AddProductModal({
                   <div className={`rounded-2xl border transition-all ${
                     isAiLoading
                       ? 'border-white/55 bg-white/40 backdrop-blur-md opacity-80'
-                      : 'border-white/55 bg-white/35 backdrop-blur-md focus-within:border-violet-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-violet-50'
+                      : 'border-white/55 bg-white/35 backdrop-blur-md focus-within:border-teal-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-teal-50'
                   } p-4`}>
                     <div className="mb-2 flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -416,7 +396,7 @@ export default function AddProductModal({
                           Optional
                         </span>
                         {isAiLoading && (
-                          <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-medium text-violet-700">
+                          <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-medium text-teal-700">
                             Analyzing...
                           </span>
                         )}
@@ -451,7 +431,7 @@ export default function AddProductModal({
                       className={`w-full resize-y min-h-[56px] rounded-xl border border-white/55 bg-white/40 px-3.5 py-2.5 text-xs text-slate-900 backdrop-blur-md outline-none transition placeholder:text-slate-400 ${
                         isAiLoading
                           ? 'cursor-not-allowed bg-white/45 text-slate-500'
-                          : 'bg-white focus:border-violet-400 focus:ring-2 focus:ring-violet-100'
+                          : 'bg-white focus:border-teal-400 focus:ring-2 focus:ring-teal-100'
                       }`}
                     />
                   </div>
@@ -464,10 +444,10 @@ export default function AddProductModal({
                       type="button"
                       onClick={handleTriggerAi}
                       disabled={!name.trim() || isAiLoading}
-                      className="group rounded-2xl border border-violet-200/50 bg-violet-50/40 p-4 text-left backdrop-blur-md transition hover:border-violet-300/70 hover:bg-violet-50/70 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group rounded-2xl border border-teal-200/50 bg-teal-50/40 p-4 text-left backdrop-blur-md transition hover:border-teal-300/70 hover:bg-teal-50/70 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-600">
                           ✨
                         </div>
 
@@ -511,9 +491,9 @@ export default function AddProductModal({
 
             {/* AI Loading */}
             {pricingMode === 'AI_PENDING' && (
-              <div className="mt-4 rounded-2xl border border-violet-100 bg-violet-50/50 p-5 text-center">
-                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100">
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
+              <div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50/50 p-5 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100">
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-teal-200 border-t-teal-600" />
                 </div>
 
                 <p className="mt-3 text-sm font-semibold text-slate-800">
@@ -528,10 +508,10 @@ export default function AddProductModal({
 
             {/* AI Suggestion */}
             {pricingMode === 'AI_SUGGESTED' && aiResult && (
-              <div className="mt-4 rounded-2xl border border-violet-200 bg-violet-50/40 p-5">
+              <div className="mt-4 rounded-2xl border border-teal-200 bg-teal-50/40 p-5">
 
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-100 text-teal-600">
                     ✦
                   </div>
 
@@ -602,7 +582,7 @@ export default function AddProductModal({
                       !aiResult.isProductValid
                         ? 'bg-slate-700 hover:bg-slate-800'
                         : aiResult.categoryExists
-                        ? 'bg-violet-600 hover:bg-violet-700'
+                        ? 'bg-teal-600 hover:bg-teal-700'
                         : 'bg-amber-600 hover:bg-amber-700'
                     }`}
                   >
@@ -671,7 +651,7 @@ export default function AddProductModal({
                   <button
                     type="button"
                     onClick={() => setPricingMode(null)}
-                    className="text-xs font-medium text-violet-600 hover:underline"
+                    className="text-xs font-medium text-teal-600 hover:underline"
                   >
                     Back
                   </button>
@@ -685,21 +665,17 @@ export default function AddProductModal({
                       className="mb-2 block text-sm font-medium text-slate-700"
                     >
                       Category
-                      <span className="ml-1 text-violet-600">*</span>
+                      <span className="ml-1 text-teal-600">*</span>
                     </label>
 
-                    <select
+                    <DropdownSelect
                       id="product-category"
+                      ariaLabel="Category"
                       value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full rounded-xl glass-panel px-4 py-3 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
-                    >
-                      {categories.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setCategory}
+                      options={categories.map((cat) => ({ value: cat, label: cat }))}
+                      className="w-full rounded-xl glass-panel px-4 py-3 text-sm text-slate-700 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
+                    />
                   </div>
 
                   <div>
@@ -708,7 +684,7 @@ export default function AddProductModal({
                       className="mb-2 block text-sm font-medium text-slate-700"
                     >
                       Price (₹)
-                      <span className="ml-1 text-violet-600">*</span>
+                      <span className="ml-1 text-teal-600">*</span>
                     </label>
 
                     <input
@@ -719,7 +695,7 @@ export default function AddProductModal({
                       placeholder="₹0"
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
-                      className="w-full rounded-xl glass-panel px-4 py-3 text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-violet-400 focus:ring-4 focus:ring-violet-100"
+                      className="w-full rounded-xl glass-panel px-4 py-3 text-sm font-semibold text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-400 focus:ring-4 focus:ring-teal-100"
                     />
                   </div>
 
@@ -797,35 +773,36 @@ export default function AddProductModal({
             </div>
           </div>
 
-          {/* Footer */}
-          <div className="flex flex-col-reverse gap-3 border-t border-white/50 pt-5 sm:flex-row sm:justify-end">
-
-            <button
-              type="button"
-              onClick={handleClose}
-              className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={!canSubmit || isSubmitting}
-              className="flex w-full items-center justify-center gap-2 btn-glass-primary disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                  <span>Adding...</span>
-                </>
-              ) : (
-                'Add Product'
-              )}
-            </button>
-
-          </div>
         </form>
-      </div>
-    </div>
+
+        {/* Footer actions */}
+        <div className="flex flex-col-reverse gap-3 border-t border-white/50 px-6 pb-6 pt-5 sm:flex-row sm:justify-end">
+
+          <button
+            type="button"
+            onClick={handleClose}
+            className="w-full rounded-xl border border-white/55 bg-white/40 px-5 py-2.5 text-sm font-medium text-slate-600 backdrop-blur-md transition hover:bg-white/60 sm:w-auto"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            form="add-product-form"
+            disabled={!canSubmit || isSubmitting}
+            className="flex w-full items-center justify-center gap-2 btn-glass-primary disabled:opacity-50"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                <span>Adding...</span>
+              </>
+            ) : (
+              'Add Product'
+            )}
+          </button>
+
+        </div>
+      </ModalShell>
   )
 }

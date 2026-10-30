@@ -81,7 +81,7 @@ export default function DailyIntelligenceCard() {
         <div className="relative flex items-start gap-4">
           <AiMark />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Today&apos;s brand intelligence</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">Today&apos;s brand intelligence</p>
             <div className="mt-4 rounded-2xl border border-amber-200/60 bg-amber-50/55 px-4 py-3.5 text-sm text-amber-800 backdrop-blur-md">{error}</div>
           </div>
         </div>
@@ -95,7 +95,7 @@ export default function DailyIntelligenceCard() {
         <div className="relative flex items-start gap-4">
           <AiMark />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-violet)]">Today&apos;s brand intelligence</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-teal)]">Today&apos;s brand intelligence</p>
             <div className="mt-4 rounded-2xl border border-white/60 bg-white/40 px-4 py-3.5 text-sm text-slate-600 backdrop-blur-md">There are no verified insights available yet.</div>
           </div>
         </div>
@@ -110,11 +110,11 @@ export default function DailyIntelligenceCard() {
       {/* Signature header — asymmetric open composition */}
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/72 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-violet-700 shadow-sm backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-violet-500 animate-breathe" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/72 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-teal-700 shadow-sm backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-teal-500 animate-breathe" />
             AI Daily Intelligence
-            <span className="text-violet-400/80">·</span>
-            <span className="font-semibold text-violet-500/90">Signature brief</span>
+            <span className="text-teal-400/80">·</span>
+            <span className="font-semibold text-teal-500/90">Signature brief</span>
           </div>
           <h3 className="mt-3 text-[24px] font-bold leading-[1.15] tracking-[-0.032em] text-slate-900 sm:text-[30px]">
             {normalizeText(data.headline, 'Brand intelligence update')}
@@ -172,7 +172,7 @@ export default function DailyIntelligenceCard() {
                   </div>
 
                   <div className="mt-3 ml-0 sm:ml-[34px] rounded-xl border border-white/60 bg-white/55 px-3.5 py-2.5 text-[13px] leading-5 text-slate-700 backdrop-blur-md">
-                    <span className="font-bold text-violet-600">Do this →</span>{' '}
+                    <span className="font-bold text-teal-600">Do this →</span>{' '}
                     {normalizeText(action.recommended_action, 'Review the related insight.')}
                   </div>
                 </li>

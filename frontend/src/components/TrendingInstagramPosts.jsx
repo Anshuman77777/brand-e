@@ -82,10 +82,10 @@ export default function TrendingInstagramPosts({ topics, area, userId, posts = t
 
   return (
     <section className="overflow-hidden glass-panel rounded-[28px]">
-      <div className="relative border-b border-white/60 bg-gradient-to-r from-violet-50/70 via-white/60 to-amber-50/50 backdrop-blur px-6 py-5 sm:px-7">
+      <div className="relative border-b border-white/60 bg-gradient-to-r from-teal-50/70 via-white/60 to-amber-50/50 backdrop-blur px-6 py-5 sm:px-7">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.12em] text-violet-600">Discovery</p>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-teal-600">Discovery</p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Trending in {area}</h2>
           </div>
           <div className="flex items-center gap-2">
